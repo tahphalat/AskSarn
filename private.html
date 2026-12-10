@@ -1,0 +1,116 @@
+<main>
+  <a href="/">← กลับไปเอกสารสาธิต</a>
+  <h1>PDF ส่วนตัว</h1>
+  <p>ใช้เฉพาะไฟล์ที่เชื่อถือได้ เก็บในหน่วยความจำเครื่องนี้จนลบ ปิดเซิร์ฟเวอร์ หรือไม่ใช้งาน 30 นาที สำเนาที่เปิดหรือดาวน์โหลดแล้วอาจยังอยู่</p>
+  <form id="upload">
+    <label for="file">PDF ที่เลือกข้อความได้ · 3 ไฟล์ · ไฟล์ละ 5 MiB และ 50 หน้า</label>
+    <input id="file" type="file" accept="application/pdf,.pdf" required>
+    <button>เพิ่มเอกสาร</button>
+  </form>
+  <p role="status" id="message"></p>
+  <form id="ask" hidden>
+    <label for="docs">เลือกเอกสารส่วนตัวหนึ่งฉบับ</label>
+    <select id="docs"></select>
+    <button type="button" id="remove">ลบฉบับนี้</button>
+    <p id="warning"></p>
+    <h2>ตรวจตัวอย่างข้อความภาษาไทย</h2>
+    <blockquote id="preview"></blockquote>
+    <a id="original" target="_blank" rel="noopener">เปิด PDF</a>
+    <p>ตอบตามกฎเรื่องกำหนดเบิกและการอนุมัติเดินทางเท่านั้น คำถามอื่นลองดูผลค้น</p>
+    <label for="question">คำถามหรือคำค้น</label>
+    <input id="question" required maxlength="300">
+    <button>ถามและค้น</button>
+  </form>
+  <section id="output" aria-live="polite"></section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let docs = [], timer;
+function show() {
+  el('output').replaceChildren();
+  const d = docs.find(x => x.id === el('docs').value);
+  el('ask').hidden = !d;
+  el('preview').textContent = d ? d.preview : '';
+  el('warning').textContent = d ? d.warnings.join(' · ') : '';
+  el('original').href = d ? d.pdf + '#page=' + d.page : '';
+  el('original').textContent = d ? 'เปิด PDF หน้า ' + d.page + ' (หากไม่ข้ามหน้า ให้เลือกเลขหน้านี้เอง)' : '';
+}
+function clear() {
+  docs = [];
+  el('docs').replaceChildren();
+  el('question').value = el('file').value = '';
+  show();
+}
+async function api(path='', options={}) {
+  const r = await fetch('/private/files' + path, {
+    ...options, headers:{'X-AskSarn':'local', ...options.headers}, cache:'no-store'
+  });
+  const data = await r.json();
+  if (!r.ok) {
+    if (r.status === 404) clear();
+    throw Error(data.detail || 'โหลดหน้าใหม่แล้วลองอีกครั้ง');
+  }
+  clearTimeout(timer);
+  timer = setTimeout(() => { clear(); el('message').textContent='โหลดหน้าใหม่เพื่อตรวจเซสชัน'; },1800000);
+  return data;
+}
+async function refresh(selected) {
+  clear();
+  docs = await api();
+  docs.forEach((d,i) => el('docs').add(new Option(
+    (i+1)+' · '+d.name+' · '+d.size+' bytes · '+d.pages+' หน้า',d.id)));
+  if(selected) el('docs').value=selected;
+  show();
+}
+async function run(task) {
+  const controls=document.querySelectorAll('input,button,select');
+  controls.forEach(c=>c.disabled=true);
+  el('message').textContent='กำลังประมวลผล…';
+  el('output').replaceChildren();
+  try { await task(); el('message').textContent='เสร็จแล้ว'; }
+  catch(e) { el('message').textContent='ดำเนินการไม่ได้ กรุณาตรวจไฟล์หรือโหลดใหม่ · '+e.message; }
+  finally { controls.forEach(c=>c.disabled=false); }
+}
+el('docs').onchange=show;
+el('question').oninput=show;
+el('upload').onsubmit=e=>{
+  e.preventDefault();
+  run(async()=>{
+    const file=el('file').files[0];
+    const d=await api('',{method:'POST',body:file,headers:{
+      'Content-Type':'application/pdf','X-Filename':encodeURIComponent(file.name)}});
+    await refresh(d.id);
+  });
+};
+el('remove').onclick=()=>run(async()=>{
+  await api('/'+el('docs').value,{method:'DELETE'});
+  await refresh();
+});
+function add(tag,text,url) {
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(url){node.href=url;node.target='_blank';node.rel='noopener';}
+  el('output').append(node);
+}
+el('ask').onsubmit=e=>{
+  e.preventDefault();
+  run(async()=>{
+    const r=await api('/'+el('docs').value,{method:'POST',body:JSON.stringify({question:el('question').value})});
+    const a=r.answer;
+    if(r.citation){
+      add('h2','คำตอบตามกฎ');
+      add('blockquote',a.quote);
+      add('a',a.source_filename+' หน้า '+a.page_number,r.citation);
+    }else add('p','ไม่พบหลักฐานเพียงพอในส่วนที่ตรวจ');
+    add('h2','ผลค้นที่เกี่ยวข้อง');
+    if(!r.related.results.length) add('p','ไม่พบผลในหน้าที่อ่านได้');
+    for(const hit of r.related.results){
+      add('a',hit.filename+' หน้า '+hit.page,hit.url);
+      add('blockquote',hit.excerpt);
+    }
+  });
+};
+window.onpagehide=clear;
+window.onpageshow=e=>{if(e.persisted) location.reload();};
+run(()=>refresh());
+</script></body></html>

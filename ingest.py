@@ -21,7 +21,18 @@ def read_pdf(path: str | Path | BytesIO) -> list[Page]:
     source = nullcontext(path) if isinstance(path, BytesIO) else Path(path).open("rb")
     with source as pdf_file:
         reader = PdfReader(pdf_file)
-        return [
-            Page(page_number, page.extract_text().strip())
-            for page_number, page in enumerate(reader.pages, start=1)
-        ]
+        return list(extract_pages(reader))
+
+
+def extract_pages(reader, *, allow_partial=False):
+    """Keep a physical page placeholder when private extraction fails locally."""
+    for number, page in enumerate(reader.pages, 1):
+        try:
+            text = page.extract_text().strip()
+        except MemoryError:
+            raise
+        except Exception:
+            if not allow_partial:
+                raise
+            text = ""
+        yield Page(number, text)

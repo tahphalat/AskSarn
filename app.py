@@ -1,5 +1,6 @@
 """Local AskSarn demo with scoped search and a travel-only answer demo."""
 
+import asyncio
 import logging
 import os
 from time import perf_counter
@@ -11,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints
 
+import private_upload as private
 from answer import Answer, answer_question
 from catalog import load, search
 
@@ -37,6 +39,8 @@ async def lifespan(app: FastAPI):
             raise error(f'{message} error={type(exc).__name__}') from None
     app.state.docs = docs
     app.state.records = docs["travel"].records
+    app.state.private = private.Store()
+    sweep = asyncio.create_task(app.state.private.sweep())
     app.state.ready = True
     logging.getLogger("uvicorn.error").info(
         "stage=index status=ready count=%d revision=%s elapsed_ms=%.2f",
@@ -45,10 +49,34 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        sweep.cancel()
+        await asyncio.gather(sweep, return_exceptions=True)
+        app.state.private.sessions.clear()
         app.state.ready = False
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+app.include_router(private.router)
+
+
+@app.middleware("http")
+async def private_boundary(request, call_next):
+    if request.scope["path"].split("/", 2)[1] != "private":
+        return await call_next(request)
+    if not private.enabled(request):
+        return Response(status_code=404)
+    origin = request.headers.get("origin")
+    if (origin and origin != str(request.base_url).rstrip("/")) or (
+        request.method != "GET" and request.headers.get("x-asksarn") != "local"
+    ):
+        return Response(status_code=403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
 
 
 class Question(BaseModel, extra='forbid'):
@@ -56,7 +84,11 @@ class Question(BaseModel, extra='forbid'):
 
 
 @app.get("/", include_in_schema=False)
-def home():
+def home(request: Request):
+    if private.enabled(request):
+        html = (ROOT / "index.html").read_text(encoding="utf8")
+        return Response(html.replace("</header>", '<p><a href="/private">เปิดพื้นที่ PDF ส่วนตัวในเครื่อง</a></p></header>'),
+                        media_type="text/html", headers={"Cache-Control": "no-store"})
     return FileResponse(ROOT / "index.html", media_type="text/html; charset=utf-8")
 
 
