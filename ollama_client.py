@@ -8,10 +8,11 @@ import json
 @dataclass(frozen=True)
 class OllamaClient:
     timeout: float = 120.0
+    model: str = "gemma3:4b"
 
     def __call__(self, instruction: str, payload: str) -> str:
         body = json.dumps({
-            "model": "gemma3:4b",
+            "model": self.model,
             "stream": False,
             "format": "json",
             "options": {"temperature": 0},

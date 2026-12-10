@@ -7,7 +7,11 @@ import pytest
 from ollama_client import OllamaClient
 
 
-def test_sends_json_mode_chat_to_localhost(monkeypatch):
+@pytest.mark.parametrize("config,expected_model", [
+    ({}, "gemma3:4b"),
+    ({"model": "qwen3:4b-instruct-2507-q4_K_M"}, "qwen3:4b-instruct-2507-q4_K_M"),
+])
+def test_sends_json_mode_chat_to_localhost(monkeypatch, config, expected_model):
     connection = Mock()
     content = '{"status":"no_evidence"}'
     response = BytesIO(json.dumps({"message": {"content": content}}).encode())
@@ -16,12 +20,12 @@ def test_sends_json_mode_chat_to_localhost(monkeypatch):
     connect = Mock(return_value=connection)
     monkeypatch.setattr("ollama_client.HTTPConnection", connect)
 
-    assert OllamaClient(timeout=42)("system", "payload") == content
+    assert OllamaClient(timeout=42, **config)("system", "payload") == content
     connect.assert_called_once_with("127.0.0.1", 11434, timeout=42)
     method, path, body, headers = connection.request.call_args.args
     assert (method, path, headers) == ("POST", "/api/chat", {"Content-Type": "application/json"})
     assert json.loads(body) == {
-        "model": "gemma3:4b", "stream": False, "format": "json",
+        "model": expected_model, "stream": False, "format": "json",
         "options": {"temperature": 0},
         "messages": [
             {"role": "system", "content": "system"},

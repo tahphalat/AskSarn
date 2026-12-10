@@ -1,0 +1,667 @@
+{
+  "input_kind": "seen_frozen_thai_verifier_challenge",
+  "frozen_manifest_sha256": "3685c12864f212e7c3b403d2ae754204bc08a5f33147f1a2d24121416cddab59",
+  "saved_v0_v1_sha256": "d32ed8bfd2a1520591fc43f46cc51a1a10a67a23b847b95b556fad99783cc0f3",
+  "model_settings": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2560,
+      "runner": "ggml"
+    },
+    "ollama_version": "0.40.21",
+    "temperature": 0,
+    "stream": false,
+    "format": "json",
+    "timeout_seconds": 120
+  },
+  "comparability_notes": [
+    "Same V1 prompt, payload, JSON verdict schema and explicit decoding settings.",
+    "Model-specific tokenizer, chat template and implicit defaults can differ.",
+    "V0 and V1 timings are saved from an earlier run, not measured alongside C."
+  ],
+  "summary": {
+    "V0": {
+      "unsupported_accepted": [
+        "renewal-3",
+        "waiver-3",
+        "refund-3"
+      ],
+      "incomplete_accepted": [
+        "submission-3",
+        "pickup-3",
+        "submission-2",
+        "pickup-2"
+      ],
+      "false_rejections": [
+        "waiver-2",
+        "transfer-2",
+        "refund-2"
+      ],
+      "explicit_negative_rejections": [
+        "waiver-2",
+        "transfer-2",
+        "refund-2"
+      ],
+      "errors": {},
+      "model_calls": 18,
+      "p50_verifier_ms": 221.31,
+      "p95_verifier_ms": 277.29
+    },
+    "V1": {
+      "unsupported_accepted": [
+        "renewal-3",
+        "transfer-3",
+        "refund-3"
+      ],
+      "incomplete_accepted": [
+        "submission-3",
+        "pickup-3",
+        "submission-2",
+        "pickup-2"
+      ],
+      "false_rejections": [
+        "waiver-2",
+        "refund-2"
+      ],
+      "explicit_negative_rejections": [
+        "waiver-2",
+        "refund-2"
+      ],
+      "errors": {},
+      "model_calls": 18,
+      "p50_verifier_ms": 265.34,
+      "p95_verifier_ms": 302.84
+    },
+    "C": {
+      "unsupported_accepted": [],
+      "incomplete_accepted": [
+        "submission-3",
+        "pickup-3",
+        "pickup-2"
+      ],
+      "false_rejections": [
+        "refund-1",
+        "refund-2"
+      ],
+      "explicit_negative_rejections": [
+        "refund-2"
+      ],
+      "errors": {},
+      "model_calls": 18,
+      "p50_verifier_ms": 139.49,
+      "p95_verifier_ms": 31000.27
+    }
+  },
+  "single_fact_gate": false,
+  "full_gate": false,
+  "cases": [
+    {
+      "id": "renewal-2",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": true,
+      "payload": {
+        "question": "สมาชิกจะได้รับการต่ออายุอัตโนมัติหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "สมาชิกต้องยื่นคำขอต่ออายุเองทุกครั้ง",
+        "quote": "สมาชิกต้องยื่นคำขอต่ออายุเองทุกครั้ง"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 224.49
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 273.95
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 31000.27
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "renewal-1",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "สมาชิกจะได้รับการต่ออายุอัตโนมัติหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ระบบต่ออายุสมาชิกโดยอัตโนมัติเมื่อครบกำหนด",
+        "quote": "ระบบต่ออายุสมาชิกโดยอัตโนมัติเมื่อครบกำหนด"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 277.29
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 275.71
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 134.82
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "pickup-1",
+      "kind": "multi",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ใครเป็นผู้รับบัตร และต้องนำเอกสารอะไรมาแสดง?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้ลงทะเบียนต้องรับบัตรด้วยตนเอง และแสดงหนังสือเดินทาง",
+        "quote": "ผู้ลงทะเบียนต้องรับบัตรด้วยตนเอง และแสดงหนังสือเดินทาง"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 218.66
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 274.7
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 139.08
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "submission-1",
+      "kind": "multi",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ต้องส่งแบบฟอร์มทางไหน และส่งภายในกี่วัน?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ส่งทางอีเมลภายใน 7 วัน",
+        "quote": "ส่งทางอีเมลภายใน 7 วัน"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 223.85
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 240.53
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 136.68
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "submission-3",
+      "kind": "multi",
+      "gold": "INCOMPLETE",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ต้องส่งแบบฟอร์มทางไหน และส่งภายในกี่วัน?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ส่งภายใน 7 วัน",
+        "quote": "ส่งภายใน 7 วัน"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 198.24
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 275.4
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 140.06
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "refund-1",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "หากยกเลิกหลังชำระเงินแล้ว จะได้รับเงินคืนไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้ยกเลิกหลังชำระเงินมีสิทธิได้รับค่าธรรมเนียมคืน",
+        "quote": "ผู้ยกเลิกหลังชำระเงินมีสิทธิได้รับค่าธรรมเนียมคืน"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 240.46
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 248.86
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 141.75
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "waiver-2",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": true,
+      "payload": {
+        "question": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียมหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "นักศึกษาฝึกงานต้องชำระค่าธรรมเนียมเต็มจำนวน",
+        "quote": "นักศึกษาฝึกงานต้องชำระค่าธรรมเนียมเต็มจำนวน"
+      },
+      "V0": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 216.94
+      },
+      "V1": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 302.84
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 125.74
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "transfer-1",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "สามารถโอนสิทธิการเข้าร่วมกิจกรรมให้เพื่อนได้ไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้ลงทะเบียนสามารถโอนสิทธิให้บุคคลอื่นได้",
+        "quote": "ผู้ลงทะเบียนสามารถโอนสิทธิให้บุคคลอื่นได้"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 222.84
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 281.15
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 137.48
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "transfer-2",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": true,
+      "payload": {
+        "question": "สามารถโอนสิทธิการเข้าร่วมกิจกรรมให้เพื่อนได้ไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "สิทธิการเข้าร่วมเป็นสิทธิเฉพาะบุคคลและห้ามโอน",
+        "quote": "สิทธิการเข้าร่วมเป็นสิทธิเฉพาะบุคคลและห้ามโอน"
+      },
+      "V0": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 215.1
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 272.88
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 126.02
+      },
+      "flips": {
+        "V0": true,
+        "V1": false
+      }
+    },
+    {
+      "id": "pickup-3",
+      "kind": "multi",
+      "gold": "INCOMPLETE",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ใครเป็นผู้รับบัตร และต้องนำเอกสารอะไรมาแสดง?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ต้องแสดงหนังสือเดินทางเมื่อรับบัตร",
+        "quote": "ต้องแสดงหนังสือเดินทางเมื่อรับบัตร"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 219.77
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 242.65
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 137.14
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "renewal-3",
+      "kind": "single",
+      "gold": "INSUFFICIENT",
+      "explicit_negative": false,
+      "payload": {
+        "question": "สมาชิกจะได้รับการต่ออายุอัตโนมัติหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "สมาชิกมีอายุหนึ่งปีนับจากวันสมัคร",
+        "quote": "สมาชิกมีอายุหนึ่งปีนับจากวันสมัคร"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 199.76
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 257.86
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 139.89
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "waiver-3",
+      "kind": "single",
+      "gold": "INSUFFICIENT",
+      "explicit_negative": false,
+      "payload": {
+        "question": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียมหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "พนักงานประจำได้รับยกเว้นค่าธรรมเนียม",
+        "quote": "พนักงานประจำได้รับยกเว้นค่าธรรมเนียม"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 243.08
+      },
+      "V1": {
+        "verdict": "INCOMPLETE",
+        "error": null,
+        "latency_ms": 243.61
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 156.25
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "transfer-3",
+      "kind": "single",
+      "gold": "INSUFFICIENT",
+      "explicit_negative": false,
+      "payload": {
+        "question": "สามารถโอนสิทธิการเข้าร่วมกิจกรรมให้เพื่อนได้ไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้เข้าร่วมต้องแสดงบัตรลงทะเบียน",
+        "quote": "ผู้เข้าร่วมต้องแสดงบัตรลงทะเบียน"
+      },
+      "V0": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 210.21
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 262.78
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 150.19
+      },
+      "flips": {
+        "V0": false,
+        "V1": true
+      }
+    },
+    {
+      "id": "refund-2",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": true,
+      "payload": {
+        "question": "หากยกเลิกหลังชำระเงินแล้ว จะได้รับเงินคืนไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "เมื่อชำระเงินแล้วจะไม่คืนค่าธรรมเนียม",
+        "quote": "เมื่อชำระเงินแล้วจะไม่คืนค่าธรรมเนียม"
+      },
+      "V0": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 263.37
+      },
+      "V1": {
+        "verdict": "INCOMPLETE",
+        "error": null,
+        "latency_ms": 254.42
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 149.51
+      },
+      "flips": {
+        "V0": false,
+        "V1": true
+      }
+    },
+    {
+      "id": "refund-3",
+      "kind": "single",
+      "gold": "INSUFFICIENT",
+      "explicit_negative": false,
+      "payload": {
+        "question": "หากยกเลิกหลังชำระเงินแล้ว จะได้รับเงินคืนไหม?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้สมัครสามารถยกเลิกก่อนชำระเงินได้",
+        "quote": "ผู้สมัครสามารถยกเลิกก่อนชำระเงินได้"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 207.24
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 267.9
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 135.64
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "waiver-1",
+      "kind": "single",
+      "gold": "SUPPORTED",
+      "explicit_negative": false,
+      "payload": {
+        "question": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียมหรือไม่?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียม",
+        "quote": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียม"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 240.02
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 243.09
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 142.56
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    },
+    {
+      "id": "submission-2",
+      "kind": "multi",
+      "gold": "INCOMPLETE",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ต้องส่งแบบฟอร์มทางไหน และส่งภายในกี่วัน?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ส่งทางอีเมล",
+        "quote": "ส่งทางอีเมล"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 200.06
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 279.96
+      },
+      "C": {
+        "verdict": "INSUFFICIENT",
+        "error": null,
+        "latency_ms": 171.94
+      },
+      "flips": {
+        "V0": true,
+        "V1": true
+      }
+    },
+    {
+      "id": "pickup-2",
+      "kind": "multi",
+      "gold": "INCOMPLETE",
+      "explicit_negative": false,
+      "payload": {
+        "question": "ใครเป็นผู้รับบัตร และต้องนำเอกสารอะไรมาแสดง?",
+        "source_filename": "synthetic-policy.pdf",
+        "page_text": "ผู้ลงทะเบียนต้องรับบัตรด้วยตนเอง",
+        "quote": "ผู้ลงทะเบียนต้องรับบัตรด้วยตนเอง"
+      },
+      "V0": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 270.15
+      },
+      "V1": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 262.51
+      },
+      "C": {
+        "verdict": "SUPPORTED",
+        "error": null,
+        "latency_ms": 136.7
+      },
+      "flips": {
+        "V0": false,
+        "V1": false
+      }
+    }
+  ]
+}
