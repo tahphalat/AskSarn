@@ -1,5 +1,6 @@
 """Loopback-only, single-process private library. Nothing is written to disk."""
 import asyncio
+import gemini
 import json
 import os
 import secrets
@@ -81,6 +82,7 @@ def parse(name, data):
     try:
         result = subprocess.run(
             [sys.executable, "-B", str(ROOT / "pdf_worker.py")], input=data,
+            env={k:v for k,v in os.environ.items() if k != "GEMINI_API_KEY"},
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=TIMEOUT, check=True,
         )
         output = json.loads(result.stdout)
@@ -98,9 +100,15 @@ def parse(name, data):
 async def screen(request: Request):
     html = (ROOT / "index.html").read_text(encoding="utf8").split("<main>")[0]
     mode = ("ทดลองเลือกข้อความ · ตรวจเงื่อนไขและตัวเลขกับ PDF ทุกครั้ง"
-            if os.getenv("ASKSARN_ANSWER") == "extractive" else "กฎเดิมสำหรับการเดินทาง")
+            if gemini.strategy() == "extractive" else "กฎเดิมสำหรับการเดินทาง")
+    cloud = gemini.strategy() == "gemini"
+    if cloud:
+        mode = ("Gemini · ส่งคำถามและข้อความต้นฉบับสูงสุด 3 หน้าไปยัง Google เมื่อยินยอมแต่ละครั้ง "
+                "อาจครอบคลุมทั้งเอกสารสั้น ใช้เฉพาะข้อมูลสังเคราะห์ การลบในเครื่องไม่ลบข้อมูลที่ส่งแล้ว")
+        if gemini.configuration_error():
+            mode = "Gemini ยังไม่พร้อม · ตรวจการตั้งค่า · " + mode
     body = (ROOT / "private.html").read_text(encoding="utf8")
-    response = HTMLResponse(html + body.replace("{{mode}}", mode))
+    response = HTMLResponse(html + body.replace("{{mode}}", mode).replace("{{cloud}}", str(cloud).lower()))
     session(request, response)
     return response
 
@@ -160,13 +168,27 @@ async def pdf(key: str, revision: str, request: Request):
 async def ask(key: str, request: Request):
     owned(request, key)
     try:
-        question = (await request.json())["question"].strip()
+        payload = await request.json()
+        question = payload["question"].strip()
     except (ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(422, "กรุณาระบุคำถาม") from None
     if not 1 <= len(question) <= 300:
         raise HTTPException(422, "ระบุคำถาม 1–300 ตัวอักษร")
     doc = owned(request, key)
-    experimental = os.getenv("ASKSARN_ANSWER") == "extractive"
+    if gemini.strategy() == "gemini":
+        result = await run_in_threadpool(gemini.ask, question, doc,
+                                         consent=payload.get("cloud_consent"))
+        if owned(request, key) is not doc:
+            raise HTTPException(404)
+        url = f"/private/files/{key}/{doc.revision}"
+        for item in result["evidence"]:
+            item["citation"] = f"{url}#page={item['page_number']}"
+        first = next(iter(result["evidence"]), {})
+        legacy = dict(status=result["status"], quote=first.get("quote"),
+                      source_filename=first.get("source_filename"), page_number=first.get("page_number"))
+        return dict(answer=legacy, citation=first.get("citation"), cloud=result,
+                    related=search(question, {key:doc}, prefix="/private/files", min_score=0))
+    experimental = gemini.strategy() == "extractive"
     select = extract if experimental else answer_question
     answer = select(question, doc.records)
     url = f"/private/files/{key}/{doc.revision}"

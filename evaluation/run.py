@@ -131,7 +131,8 @@ def predict_one(client, path, q):
 
 def predict(root, rows, *, strategy="rules"):
     docs, predictions, diagnostic = {}, [], []
-    with patch.dict(os.environ, ASKSARN_PRIVATE="1", RENDER="", ASKSARN_ANSWER=strategy):
+    with patch.dict(os.environ, ASKSARN_PRIVATE="1", RENDER="", ASKSARN_ANSWER=strategy,
+                    ASKSARN_ANSWER_STRATEGY=strategy, ASKSARN_ALLOW_CLOUD='0'):
         for name in sorted({q["document"] for q in rows}):
             group = [q for q in rows if q["document"] == name]
             extra = [dict(id=f"extra{i}", document=name, question=s)
