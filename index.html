@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AskSarn | นโยบายการเดินทาง</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f1; color: #192d28; font: 1rem/1.65 system-ui, Tahoma, sans-serif; }
+    main { max-width: 49rem; margin: clamp(2rem, 8vh, 6rem) auto; padding: 0 1.25rem; }
+    header { margin-bottom: 1.75rem; }
+    h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1; letter-spacing: -.055em; }
+    h2 { margin: 0 0 .65rem; font-size: 1.1rem; }
+    p { margin: .75rem 0 0; }
+    form, #result { padding: clamp(1.1rem, 4vw, 2rem); background: #fff; border: 1px solid #d6ded8; border-radius: 1rem; }
+    label { display: block; margin-bottom: .5rem; font-weight: 650; }
+    .row, .examples { display: flex; flex-wrap: wrap; gap: .65rem; }
+    input, button { font: inherit; }
+    input { flex: 1 1 15rem; min-width: 0; border: 1px solid #82978d; border-radius: .55rem; padding: .65rem .8rem; }
+    button { cursor: pointer; border: 1px solid #245e4d; border-radius: .55rem; padding: .6rem .95rem; background: #245e4d; color: #fff; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .examples { margin-top: 1rem; }
+    .examples button { background: #eaf3ed; color: #194a3b; border-color: #c7dcd1; text-align: left; }
+    :focus-visible { outline: 3px solid #aa5b1f; outline-offset: 3px; }
+    #result { margin-top: 1rem; }
+    blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid #488671; font-size: 1.15rem; white-space: pre-wrap; }
+    a { color: #175641; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    [data-state="error"] { color: #963723; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>AskSarn</h1>
+      <p>ถามจากเอกสารตัวอย่างนโยบายการเดินทาง แล้วเปิด PDF เพื่อตรวจข้อความต้นฉบับ</p>
+    </header>
+    <form id="ask-form">
+      <label for="question">คำถามเกี่ยวกับนโยบายการเดินทาง</label>
+      <div class="row">
+        <input id="question" name="question" type="text" required maxlength="300">
+        <button id="submit-question" type="submit">ค้นคำตอบ</button>
+      </div>
+      <div class="examples" aria-label="ตัวอย่างคำถาม">
+        <button type="button">กลับจากเดินทางแล้วต้องยื่นเบิกภายในกี่วัน</button>
+        <button type="button">พาสัตว์เลี้ยงไปด้วยได้ไหม</button>
+      </div>
+    </form>
+    <div id="announcement" role="status" aria-live="polite">
+      <section id="result" hidden>
+        <h2 id="result-title"></h2>
+        <blockquote id="quote" hidden></blockquote>
+        <p id="citation" hidden><a id="pdf-link" target="_blank" rel="noopener"></a></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#ask-form");
+    const question = document.querySelector("#question");
+    const result = document.querySelector("#result");
+    const title = document.querySelector("#result-title");
+    const quote = document.querySelector("#quote");
+    const citation = document.querySelector("#citation");
+    const pdfLink = document.querySelector("#pdf-link");
+    const buttons = form.querySelectorAll("button");
+
+    function showStatus(message, state = "") {
+      result.hidden = false;
+      result.dataset.state = state;
+      title.textContent = message;
+      quote.hidden = true;
+      quote.textContent = "";
+      citation.hidden = true;
+      pdfLink.removeAttribute("href");
+      pdfLink.textContent = "";
+    }
+
+    for (const button of form.querySelectorAll(".examples button")) {
+      button.addEventListener("click", () => {
+        question.value = button.textContent;
+        form.requestSubmit();
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (!text) {
+        showStatus("กรุณากรอกคำถาม", "error");
+        return;
+      }
+      for (const button of buttons) button.disabled = true;
+      showStatus("กำลังค้นในเอกสาร…");
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: text })
+        });
+        if (response.status === 422) {
+          showStatus("กรุณากรอกคำถามความยาว 1–300 ตัวอักษร", "error");
+          return;
+        }
+        if (!response.ok) throw new Error("Request failed");
+        const answer = await response.json();
+        if (answer.status === "no_evidence") {
+          showStatus("ไม่พบข้อความในเอกสารที่ใช้ตอบคำถามนี้");
+          return;
+        }
+        if (answer.status !== "answered") throw new Error("Unexpected response");
+        showStatus("ข้อความจากเอกสาร");
+        quote.textContent = answer.quote;
+        quote.hidden = false;
+        pdfLink.href = "/demo/travel-policy-chat.pdf#page=" + answer.page_number;
+        pdfLink.textContent = answer.source_filename + " · หน้า " + answer.page_number;
+        citation.hidden = false;
+      } catch {
+        showStatus("เกิดข้อผิดพลาดในการค้นคำตอบ กรุณาลองอีกครั้ง", "error");
+      } finally {
+        for (const button of buttons) button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
