@@ -83,6 +83,8 @@ Use the existing asksarn-demo GitHub-linked Python web service. Compare dashboar
 
 Local rehearsal: extract a known revision with `git archive` into an empty directory, install its requirements in a temporary environment, start on loopback and run that revision's smoke checks. No persistent data migration. Python patch, base image and transitive dependencies can change between builds.
 
+[ผลประเมิน Phase 5 และข้อจำกัด](evaluation/phase5_results/README.md) ใช้ชุดพัฒนาสังเคราะห์เท่านั้น เดโมสาธารณะยังใช้กฎเดิม
+
 ## PR4 · PDF ส่วนตัวเฉพาะเครื่อง
 
 [คู่มือทดลอง Gemini และ dry run](GEMINI.md) · ปิดคลาวด์ไว้โดยปริยาย หากเปิดและยินยอม ระบบจะส่งคำถามและข้อความจากเอกสารที่เลือกไปยัง Google ใช้เฉพาะข้อมูลสังเคราะห์

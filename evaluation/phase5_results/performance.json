@@ -1,0 +1,37 @@
+{
+  "successful_only": {
+    "tokens_per_completed": 500.35593220338984,
+    "hypothetical_usd": {
+      "1": 0.00029597796610169496,
+      "100": 0.029597796610169494,
+      "1000": 0.29597796610169497
+    }
+  },
+  "requests": 60,
+  "uncertain": 0,
+  "failures": {
+    "invalid_citation": 1
+  },
+  "provider_ms": {
+    "n": 60,
+    "p50": 1107.697,
+    "p95": 4010.747
+  },
+  "pipeline_ms": {
+    "n": 60,
+    "p50": 1111.805299995467,
+    "p95": 4014.6667000008165
+  },
+  "usage_reports": 60,
+  "reported_tokens": {
+    "promptTokenCount": 26051,
+    "candidatesTokenCount": 4095,
+    "totalTokenCount": 30146
+  },
+  "tokens_per_completed": 510.9491525423729,
+  "hypothetical_usd": {
+    "1": 0.0003059796610169492,
+    "100": 0.03059796610169492,
+    "1000": 0.3059796610169492
+  }
+}

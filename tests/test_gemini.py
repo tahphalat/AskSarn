@@ -113,6 +113,7 @@ def test_plan_matches_d_and_resume(transport,tmp_path):
         gemini_run.execute(tmp_path,rows[:1],docs,config,1)
     transport.assert_called_once()
     gemini_run.review(tmp_path,rows)
+    gemini_run.review(tmp_path,rows)  # Reopen the existing review CSV.
     assert read(tmp_path/"summary.json")["requests"]==1
     assert "mock-only" not in (tmp_path/"config.json").read_text(encoding="utf8")
 
@@ -195,3 +196,29 @@ def test_daily_pause_and_local_config(transport, tmp_path, monkeypatch):
     transport.assert_called_once()
     gemini_run.review(tmp_path, rows)
     assert read(tmp_path/"summary.json")["outcomes"] == {"error":1, "not_run":59}
+
+
+def test_private_switch_and_provider_failure(transport, monkeypatch):
+    question = "พนักงานประจำได้พักร้อนปีละกี่วัน"
+    pdf = gemini_run.DATA / "pdf" / "leave.pdf"
+    with TestClient(app.app, base_url="http://127.0.0.1", client=("127.0.0.1",1),
+                    headers={"X-AskSarn":"local"}) as client:
+        client.get("/private").raise_for_status()
+        uploaded = client.post("/private/files",content=pdf.read_bytes(),headers={
+            "Content-Type":"application/pdf","X-Filename":pdf.name})
+        path = "/private/files/" + uploaded.json()["id"]
+        def ask():
+            return client.post(path,json=dict(question=question,cloud_consent=True)).json()
+        transport.side_effect = TimeoutError()
+        assert ask()["cloud"]["diagnostics"]["error"] == "timeout"
+        transport.side_effect = None
+        transport.return_value = envelope(dict(status="no_evidence",answer="",evidence=[]))
+        abstained = ask()
+        assert abstained["cloud"]["status"] == "no_evidence" and not abstained["citation"]
+        monkeypatch.setenv("ASKSARN_ALLOW_CLOUD","0")
+        assert ask()["cloud"]["diagnostics"]["error"] == "cloud_disabled"
+        monkeypatch.setenv("ASKSARN_ANSWER_STRATEGY","extractive")
+        local = ask()
+        assert "cloud" not in local and local["citation"].endswith("#page=1")
+        assert client.get(local["citation"]).content == pdf.read_bytes()
+        assert transport.call_count == 2

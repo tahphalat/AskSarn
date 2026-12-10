@@ -1,8 +1,7 @@
 # PR5.1 · Local Gemini experiment
 
 The public demo stays rule-based. Only the private loopback route supports Gemini.
-Use synthetic data only. The default is offline. No live quality, cost, or latency
-result is established by the mocked tests.
+Use synthetic data only. The default is offline. See the [live development report](evaluation/phase5_results/README.md) separately from mocked tests.
 
 ## Offline setup in PowerShell 7
 
@@ -24,7 +23,7 @@ Dry run verifies input hashes and all 60 ranked lists against saved PR4.7 D,
 including page text, scores and ordering. A fresh run plans 60 calls and sends zero.
 No key is needed. Existing journals also get an offline review refresh.
 
-## One live check later, in PR5.2 only
+## Optional manual live check outside the frozen experiment
 
 Check project access, current quota, billing and Google's data terms first.
 [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite)
@@ -34,7 +33,7 @@ Account eligibility and actual charges can vary. We use Google's
 with [structured JSON](https://ai.google.dev/gemini-api/docs/structured-output).
 This keeps the existing dependencies. Model defaults can change.
 
-Use a process environment variable. The ignored .env is **not** loaded automatically.
+Use a process environment variable. The web server does **not** load .env automatically. Only the live evaluation CLI reads GEMINI_API_KEY and GEMINI_MODEL from .env (or .env/.env), with process variables taking precedence.
 .env.example lists names only. Never paste keys into chat, source, flags or reports.
 
 ```powershell
@@ -82,22 +81,24 @@ possible misleading instructions manually. Related search hits are separate.
 No candidates or a valid abstention yields no_evidence. Missing consent/config,
 transport failures, invalid responses and bad citations are errors. HTTP 429 can
 be ambiguous unless daily quota details are present. There is a 30-second socket
-timeout per operation, a response size limit, no automatic retry and no fallback.
+timeout per operation, a response size limit, no interactive retry and no fallback.
 A failed or interrupted request might still count against quota.
 
-## Future synthetic evaluation
+## Resuming the synthetic evaluation
 
-After separate approval, the explicit live switch grants consent for synthetic
-cases only. Start from a clean commit. Use one process and one output directory.
+See the [Phase 5 comparison](evaluation/phase5_results/README.md) first. Rebuild the published tables offline with `python -m evaluation.phase5`. The live switch grants consent for synthetic cases only. Check free-tier access first. Use one process and the original ignored journal. A fresh checkout has **no** journal and would repeat calls. Do not start another primary run.
 
 ```powershell
-# Future only, with the Gemini environment above enabled
-& $py -X utf8 -m evaluation.gemini_run --live-synthetic --max-requests 1
+# Original worktree only, after quota is available again
+if (!(Test-Path evaluation/runs/gemini/config.json)) { throw 'Missing original journal' }
+$env:ASKSARN_ALLOW_CLOUD = '1'
+$env:ASKSARN_ANSWER_STRATEGY = 'gemini'
+$env:GEMINI_MODEL = 'gemini-3.5-flash-lite'
+& $py -X utf8 -m evaluation.gemini_run --live-synthetic --max-requests 60
 ```
 
 Repeat only within an approved budget. The ignored evaluation/runs/gemini journal
-pins commit, hashes, model, prompt and generation settings. It reserves each ID
-before sending, stops on provider errors and skips all existing IDs on resume.
+pins commit, hashes, model, prompt and generation settings. It reserves each attempt before sending and skips valid predictions, uncertain calls and permanent errors. Only transient HTTP responses are retryable. It waits at least 13 seconds between requests, respects Retry-After and pauses for long waits, daily quota or repeated failures. Resume only after quota resets. The journal caps attempts at 65 including reservations. Resume checks source hashes and configuration while retaining the initial commit across report-only edits.
 Inspect uncertain records manually. Counts cover recorded attempts only.
 Missing usage is unknown. Never delete a reservation to retry blindly.
 

@@ -43,6 +43,7 @@ def check(ok, message):
 
 
 def unique(rows):
+    rows = list(rows)  # CSV review resumes supply a one-pass DictReader.
     result = {r["id"]: r for r in rows}
     check(len(result) == len(rows) and all(result), "duplicate or empty ID")
     return result
