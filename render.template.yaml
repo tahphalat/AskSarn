@@ -1,0 +1,10 @@
+# Reference only. Do not sync or create another service.
+services:
+  - type: web
+    name: asksarn-demo
+    runtime: python
+    branch: main
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn app:app --host 0.0.0.0 --port "$PORT" --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass

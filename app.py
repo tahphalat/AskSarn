@@ -1,5 +1,8 @@
 """Local AskSarn demo with scoped search and a travel-only answer demo."""
 
+import logging
+import os
+from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
@@ -20,9 +23,29 @@ PDF_URL = "/demo/travel-policy-chat.pdf"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.docs = {"travel": load(DEMO_PDF), "training": load(TRAINING_PDF)}
-    app.state.records = app.state.docs["travel"].records
-    yield
+    start = perf_counter()
+    revision = os.getenv("RENDER_GIT_COMMIT", "local")
+    docs = {}
+    app.state.ready = False
+    for key, path in (("travel", DEMO_PDF), ("training", TRAINING_PDF)):
+        try:
+            docs[key] = load(path)
+        except Exception as exc:
+            message = (f"stage=index status=failed document={key} revision={revision} "
+                       f"count={len(docs)} elapsed_ms={(perf_counter()-start)*1000:.2f}")
+            error = FileNotFoundError if isinstance(exc, FileNotFoundError) else RuntimeError
+            raise error(f'{message} error={type(exc).__name__}') from None
+    app.state.docs = docs
+    app.state.records = docs["travel"].records
+    app.state.ready = True
+    logging.getLogger("uvicorn.error").info(
+        "stage=index status=ready count=%d revision=%s elapsed_ms=%.2f",
+        len(docs), revision, (perf_counter()-start)*1000,
+    )
+    try:
+        yield
+    finally:
+        app.state.ready = False
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -69,3 +92,10 @@ def document(key: str, revision: str, request: Request):
     if doc is None or revision != doc.revision:
         raise HTTPException(404)
     return Response(doc.data, media_type="application/pdf")
+
+
+@app.get("/health")
+def health(request: Request):
+    if not getattr(request.app.state, "ready", False):
+        raise HTTPException(503, "Not ready")
+    return {"status": "ready", "revision": os.getenv("RENDER_GIT_COMMIT", "local")}

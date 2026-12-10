@@ -70,3 +70,15 @@ py -3.12 -m venv .venv
 ```
 
 [GitHub Actions](.github/workflows/tests.yml) รัน pytest และ smoke บน Python 3.12 โดยตรวจความถูกต้องของผล ไม่กำหนดเพดาน latency ใน CI เดโมอ่านได้เฉพาะ PDF ที่มีชั้นข้อความ และคำถามนอกสำนวนที่กฎรองรับอาจได้รับสถานะงดตอบแม้เอกสารมีข้อมูล
+
+## Render release runbook
+
+Use the existing asksarn-demo GitHub-linked Python web service. Compare dashboard settings manually with [the reference template](render.template.yaml). Never sync it or create a duplicate. Docker is a local and CI packaging check only. No deploy hook or Actions deployment job.
+
+1. Before changing settings or merging, record the live SHA, previous settings and rollback availability. Confirm PDF publication rights, Git integration, runtime, account permissions and existing auto-deploy. Settings changes can deploy immediately. Keep automatic releases off during migration. If CI gating is unavailable, leave it off and require manual approval after green main checks.
+2. Target main, root blank, Python 3.12 via .python-version (check for overriding PYTHON_VERSION), build `python -m pip install -r requirements.txt`, start `python -m uvicorn app:app --host 0.0.0.0 --port "$PORT" --no-access-log`. Render supplies PORT and RENDER_GIT_COMMIT. No app secrets. Use /health only once the candidate supports it. For the first migration coordinate the switch after green main CI. An older revision may require / instead.
+3. Review feature into develop then release develop into main. Require Offline checks before merge where supported. Select After CI Checks Pass for subsequent main releases. Verify actual main SHA and successful checks in GitHub and compare Render Events. Never bypass checks with a deploy hook.
+4. After authorized release run `python scripts/check_release.py https://asksarn-demo.onrender.com` without optimization. Compare printed revision to main. Open both PDFs on page 2. Check startup logs for document count and elapsed time. Readiness wait includes polling. Use scripts.check_demo separately for warm local latency.
+5. If startup, attribution or smoke fails, pause automatic deploys. Restore compatible health path and settings, select the last known good successful deploy in Events and roll back. Verify its SHA and supported routes (legacy home, ask and PDF for older builds). Revert the bad change via reviewed Git changes before restoring CI gating. Check auto-deploy again after rollback.
+
+Local rehearsal: extract a known revision with `git archive` into an empty directory, install its requirements in a temporary environment, start on loopback and run that revision's smoke checks. No persistent data migration. Python patch, base image and transitive dependencies can change between builds.
