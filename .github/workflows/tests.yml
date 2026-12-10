@@ -1,0 +1,25 @@
+name: Offline checks
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -B -m pytest -p no:cacheprovider -q
+      - run: python -B -m scripts.check_demo
+      - name: Check clean production image on a non-default port
+        run: |
+          docker build -t asksarn-check .
+          docker run -d --name demo -e PORT=18081 -p 127.0.0.1:18081:18081 asksarn-check
+          trap 'docker logs demo; docker rm -f demo' EXIT
+          python scripts/check_release.py http://127.0.0.1:18081

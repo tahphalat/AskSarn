@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py answer.py catalog.py ingest.py retrieve.py index.html ./
+COPY fixtures/training.pdf fixtures/travel-policy-chat.pdf ./fixtures/
+USER 10001
+CMD ["sh","-c","exec python -m uvicorn app:app --host 0.0.0.0 --port ${PORT:-10000} --no-access-log"]
