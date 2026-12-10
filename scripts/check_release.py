@@ -2,6 +2,7 @@
 import json
 import sys
 import time
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 
@@ -25,6 +26,12 @@ if __name__ == "__main__":
             time.sleep(1)
     assert health["status"] == "ready"
     print("ready", health["revision"], "wait_ms", round(1000*(time.monotonic()-start)))
+    try:
+        get("/private")
+    except HTTPError as error:
+        assert error.code == 404
+    else:
+        raise AssertionError("Public release exposed private mode")
     assert b"AskSarn" in get("/")
     assert get("/demo/travel-policy-chat.pdf").startswith(b"%PDF")
     answer = json.loads(get("/ask", question="กลับจากเดินทางแล้วต้องยื่นเบิกภายในกี่วัน"))

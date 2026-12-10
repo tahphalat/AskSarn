@@ -7,3 +7,4 @@
 fixtures/*
 !fixtures/training.pdf
 !fixtures/travel-policy-chat.pdf
+!private.html

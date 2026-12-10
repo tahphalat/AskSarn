@@ -1,0 +1,938 @@
+[
+  {
+    "id": "D1-01",
+    "document": "leave.pdf",
+    "question": "พนักงานประจำได้พักร้อนปีละกี่วัน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "พนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "พนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี"
+      }
+    ]
+  },
+  {
+    "id": "D1-02",
+    "document": "leave.pdf",
+    "question": "ต้องยื่นพักร้อนล่วงหน้าเท่าไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน"
+      }
+    ]
+  },
+  {
+    "id": "D1-03",
+    "document": "leave.pdf",
+    "question": "ลาป่วยต้องแจ้งใครเมื่อไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "แจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "แจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม"
+      }
+    ]
+  },
+  {
+    "id": "D1-04",
+    "document": "leave.pdf",
+    "question": "ป่วยนานเท่าไรถึงต้องมีใบรับรองแพทย์",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "เมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "เมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ"
+      }
+    ]
+  },
+  {
+    "id": "D1-05",
+    "document": "leave.pdf",
+    "question": "ถ้าปลายปีเหลือวันหยุดพักผ่อนเจ็ดวัน เก็บข้ามปีได้มากสุดเท่าไร",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "ยกวันพักร้อนไปปีถัดไปได้สูงสุด 4 วัน",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "ยกวันพักร้อนไปปีถัดไปได้สูงสุด 4 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D1-06",
+    "document": "leave.pdf",
+    "question": "วันหยุดที่หอบมาจากปีก่อนใช้ได้ถึงวันไหน",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "ใช้วันที่ยกมาภายในวันที่ 31 มีนาคม หลังจากนั้นสิทธิหมดอายุ",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "ใช้วันที่ยกมาภายในวันที่ 31 มีนาคม หลังจากนั้นสิทธิหมดอายุ"
+      }
+    ]
+  },
+  {
+    "id": "D1-07",
+    "document": "leave.pdf",
+    "question": "สิทธิพักร้อนปกติต่อปีและเพดานยกยอดเป็นกี่วันตามลำดับ",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "12 วันทำงานต่อปี ยกได้สูงสุด 4 วัน",
+    "pages": [
+      1,
+      3
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "พนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี"
+      },
+      {
+        "page": 3,
+        "quote": "ยกวันพักร้อนไปปีถัดไปได้สูงสุด 4 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D1-08",
+    "document": "leave.pdf",
+    "question": "วันพักร้อนที่หมดอายุแลกเป็นเงินได้เท่าไรต่อวัน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D1-09",
+    "document": "leave.pdf",
+    "question": "ช่วงทดลองงานใช้พักร้อนได้ตั้งแต่เดือนไหน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D1-10",
+    "document": "leave.pdf",
+    "question": "ถ้าแพทย์ออกใบรับรองออนไลน์ ต้องใช้ลายเซ็นดิจิทัลแบบใด",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D2-01",
+    "document": "remote.pdf",
+    "question": "ทีมผลิตภัณฑ์ทำงานจากบ้านได้กี่วันต่อสัปดาห์",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D2-02",
+    "document": "remote.pdf",
+    "question": "วันไหนต้องเข้าประชุมที่สำนักงาน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ทุกวันพุธเป็นวันประชุมที่สำนักงาน",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ทุกวันพุธเป็นวันประชุมที่สำนักงาน"
+      }
+    ]
+  },
+  {
+    "id": "D2-03",
+    "document": "remote.pdf",
+    "question": "ส่งตารางสัปดาห์หน้าช้าสุดเมื่อไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น.",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "ส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น."
+      }
+    ]
+  },
+  {
+    "id": "D2-04",
+    "document": "remote.pdf",
+    "question": "ต้องพร้อมรับสายช่วงไหน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ช่วงที่ต้องพร้อมรับสายคือ 10.00 ถึง 15.00 น. ตามเวลากรุงเทพฯ",
+    "pages": [
+      4
+    ],
+    "evidence": [
+      {
+        "page": 4,
+        "quote": "ช่วงที่ต้องพร้อมรับสายคือ 10.00 ถึง 15.00 น. ตามเวลากรุงเทพฯ"
+      }
+    ]
+  },
+  {
+    "id": "D2-05",
+    "document": "remote.pdf",
+    "question": "เพิ่งออกจากโรงพยาบาล อยากอยู่บ้านเกินสิทธิ ต้องขอไฟเขียวจากใคร",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "ผู้ที่พักฟื้นและต้องการเกินโควตาต้องได้รับอนุมัติจากฝ่ายบุคคล",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "ผู้ที่พักฟื้นและต้องการเกินโควตาต้องได้รับอนุมัติจากฝ่ายบุคคล"
+      }
+    ]
+  },
+  {
+    "id": "D2-06",
+    "document": "remote.pdf",
+    "question": "เน็ตที่บ้านล่มต้องติดต่อใครทางไหน",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "หากอินเทอร์เน็ตขัดข้องให้โทรแจ้งผู้ประสานงานกะ",
+    "pages": [
+      4
+    ],
+    "evidence": [
+      {
+        "page": 4,
+        "quote": "หากอินเทอร์เน็ตขัดข้องให้โทรแจ้งผู้ประสานงานกะ"
+      }
+    ]
+  },
+  {
+    "id": "D2-07",
+    "document": "remote.pdf",
+    "question": "ใครยืนยันตารางปกติ และกรณีพักฟื้นอนุมัติได้นานสุดกี่วันต่อครั้ง",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "หัวหน้าทีมยืนยันตารางในปฏิทินกลาง / หนังสืออนุมัติใช้ได้ครั้งละไม่เกิน 14 วันปฏิทิน",
+    "pages": [
+      2,
+      3
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "หัวหน้าทีมยืนยันตารางในปฏิทินกลาง"
+      },
+      {
+        "page": 3,
+        "quote": "หนังสืออนุมัติใช้ได้ครั้งละไม่เกิน 14 วันปฏิทิน"
+      }
+    ]
+  },
+  {
+    "id": "D2-08",
+    "document": "remote.pdf",
+    "question": "ขอทำงานจากต่างประเทศได้สูงสุดกี่วัน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D2-09",
+    "document": "remote.pdf",
+    "question": "บริษัทช่วยค่าอินเทอร์เน็ตเดือนละเท่าไร",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D2-10",
+    "document": "remote.pdf",
+    "question": "ถ้าวันพุธตรงวันหยุดต้องเข้าชดเชยวันไหน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D3-01",
+    "document": "medical.pdf",
+    "question": "เริ่มใช้สิทธิรักษาพยาบาลได้เมื่อไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "พนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "พนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน"
+      }
+    ]
+  },
+  {
+    "id": "D3-02",
+    "document": "medical.pdf",
+    "question": "รอบวงเงินเริ่มวันไหน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "รอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "รอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี"
+      }
+    ]
+  },
+  {
+    "id": "D3-03",
+    "document": "medical.pdf",
+    "question": "ผู้ป่วยนอกเบิกได้สูงสุดเท่าไรต่อครั้ง",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง"
+      }
+    ]
+  },
+  {
+    "id": "D3-04",
+    "document": "medical.pdf",
+    "question": "วงเงินทันตกรรมต่อปีเท่าไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี"
+      }
+    ]
+  },
+  {
+    "id": "D3-05",
+    "document": "medical.pdf",
+    "question": "ตัดแว่นใหม่ใช้สิทธิได้เท่าไรและบ่อยแค่ไหน",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี"
+      }
+    ]
+  },
+  {
+    "id": "D3-06",
+    "document": "medical.pdf",
+    "question": "โดนตีกลับเพราะหลักฐานขาด มีเวลาเติมอีกกี่วัน",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "เมื่อได้รับแจ้งว่าเอกสารไม่ครบ ให้ส่งส่วนที่ขาดภายใน 6 วันทำงาน",
+    "pages": [
+      5
+    ],
+    "evidence": [
+      {
+        "page": 5,
+        "quote": "เมื่อได้รับแจ้งว่าเอกสารไม่ครบ ให้ส่งส่วนที่ขาดภายใน 6 วันทำงาน"
+      }
+    ]
+  },
+  {
+    "id": "D3-07",
+    "document": "medical.pdf",
+    "question": "เบิกแว่นต้องแนบอะไรบ้างและส่งภายในกี่วัน",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "ใบเสร็จฉบับเต็มระบุชื่อและผลวัดสายตา ภายใน 21 วันปฏิทินนับจากวันรับบริการ",
+    "pages": [
+      3,
+      4
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "ทุกคำขอต้องมีใบเสร็จฉบับเต็มที่ระบุชื่อผู้รับบริการ"
+      },
+      {
+        "page": 3,
+        "quote": "กรณีแว่นสายตาให้แนบผลวัดสายตาเพิ่มเติม"
+      },
+      {
+        "page": 4,
+        "quote": "ส่งเอกสารผ่านระบบสุขใจภายใน 21 วันปฏิทินนับจากวันรับบริการ"
+      }
+    ]
+  },
+  {
+    "id": "D3-08",
+    "document": "medical.pdf",
+    "question": "คู่สมรสมีวงเงินผู้ป่วยนอกเท่าไร",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D3-09",
+    "document": "medical.pdf",
+    "question": "ขูดหินปูนต้องเว้นระยะกี่เดือนระหว่างครั้ง",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D3-10",
+    "document": "medical.pdf",
+    "question": "หลังอนุมัติจะโอนเงินเข้าบัญชีวันไหน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D4-01",
+    "document": "equipment.pdf",
+    "question": "ยื่นคำขอผ่านระบบอะไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ยื่นคำขออุปกรณ์ผ่านระบบ DeskLeaf",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ยื่นคำขออุปกรณ์ผ่านระบบ DeskLeaf"
+      }
+    ]
+  },
+  {
+    "id": "D4-02",
+    "document": "equipment.pdf",
+    "question": "ในแบบฟอร์มต้องระบุข้อมูลอะไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ระบุรหัสโครงการและเหตุผลที่ต้องใช้ในแบบฟอร์ม",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ระบุรหัสโครงการและเหตุผลที่ต้องใช้ในแบบฟอร์ม"
+      }
+    ]
+  },
+  {
+    "id": "D4-03",
+    "document": "equipment.pdf",
+    "question": "ต้องรับของภายในกี่วันหลังได้รับแจ้ง",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "รับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "รับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง"
+      }
+    ]
+  },
+  {
+    "id": "D4-04",
+    "document": "equipment.pdf",
+    "question": "ตอนรับของต้องแสดงอะไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "แสดงบัตรพนักงานและเลขคำขอตอนรับของ",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "แสดงบัตรพนักงานและเลขคำขอตอนรับของ"
+      }
+    ]
+  },
+  {
+    "id": "D4-05",
+    "document": "equipment.pdf",
+    "question": "จอราคาแปดพันพอดี ใครต้องเซ็นเพิ่ม",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "อุปกรณ์ราคาตั้งแต่ 8,000 บาทต้องให้ผู้จัดการงบประมาณอนุมัติเพิ่ม",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "อุปกรณ์ราคาตั้งแต่ 8,000 บาทต้องให้ผู้จัดการงบประมาณอนุมัติเพิ่ม"
+      }
+    ]
+  },
+  {
+    "id": "D4-06",
+    "document": "equipment.pdf",
+    "question": "งานจบแล้วถือเครื่องต่อได้อีกนานแค่ไหนก่อนต้องส่งคืน",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "คืนอุปกรณ์ภายใน 2 วันทำงานหลังปิดโครงการ",
+    "pages": [
+      4
+    ],
+    "evidence": [
+      {
+        "page": 4,
+        "quote": "คืนอุปกรณ์ภายใน 2 วันทำงานหลังปิดโครงการ"
+      }
+    ]
+  },
+  {
+    "id": "D4-07",
+    "document": "equipment.pdf",
+    "question": "ขอจอราคา 9,000 บาท ต้องผ่านใครบ้างและไปรับที่ไหน",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "หัวหน้าโครงการและผู้จัดการงบประมาณ รับที่เคาน์เตอร์ไอทีชั้น 5",
+    "pages": [
+      2,
+      3
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "หัวหน้าโครงการอนุมัติคำขอทุกรายการ"
+      },
+      {
+        "page": 2,
+        "quote": "อุปกรณ์ราคาตั้งแต่ 8,000 บาทต้องให้ผู้จัดการงบประมาณอนุมัติเพิ่ม"
+      },
+      {
+        "page": 3,
+        "quote": "รับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง"
+      }
+    ]
+  },
+  {
+    "id": "D4-08",
+    "document": "equipment.pdf",
+    "question": "ให้เพื่อนไปรับแทนต้องใช้หนังสือมอบอำนาจไหม",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D4-09",
+    "document": "equipment.pdf",
+    "question": "คืนอุปกรณ์ช้ามีค่าปรับวันละกี่บาท",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D4-10",
+    "document": "equipment.pdf",
+    "question": "เครื่องเสียระหว่างโครงการขอเครื่องสำรองได้ภายในกี่ชั่วโมง",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D5-01",
+    "document": "meeting.pdf",
+    "question": "ห้องเฟิร์นจองล่วงหน้าได้มากสุดกี่วัน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D5-02",
+    "document": "meeting.pdf",
+    "question": "ห้องสนรองรับกี่คน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "ห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D5-03",
+    "document": "meeting.pdf",
+    "question": "ใครอนุมัติการใช้ห้องสน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "การใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "การใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน"
+      }
+    ]
+  },
+  {
+    "id": "D5-04",
+    "document": "meeting.pdf",
+    "question": "ต้องยกเลิกล่วงหน้าอย่างน้อยเท่าไร",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "หากยกเลิกให้ลบรายการในปฏิทินก่อนเวลาเริ่มอย่างน้อย 2 ชั่วโมง",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "หากยกเลิกให้ลบรายการในปฏิทินก่อนเวลาเริ่มอย่างน้อย 2 ชั่วโมง"
+      }
+    ]
+  },
+  {
+    "id": "D5-05",
+    "document": "meeting.pdf",
+    "question": "มาสายแค่ไหนถึงเสี่ยงโดนตัดสิทธิห้อง",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "ทั้งสองห้องต้องเช็กอินภายใน 12 นาทีหลังเวลาเริ่มจอง มิฉะนั้นระบบจะปล่อยห้อง",
+    "pages": [
+      3
+    ],
+    "evidence": [
+      {
+        "page": 3,
+        "quote": "ทั้งสองห้องต้องเช็กอินภายใน 12 นาทีหลังเวลาเริ่มจอง มิฉะนั้นระบบจะปล่อยห้อง"
+      }
+    ]
+  },
+  {
+    "id": "D5-06",
+    "document": "meeting.pdf",
+    "question": "ห้องเล็กได้ข้อความยืนยันจากปฏิทินแล้ว เข้าใช้ได้เมื่อถึงเวลาหรือยัง",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "ได้เมื่อระบบยืนยัน โดยต้องเช็กอินตามเวลา",
+    "pages": [
+      1,
+      3
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "จองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน"
+      },
+      {
+        "page": 3,
+        "quote": "ทั้งสองห้องต้องเช็กอินภายใน 12 นาทีหลังเวลาเริ่มจอง มิฉะนั้นระบบจะปล่อยห้อง"
+      }
+    ]
+  },
+  {
+    "id": "D5-07",
+    "document": "meeting.pdf",
+    "question": "เปรียบเทียบเพดานจองล่วงหน้าของห้องเฟิร์นกับห้องสน",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "เฟิร์น 7 วัน สน 28 วัน",
+    "pages": [
+      1,
+      2
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "ห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน"
+      },
+      {
+        "page": 2,
+        "quote": "ห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน"
+      }
+    ]
+  },
+  {
+    "id": "D5-08",
+    "document": "meeting.pdf",
+    "question": "ห้องสนจองต่อเนื่องได้นานสุดกี่ชั่วโมง",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D5-09",
+    "document": "meeting.pdf",
+    "question": "ห้องเฟิร์นมีสาย HDMI กี่เส้น",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D5-10",
+    "document": "meeting.pdf",
+    "question": "หากถูกปล่อยห้องอัตโนมัติสามครั้งจะถูกพักสิทธิกี่วัน",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D6-01",
+    "document": "handbook.pdf",
+    "question": "วันแรกต้องรายงานตัวที่ไหนและกี่โมง",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "วันแรกให้รายงานตัวที่อาคารเมฆ ชั้น 2 เวลา 09.15 น.",
+    "pages": [
+      1
+    ],
+    "evidence": [
+      {
+        "page": 1,
+        "quote": "วันแรกให้รายงานตัวที่อาคารเมฆ ชั้น 2 เวลา 09.15 น."
+      }
+    ]
+  },
+  {
+    "id": "D6-02",
+    "document": "handbook.pdf",
+    "question": "รับพัสดุที่ไหน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "รับพัสดุได้ที่ห้องจดหมายชั้นล่าง",
+    "pages": [
+      4
+    ],
+    "evidence": [
+      {
+        "page": 4,
+        "quote": "รับพัสดุได้ที่ห้องจดหมายชั้นล่าง"
+      }
+    ]
+  },
+  {
+    "id": "D6-03",
+    "document": "handbook.pdf",
+    "question": "ยืมหนังสือพร้อมกันได้กี่เล่ม",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "ยืมหนังสือได้พร้อมกันไม่เกิน 3 เล่ม",
+    "pages": [
+      9
+    ],
+    "evidence": [
+      {
+        "page": 9,
+        "quote": "ยืมหนังสือได้พร้อมกันไม่เกิน 3 เล่ม"
+      }
+    ]
+  },
+  {
+    "id": "D6-04",
+    "document": "handbook.pdf",
+    "question": "ต้องคืนบัตรเข้าอาคารเมื่อไรและที่ไหน",
+    "type": "direct",
+    "answerable": true,
+    "expected_answer": "คืนบัตรเข้าอาคารที่ศูนย์อาคารภายในวันทำงานสุดท้าย",
+    "pages": [
+      15
+    ],
+    "evidence": [
+      {
+        "page": 15,
+        "quote": "คืนบัตรเข้าอาคารที่ศูนย์อาคารภายในวันทำงานสุดท้าย"
+      }
+    ]
+  },
+  {
+    "id": "D6-05",
+    "document": "handbook.pdf",
+    "question": "บัตรผ่านชั่วคราวใช้ได้ถึงกี่โมง",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "19.00 น. ของวันที่ออกบัตร",
+    "pages": [
+      2
+    ],
+    "evidence": [
+      {
+        "page": 2,
+        "quote": "Temporary passes expire at 19:00 on the day of issue."
+      }
+    ]
+  },
+  {
+    "id": "D6-06",
+    "document": "handbook.pdf",
+    "question": "ถ้าอยากลงคอร์ส บริษัทมีงบให้คนละเท่าไรต่อปี",
+    "type": "paraphrase",
+    "answerable": true,
+    "expected_answer": "4,800 บาทต่อคนต่อปี",
+    "pages": [
+      8
+    ],
+    "evidence": [
+      {
+        "page": 8,
+        "quote": "The annual learning allowance is THB 4,800 per employee."
+      }
+    ]
+  },
+  {
+    "id": "D6-07",
+    "document": "handbook.pdf",
+    "question": "ถ้าจะกลับรถรอบสุดท้ายวันธรรมดาต้องไปประตูไหนและรถออกกี่โมง",
+    "type": "multi_fact",
+    "answerable": true,
+    "expected_answer": "ประตูตะวันออก เวลา 18.40 น.",
+    "pages": [
+      6
+    ],
+    "evidence": [
+      {
+        "page": 6,
+        "quote": "รถรับส่งออกจากประตูตะวันออก"
+      },
+      {
+        "page": 6,
+        "quote": "The last shuttle leaves at 18:40 on weekdays."
+      }
+    ]
+  },
+  {
+    "id": "D6-08",
+    "document": "handbook.pdf",
+    "question": "บัตรเข้าอาคารหายต้องเสียค่าออกใหม่กี่บาท",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D6-09",
+    "document": "handbook.pdf",
+    "question": "รถรับส่งรอบแรกวันเสาร์ออกกี่โมง",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  },
+  {
+    "id": "D6-10",
+    "document": "handbook.pdf",
+    "question": "หนังสือที่ยืมสามารถต่ออายุได้กี่ครั้ง",
+    "type": "unanswerable",
+    "answerable": false,
+    "expected_answer": "เอกสารไม่ได้ระบุ",
+    "pages": [],
+    "evidence": []
+  }
+]

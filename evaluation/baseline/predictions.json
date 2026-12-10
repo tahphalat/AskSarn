@@ -1,0 +1,1120 @@
+{
+  "meta": {
+    "commit": "20bb931ddec89e5b09d8221b11ce6b9dbfc4294b",
+    "utc": "2026-12-10T19:57:44.999383+00:00",
+    "python": "3.12.8 (tags/v3.12.8:2dc476b, Dec  3 2024, 19:30:04) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dataset": "AskSarn-Selectable dev v1",
+    "packages": {
+      "pypdf": "7.3.1",
+      "fastapi": "0.166.0",
+      "httpx": "0.29.0",
+      "starlette": "1.10.0"
+    },
+    "config": "PR4 defaults, min_score=0.25, one session per PDF, serial TestClient",
+    "inputs": {
+      "questions.json": "012f996c3cd10e5ed072ebd578e33e04ac48877d5f08de9f654045a926ebb586",
+      "pdf/equipment.pdf": "a6de60eea6d4e09036c9e0ef12a7b80470de1dfa19fddc5eb5732039030454f0",
+      "pdf/handbook.pdf": "d0d9a73d24408c4d3edbf894ca5b50cea59b1cedea5cf95b92312777045b64cd",
+      "pdf/leave.pdf": "f289138e48f7673d959fec811421efeda853ab95ebd71a05986efa20e7736816",
+      "pdf/medical.pdf": "851453a3af2729213a0d0880bdf3e404f1c8caeacd3af60d598e119ed0fa8311",
+      "pdf/meeting.pdf": "36849a8bba4dd5993dee349b6345bcc05d5110cabe6bba091e0b18edb9a9a1ce",
+      "pdf/remote.pdf": "8db9ddee988b9fd8f869b8ac90c1a0eb6a46a3043ee8d2918b8f3710841ee14c"
+    }
+  },
+  "documents": {
+    "equipment.pdf": {
+      "total": 4,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือเบิกอุปกรณ์ไอที\nเปิดคำขอ\nยื่นคำขออุปกรณ์ผ่านระบบ DeskLeaf\nระบุรหัสโครงการและเหตุผลที่ต้องใช้ในแบบฟอร์ม\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 4",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือเบิกอุปกรณ์ไอที\nการอนุมัติ\nหัวหน้าโครงการอนุมัติคำขอทุกรายการ\nอุปกรณ์ราคาตั้งแต่ 8,000 บาทต้องให้ผู้จัดการงบประมาณอนุมัติเพิ่ม\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 4",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือเบิกอุปกรณ์ไอที\nรับของ\nรับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง\nแสดงบัตรพนักงานและเลขคำขอตอนรับของ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 4",
+        "4": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือเบิกอุปกรณ์ไอที\nคืนของ\nคืนอุปกรณ์ภายใน 2 วันทำงานหลังปิดโครงการ\nเจ้าหน้าที่ตรวจหมายเลขเครื่องและออกใบรับคืนทางอีเมล\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 4 จาก 4"
+      },
+      "ms": 326.9288,
+      "warnings": [],
+      "pdf": "/private/files/qAYCmrqNdAX2jAJPxzv_r2PB/a6de60eea6d4e09036c9e0ef12a7b80470de1dfa19fddc5eb5732039030454f0"
+    },
+    "handbook.pdf": {
+      "total": 15,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nเริ่มงาน / Arrival\nวันแรกให้รายงานตัวที่อาคารเมฆ ชั้น 2 เวลา 09.15 น.\nBring a photo ID to reception.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 15",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nบัตรเข้าอาคาร / Access\nแจ้งบัตรหายที่ศูนย์อาคารทันที\nTemporary passes expire at 19:00 on the day of issue.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 15",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nที่นั่ง / Seating\nเลือกที่นั่งในแผนผังชั้นก่อนเข้าพื้นที่\nBlue desks are reserved for quiet work.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 15",
+        "4": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nไปรษณีย์ / Mail\nรับพัสดุได้ที่ห้องจดหมายชั้นล่าง\nParcels are held for five business days after notification.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 4 จาก 15",
+        "5": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nอาหาร / Meals\nติดชื่อและวันที่บนกล่องอาหาร\nThe shared refrigerator is cleared every Friday at 17:30.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 5 จาก 15",
+        "6": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nการเดินทาง / Shuttle\nรถรับส่งออกจากประตูตะวันออก\nThe last shuttle leaves at 18:40 on weekdays.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 6 จาก 15",
+        "7": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nผู้มาติดต่อ / Guests\nลงทะเบียนแขกก่อนถึงวันนัดหนึ่งวันทำงาน\nHosts must meet guests in the lobby.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 7 จาก 15",
+        "8": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nการเรียนรู้ / Learning\nยื่นแผนเรียนกับพี่เลี้ยงก่อนสมัครหลักสูตร\nThe annual learning allowance is THB 4,800 per employee.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 8 จาก 15",
+        "9": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nห้องสมุด / Library\nยืมหนังสือได้พร้อมกันไม่เกิน 3 เล่ม\nEach loan lasts 16 calendar days.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 9 จาก 15",
+        "10": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nการพิมพ์ / Printing\nรับงานพิมพ์ด้วยบัตรพนักงานที่เครื่อง\nUncollected print jobs expire after 45 minutes.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 10 จาก 15",
+        "11": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nของหาย / Lost property\nฝากของที่พบไว้ที่ประชาสัมพันธ์\nCollection requires a description of the missing item.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 11 จาก 15",
+        "12": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nพื้นที่เงียบ / Quiet areas\nใช้หูฟังเมื่อฟังเสียงในพื้นที่ส่วนกลาง\nTake calls in a phone booth outside the quiet zone.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 12 จาก 15",
+        "13": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nแจ้งซ่อม / Facilities\nระบุชั้นและเลขห้องในใบแจ้งซ่อม\nFacilities sends a ticket number by email.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 13 จาก 15",
+        "14": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nข้อเสนอแนะ / Feedback\nส่งข้อเสนอแนะผ่านกล่องความเห็นที่โรงอาหาร\nThe staff council reviews submissions on the first Monday of each month.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 14 จาก 15",
+        "15": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nสิ้นสุดการจ้าง / Departure\nคืนบัตรเข้าอาคารที่ศูนย์อาคารภายในวันทำงานสุดท้าย\nReturn your locker key to the floor coordinator.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 15 จาก 15"
+      },
+      "ms": 405.0325,
+      "warnings": [],
+      "pdf": "/private/files/1CIMbI0wwN8sMQEDrZo_NtDL/d0d9a73d24408c4d3edbf894ca5b50cea59b1cedea5cf95b92312777045b64cd"
+    },
+    "leave.pdf": {
+      "total": 3,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการลางาน\nพักร้อน\nพนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี\nยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 3",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการลางาน\nลาป่วย\nแจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม\nเมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 3",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการลางาน\nวันคงเหลือ\nยกวันพักร้อนไปปีถัดไปได้สูงสุด 4 วัน\nใช้วันที่ยกมาภายในวันที่ 31 มีนาคม หลังจากนั้นสิทธิหมดอายุ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 3"
+      },
+      "ms": 323.9349,
+      "warnings": [],
+      "pdf": "/private/files/30ekmUBS8F2RTUl5zv9w2Hj6/f289138e48f7673d959fec811421efeda853ab95ebd71a05986efa20e7736816"
+    },
+    "medical.pdf": {
+      "total": 5,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 5",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nวงเงินรายประเภท\nผู้ป่วยนอก  ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง\nทันตกรรม  ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี\nแว่นสายตา  แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 5",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nเอกสาร\nทุกคำขอต้องมีใบเสร็จฉบับเต็มที่ระบุชื่อผู้รับบริการ\nกรณีแว่นสายตาให้แนบผลวัดสายตาเพิ่มเติม\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 5",
+        "4": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nการยื่น\nส่งเอกสารผ่านระบบสุขใจภายใน 21 วันปฏิทินนับจากวันรับบริการ\nฝ่ายสวัสดิการแจ้งผลทางอีเมลบริษัท\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 4 จาก 5",
+        "5": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nการแก้ไข\nเมื่อได้รับแจ้งว่าเอกสารไม่ครบ ให้ส่งส่วนที่ขาดภายใน 6 วันทำงาน\nหากเลยกำหนดแก้ไข ระบบจะปิดคำขอนั้น\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 5 จาก 5"
+      },
+      "ms": 300.6684,
+      "warnings": [],
+      "pdf": "/private/files/THze0d0i2knOCyXlK5LZ-lQB/851453a3af2729213a0d0880bdf3e404f1c8caeacd3af60d598e119ed0fa8311"
+    },
+    "meeting.pdf": {
+      "total": 3,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 3",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 3",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nการคืนช่วงเวลา\nทั้งสองห้องต้องเช็กอินภายใน 12 นาทีหลังเวลาเริ่มจอง มิฉะนั้นระบบจะปล่อยห้อง\nหากยกเลิกให้ลบรายการในปฏิทินก่อนเวลาเริ่มอย่างน้อย 2 ชั่วโมง\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 3"
+      },
+      "ms": 296.2318,
+      "warnings": [],
+      "pdf": "/private/files/I8cm1JnUoCR0F94QxM0RgAiM/36849a8bba4dd5993dee349b6345bcc05d5110cabe6bba091e0b18edb9a9a1ce"
+    },
+    "remote.pdf": {
+      "total": 4,
+      "pages": {
+        "1": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nแนวทางทำงานจากบ้าน\nโควตาปกติ\nทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน\nทุกวันพุธเป็นวันประชุมที่สำนักงาน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 4",
+        "2": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nแนวทางทำงานจากบ้าน\nการจองวัน\nส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น.\nหัวหน้าทีมยืนยันตารางในปฏิทินกลาง\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 4",
+        "3": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nแนวทางทำงานจากบ้าน\nข้อยกเว้น\nผู้ที่พักฟื้นและต้องการเกินโควตาต้องได้รับอนุมัติจากฝ่ายบุคคล\nหนังสืออนุมัติใช้ได้ครั้งละไม่เกิน 14 วันปฏิทิน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 4",
+        "4": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nแนวทางทำงานจากบ้าน\nการติดต่อ\nช่วงที่ต้องพร้อมรับสายคือ 10.00 ถึง 15.00 น. ตามเวลากรุงเทพฯ\nหากอินเทอร์เน็ตขัดข้องให้โทรแจ้งผู้ประสานงานกะ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 4 จาก 4"
+      },
+      "ms": 300.9603,
+      "warnings": [],
+      "pdf": "/private/files/kj9oJbcT_xIMZP5QuffeJa4C/8db9ddee988b9fd8f869b8ac90c1a0eb6a46a3043ee8d2918b8f3710841ee14c"
+    }
+  },
+  "predictions": [
+    {
+      "id": "D4-01",
+      "document": "equipment.pdf",
+      "question": "ยื่นคำขอผ่านระบบอะไร",
+      "ranked": [],
+      "retrieval_ms": 0.5079,
+      "ms": 6.5578,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-02",
+      "document": "equipment.pdf",
+      "question": "ในแบบฟอร์มต้องระบุข้อมูลอะไร",
+      "ranked": [],
+      "retrieval_ms": 0.1794,
+      "ms": 5.2727,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-03",
+      "document": "equipment.pdf",
+      "question": "ต้องรับของภายในกี่วันหลังได้รับแจ้ง",
+      "ranked": [
+        {
+          "source_filename": "equipment.pdf",
+          "page_number": 3,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือเบิกอุปกรณ์ไอที\nรับของ\nรับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง\nแสดงบัตรพนักงานและเลขคำขอตอนรับของ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 3 จาก 4",
+          "score": 0.29916056127123164
+        }
+      ],
+      "retrieval_ms": 0.184,
+      "ms": 4.5032,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-04",
+      "document": "equipment.pdf",
+      "question": "ตอนรับของต้องแสดงอะไร",
+      "ranked": [],
+      "retrieval_ms": 0.1712,
+      "ms": 4.7445,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-05",
+      "document": "equipment.pdf",
+      "question": "จอราคาแปดพันพอดี ใครต้องเซ็นเพิ่ม",
+      "ranked": [],
+      "retrieval_ms": 0.21,
+      "ms": 5.4018,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-06",
+      "document": "equipment.pdf",
+      "question": "งานจบแล้วถือเครื่องต่อได้อีกนานแค่ไหนก่อนต้องส่งคืน",
+      "ranked": [],
+      "retrieval_ms": 0.2414,
+      "ms": 5.2322,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-07",
+      "document": "equipment.pdf",
+      "question": "ขอจอราคา 9,000 บาท ต้องผ่านใครบ้างและไปรับที่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1777,
+      "ms": 4.7132,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-08",
+      "document": "equipment.pdf",
+      "question": "ให้เพื่อนไปรับแทนต้องใช้หนังสือมอบอำนาจไหม",
+      "ranked": [],
+      "retrieval_ms": 0.1689,
+      "ms": 4.1837,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-09",
+      "document": "equipment.pdf",
+      "question": "คืนอุปกรณ์ช้ามีค่าปรับวันละกี่บาท",
+      "ranked": [],
+      "retrieval_ms": 0.174,
+      "ms": 4.617,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-10",
+      "document": "equipment.pdf",
+      "question": "เครื่องเสียระหว่างโครงการขอเครื่องสำรองได้ภายในกี่ชั่วโมง",
+      "ranked": [],
+      "retrieval_ms": 0.1754,
+      "ms": 4.7961,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-01",
+      "document": "handbook.pdf",
+      "question": "วันแรกต้องรายงานตัวที่ไหนและกี่โมง",
+      "ranked": [],
+      "retrieval_ms": 0.6639,
+      "ms": 7.4447,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-02",
+      "document": "handbook.pdf",
+      "question": "รับพัสดุที่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.6738,
+      "ms": 7.1134,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-03",
+      "document": "handbook.pdf",
+      "question": "ยืมหนังสือพร้อมกันได้กี่เล่ม",
+      "ranked": [
+        {
+          "source_filename": "handbook.pdf",
+          "page_number": 9,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือพนักงาน • Employee Handbook\nห้องสมุด / Library\nยืมหนังสือได้พร้อมกันไม่เกิน 3 เล่ม\nEach loan lasts 16 calendar days.\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 9 จาก 15",
+          "score": 0.2849501380883701
+        }
+      ],
+      "retrieval_ms": 0.6619,
+      "ms": 7.1894,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-04",
+      "document": "handbook.pdf",
+      "question": "ต้องคืนบัตรเข้าอาคารเมื่อไรและที่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.6229,
+      "ms": 7.2121,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-05",
+      "document": "handbook.pdf",
+      "question": "บัตรผ่านชั่วคราวใช้ได้ถึงกี่โมง",
+      "ranked": [],
+      "retrieval_ms": 0.622,
+      "ms": 8.691,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-06",
+      "document": "handbook.pdf",
+      "question": "ถ้าอยากลงคอร์ส บริษัทมีงบให้คนละเท่าไรต่อปี",
+      "ranked": [],
+      "retrieval_ms": 0.6939,
+      "ms": 7.2709,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-07",
+      "document": "handbook.pdf",
+      "question": "ถ้าจะกลับรถรอบสุดท้ายวันธรรมดาต้องไปประตูไหนและรถออกกี่โมง",
+      "ranked": [],
+      "retrieval_ms": 0.6594,
+      "ms": 8.6571,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-08",
+      "document": "handbook.pdf",
+      "question": "บัตรเข้าอาคารหายต้องเสียค่าออกใหม่กี่บาท",
+      "ranked": [],
+      "retrieval_ms": 0.6781,
+      "ms": 6.8767,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-09",
+      "document": "handbook.pdf",
+      "question": "รถรับส่งรอบแรกวันเสาร์ออกกี่โมง",
+      "ranked": [],
+      "retrieval_ms": 0.6504,
+      "ms": 7.5994,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-10",
+      "document": "handbook.pdf",
+      "question": "หนังสือที่ยืมสามารถต่ออายุได้กี่ครั้ง",
+      "ranked": [],
+      "retrieval_ms": 0.6809,
+      "ms": 6.7161,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-01",
+      "document": "leave.pdf",
+      "question": "พนักงานประจำได้พักร้อนปีละกี่วัน",
+      "ranked": [
+        {
+          "source_filename": "leave.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการลางาน\nพักร้อน\nพนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี\nยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 3",
+          "score": 0.28044471375436353
+        }
+      ],
+      "retrieval_ms": 0.1547,
+      "ms": 4.6549,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-02",
+      "document": "leave.pdf",
+      "question": "ต้องยื่นพักร้อนล่วงหน้าเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.1419,
+      "ms": 4.0683,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-03",
+      "document": "leave.pdf",
+      "question": "ลาป่วยต้องแจ้งใครเมื่อไร",
+      "ranked": [],
+      "retrieval_ms": 0.1315,
+      "ms": 3.9605,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-04",
+      "document": "leave.pdf",
+      "question": "ป่วยนานเท่าไรถึงต้องมีใบรับรองแพทย์",
+      "ranked": [],
+      "retrieval_ms": 0.1402,
+      "ms": 4.4966,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-05",
+      "document": "leave.pdf",
+      "question": "ถ้าปลายปีเหลือวันหยุดพักผ่อนเจ็ดวัน เก็บข้ามปีได้มากสุดเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.1394,
+      "ms": 4.3239,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-06",
+      "document": "leave.pdf",
+      "question": "วันหยุดที่หอบมาจากปีก่อนใช้ได้ถึงวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1504,
+      "ms": 3.958,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-07",
+      "document": "leave.pdf",
+      "question": "สิทธิพักร้อนปกติต่อปีและเพดานยกยอดเป็นกี่วันตามลำดับ",
+      "ranked": [],
+      "retrieval_ms": 0.1471,
+      "ms": 4.6606,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-08",
+      "document": "leave.pdf",
+      "question": "วันพักร้อนที่หมดอายุแลกเป็นเงินได้เท่าไรต่อวัน",
+      "ranked": [],
+      "retrieval_ms": 0.1324,
+      "ms": 3.8315,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-09",
+      "document": "leave.pdf",
+      "question": "ช่วงทดลองงานใช้พักร้อนได้ตั้งแต่เดือนไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1363,
+      "ms": 4.0567,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-10",
+      "document": "leave.pdf",
+      "question": "ถ้าแพทย์ออกใบรับรองออนไลน์ ต้องใช้ลายเซ็นดิจิทัลแบบใด",
+      "ranked": [],
+      "retrieval_ms": 0.1374,
+      "ms": 3.911,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-01",
+      "document": "medical.pdf",
+      "question": "เริ่มใช้สิทธิรักษาพยาบาลได้เมื่อไร",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 5",
+          "score": 0.25993762245501817
+        }
+      ],
+      "retrieval_ms": 0.2438,
+      "ms": 6.5856,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-02",
+      "document": "medical.pdf",
+      "question": "รอบวงเงินเริ่มวันไหน",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 5",
+          "score": 0.25993762245501817
+        }
+      ],
+      "retrieval_ms": 0.217,
+      "ms": 5.0991,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-03",
+      "document": "medical.pdf",
+      "question": "ผู้ป่วยนอกเบิกได้สูงสุดเท่าไรต่อครั้ง",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 2,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nคู่มือสวัสดิการรักษาพยาบาล\nวงเงินรายประเภท\nผู้ป่วยนอก  ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง\nทันตกรรม  ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี\nแว่นสายตา  แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 5",
+          "score": 0.2602728097283137
+        }
+      ],
+      "retrieval_ms": 0.2196,
+      "ms": 5.3978,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-04",
+      "document": "medical.pdf",
+      "question": "วงเงินทันตกรรมต่อปีเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.2331,
+      "ms": 6.103,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-05",
+      "document": "medical.pdf",
+      "question": "ตัดแว่นใหม่ใช้สิทธิได้เท่าไรและบ่อยแค่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.2351,
+      "ms": 5.1001,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-06",
+      "document": "medical.pdf",
+      "question": "โดนตีกลับเพราะหลักฐานขาด มีเวลาเติมอีกกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.2266,
+      "ms": 4.8577,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-07",
+      "document": "medical.pdf",
+      "question": "เบิกแว่นต้องแนบอะไรบ้างและส่งภายในกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.2261,
+      "ms": 5.2876,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-08",
+      "document": "medical.pdf",
+      "question": "คู่สมรสมีวงเงินผู้ป่วยนอกเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.2234,
+      "ms": 4.7071,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-09",
+      "document": "medical.pdf",
+      "question": "ขูดหินปูนต้องเว้นระยะกี่เดือนระหว่างครั้ง",
+      "ranked": [],
+      "retrieval_ms": 0.2147,
+      "ms": 4.6324,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-10",
+      "document": "medical.pdf",
+      "question": "หลังอนุมัติจะโอนเงินเข้าบัญชีวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.2246,
+      "ms": 4.3737,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-01",
+      "document": "meeting.pdf",
+      "question": "ห้องเฟิร์นจองล่วงหน้าได้มากสุดกี่วัน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 3",
+          "score": 0.29022837485655345
+        }
+      ],
+      "retrieval_ms": 0.1876,
+      "ms": 5.7418,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-02",
+      "document": "meeting.pdf",
+      "question": "ห้องสนรองรับกี่คน",
+      "ranked": [],
+      "retrieval_ms": 0.1494,
+      "ms": 4.8323,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-03",
+      "document": "meeting.pdf",
+      "question": "ใครอนุมัติการใช้ห้องสน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 2,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 3",
+          "score": 0.26352313834736496
+        }
+      ],
+      "retrieval_ms": 0.17,
+      "ms": 5.3759,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-04",
+      "document": "meeting.pdf",
+      "question": "ต้องยกเลิกล่วงหน้าอย่างน้อยเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.1614,
+      "ms": 5.3196,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-05",
+      "document": "meeting.pdf",
+      "question": "มาสายแค่ไหนถึงเสี่ยงโดนตัดสิทธิห้อง",
+      "ranked": [],
+      "retrieval_ms": 0.1525,
+      "ms": 4.9499,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-06",
+      "document": "meeting.pdf",
+      "question": "ห้องเล็กได้ข้อความยืนยันจากปฏิทินแล้ว เข้าใช้ได้เมื่อถึงเวลาหรือยัง",
+      "ranked": [],
+      "retrieval_ms": 0.1706,
+      "ms": 5.3266,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-07",
+      "document": "meeting.pdf",
+      "question": "เปรียบเทียบเพดานจองล่วงหน้าของห้องเฟิร์นกับห้องสน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 3",
+          "score": 0.2580745036397925
+        }
+      ],
+      "retrieval_ms": 0.1944,
+      "ms": 6.4867,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-08",
+      "document": "meeting.pdf",
+      "question": "ห้องสนจองต่อเนื่องได้นานสุดกี่ชั่วโมง",
+      "ranked": [],
+      "retrieval_ms": 0.1704,
+      "ms": 7.0,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-09",
+      "document": "meeting.pdf",
+      "question": "ห้องเฟิร์นมีสาย HDMI กี่เส้น",
+      "ranked": [],
+      "retrieval_ms": 0.1847,
+      "ms": 5.7109,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-10",
+      "document": "meeting.pdf",
+      "question": "หากถูกปล่อยห้องอัตโนมัติสามครั้งจะถูกพักสิทธิกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.1694,
+      "ms": 4.9724,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-01",
+      "document": "remote.pdf",
+      "question": "ทีมผลิตภัณฑ์ทำงานจากบ้านได้กี่วันต่อสัปดาห์",
+      "ranked": [
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 1,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nแนวทางทำงานจากบ้าน\nโควตาปกติ\nทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน\nทุกวันพุธเป็นวันประชุมที่สำนักงาน\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 1 จาก 4",
+          "score": 0.39529756209926975
+        }
+      ],
+      "retrieval_ms": 0.1819,
+      "ms": 5.416,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-02",
+      "document": "remote.pdf",
+      "question": "วันไหนต้องเข้าประชุมที่สำนักงาน",
+      "ranked": [],
+      "retrieval_ms": 0.4434,
+      "ms": 4.4169,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-03",
+      "document": "remote.pdf",
+      "question": "ส่งตารางสัปดาห์หน้าช้าสุดเมื่อไร",
+      "ranked": [],
+      "retrieval_ms": 0.1728,
+      "ms": 3.5209,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-04",
+      "document": "remote.pdf",
+      "question": "ต้องพร้อมรับสายช่วงไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1721,
+      "ms": 3.8992,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-05",
+      "document": "remote.pdf",
+      "question": "เพิ่งออกจากโรงพยาบาล อยากอยู่บ้านเกินสิทธิ ต้องขอไฟเขียวจากใคร",
+      "ranked": [],
+      "retrieval_ms": 0.1802,
+      "ms": 3.5066,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-06",
+      "document": "remote.pdf",
+      "question": "เน็ตที่บ้านล่มต้องติดต่อใครทางไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1711,
+      "ms": 3.8291,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-07",
+      "document": "remote.pdf",
+      "question": "ใครยืนยันตารางปกติ และกรณีพักฟื้นอนุมัติได้นานสุดกี่วันต่อครั้ง",
+      "ranked": [],
+      "retrieval_ms": 0.1707,
+      "ms": 3.4584,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-08",
+      "document": "remote.pdf",
+      "question": "ขอทำงานจากต่างประเทศได้สูงสุดกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.1657,
+      "ms": 3.6982,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-09",
+      "document": "remote.pdf",
+      "question": "บริษัทช่วยค่าอินเทอร์เน็ตเดือนละเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.1737,
+      "ms": 3.5461,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-10",
+      "document": "remote.pdf",
+      "question": "ถ้าวันพุธตรงวันหยุดต้องเข้าชดเชยวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.1671,
+      "ms": 3.9352,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    }
+  ],
+  "diagnostic": [
+    {
+      "id": "extra0",
+      "document": "leave.pdf",
+      "question": "ป่วยกี่วันถึงต้องใช้ใบรับรองแพทย์",
+      "ranked": [],
+      "retrieval_ms": 0.1426,
+      "ms": 4.2178,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "extra1",
+      "document": "leave.pdf",
+      "question": "เมื่อป่วยติดต่อกันตั้งแต่กี่วันทำงาน ให้แนบใบรับรองแพทย์",
+      "ranked": [
+        {
+          "source_filename": "leave.pdf",
+          "page_number": 2,
+          "text": "BAI MEK / บริษัทใบเมฆ (สมมติ)    •    2027\nระเบียบการลางาน\nลาป่วย\nแจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม\nเมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ\nเอกสารจำลองสำหรับทดสอบระบบ    /    หน้า 2 จาก 3",
+          "score": 0.4860650459312292
+        }
+      ],
+      "retrieval_ms": 0.1487,
+      "ms": 4.3214,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    }
+  ]
+}
