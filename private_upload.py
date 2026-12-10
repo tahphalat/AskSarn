@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 
 from answer import answer_question
+from extractive import extract
 from catalog import Document, index, search
 from ingest import Page
 
@@ -96,7 +97,10 @@ def parse(name, data):
 @router.get("")
 async def screen(request: Request):
     html = (ROOT / "index.html").read_text(encoding="utf8").split("<main>")[0]
-    response = HTMLResponse(html + (ROOT / "private.html").read_text(encoding="utf8"))
+    mode = ("ทดลองเลือกข้อความ · ตรวจเงื่อนไขและตัวเลขกับ PDF ทุกครั้ง"
+            if os.getenv("ASKSARN_ANSWER") == "extractive" else "กฎเดิมสำหรับการเดินทาง")
+    body = (ROOT / "private.html").read_text(encoding="utf8")
+    response = HTMLResponse(html + body.replace("{{mode}}", mode))
     session(request, response)
     return response
 
@@ -162,7 +166,10 @@ async def ask(key: str, request: Request):
     if not 1 <= len(question) <= 300:
         raise HTTPException(422, "ระบุคำถาม 1–300 ตัวอักษร")
     doc = owned(request, key)
-    answer = answer_question(question, doc.records)
+    experimental = os.getenv("ASKSARN_ANSWER") == "extractive"
+    select = extract if experimental else answer_question
+    answer = select(question, doc.records)
     url = f"/private/files/{key}/{doc.revision}"
     return dict(answer=answer, citation=f"{url}#page={answer.page_number}" if answer.quote else None,
-                related=search(question, {key: doc}, prefix="/private/files"))
+                related=search(question, {key: doc}, prefix="/private/files",
+                               min_score=0 if experimental else 0.25))

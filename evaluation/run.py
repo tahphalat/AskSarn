@@ -129,9 +129,9 @@ def predict_one(client, path, q):
     return row
 
 
-def predict(root, rows):
+def predict(root, rows, *, strategy="rules"):
     docs, predictions, diagnostic = {}, [], []
-    with patch.dict(os.environ, ASKSARN_PRIVATE="1", RENDER=""):
+    with patch.dict(os.environ, ASKSARN_PRIVATE="1", RENDER="", ASKSARN_ANSWER=strategy):
         for name in sorted({q["document"] for q in rows}):
             group = [q for q in rows if q["document"] == name]
             extra = [dict(id=f"extra{i}", document=name, question=s)
