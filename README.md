@@ -82,3 +82,42 @@ Use the existing asksarn-demo GitHub-linked Python web service. Compare dashboar
 5. If startup, attribution or smoke fails, pause automatic deploys. Restore compatible health path and settings, select the last known good successful deploy in Events and roll back. Verify its SHA and supported routes (legacy home, ask and PDF for older builds). Revert the bad change via reviewed Git changes before restoring CI gating. Check auto-deploy again after rollback.
 
 Local rehearsal: extract a known revision with `git archive` into an empty directory, install its requirements in a temporary environment, start on loopback and run that revision's smoke checks. No persistent data migration. Python patch, base image and transitive dependencies can change between builds.
+
+## PR4 · PDF ส่วนตัวเฉพาะเครื่อง
+
+ปิดไว้โดยปริยาย ทั้งหน้าเว็บและ API ใต้ `/private` จะตอบ 404 เมื่อปิด หรือเมื่อพบตัวแปร `RENDER` ห้ามเปิดผ่าน proxy, tunnel, LAN หรือเครื่องที่แชร์กับคนอื่น ระบบนี้ไม่มีบัญชีผู้ใช้ ใช้เฉพาะไฟล์ที่เชื่อถือได้บนเครื่องส่วนตัว
+
+เปิด PowerShell ใน root ของ checkout นี้ ใช้ Python 3.12 แบบ 64 บิต
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+$env:ASKSARN_PRIVATE = "1"
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8010 --workers 1 --no-proxy-headers --no-access-log
+```
+
+เปิด [พื้นที่ส่วนตัว](http://127.0.0.1:8010/private) หรือเข้าจากหน้าแรกในพอร์ตเดียวกัน ใช้หนึ่ง process และไม่เปิด reload เพราะ restart จะล้างเอกสารทั้งหมด เมื่อเลิกใช้กด Ctrl+C แล้วปิด flag ใน shell เดิม
+
+```powershell
+Remove-Item Env:ASKSARN_PRIVATE -ErrorAction SilentlyContinue
+```
+
+### ลองด้วยข้อมูลสังเคราะห์
+
+1. เพิ่ม `fixtures/travel-policy-chat.pdf` ตรวจชื่อ ขนาด จำนวนหน้า และตัวอย่าง 600 ตัวอักษรแรกของหน้าแรกที่อ่านได้
+2. ถาม “กลับจากเดินทางแล้วต้องยื่นเบิกภายในกี่วัน” ตรวจคำตอบ 30 วันและกดหน้า 2 ถ้า viewer ไม่เลื่อนให้เลือกเลขหน้าเอง
+3. เพิ่ม `fixtures/training.pdf` เลือกฉบับอบรม ค้น “การเบิกค่าเดินทาง” ตรวจผลค้น 15 วัน ระบบตอบตามกฎเดิมอาจงดตอบ ข้อความที่คล้ายกันไม่ได้ยืนยันคำตอบ
+4. เปิดหน้าต่าง InPrivate แยก session ตรวจว่ารายการว่างและเปิด URL ส่วนตัวเดิมไม่ได้ ลบไฟล์จากหน้าต่างแรกแล้วลองเปิด URL ใหม่อีกครั้ง
+5. ปิดและเปิด server ใหม่ ตรวจว่ารายการว่าง โหมดสาธารณะยังใช้เฉพาะเอกสารเดโม
+
+### ขอบเขตและอายุข้อมูล
+
+- สูงสุด 3 PDF ต่อ session ไฟล์ละ 5 MiB, 50 หน้า, 500,000 ตัวอักษร อ่านทีละไฟล์ใน process ลูก จำกัด 15 วินาทีสำหรับการแยกข้อความ และหน่วยความจำ 512 MiB (Windows Job Object process commit หรือ Linux address space) หากตั้งเพดานไม่ได้จะอ่านไม่สำเร็จ ระบบอื่นยังไม่รองรับ ไม่ใช่ sandbox สำหรับ PDF อันตราย
+- ใช้ PDF ที่เลือกคัดลอกข้อความได้ ไม่รับไฟล์เข้ารหัสหรือสแกนล้วน ไม่มี OCR โหมด strict อาจปฏิเสธ PDF ที่ viewer เปิดได้ หน้าว่างหรืออ่านเสียจะมีคำเตือนเมื่อยังมีหน้าอื่นใช้ได้ ฟอนต์ ตาราง และลำดับภาษาไทยอาจเพี้ยน ตรวจ PDF จริงเสมอ
+- ส่ง bytes ไปยังเซิร์ฟเวอร์ loopback เท่านั้น ไม่เขียนไฟล์อัปโหลดลงดิสก์ ไม่มีบริการ AI ภายนอก เก็บต้นฉบับ ข้อความ และรายการหน้าที่ใช้ค้นใน RAM คำนวณ trigram เมื่อค้น ไม่มี cache ผลค้นฝั่งเซิร์ฟเวอร์
+- Cookie แบบ HttpOnly และ SameSite Strict ระบุ session แท็บใน browser profile เดียวกันแชร์เอกสารได้ cookie ไม่แยกตามพอร์ต ห้ามใช้ร่วมกับบริการท้องถิ่นที่ไม่เชื่อถือ ใช้ ID สุ่มและตรวจเจ้าของก่อนอ่าน ค้น เปิด PDF หรือลบ
+- การเรียกข้อมูลส่วนตัวต่ออายุ session เมื่อไม่มีการเรียก 30 นาที ระบบปฏิเสธทันทีที่เข้าถึงอีกครั้ง และกวาดหน่วยความจำทุก 5 นาที ลบเองได้ทันที เริ่ม process ใหม่จะได้ store ว่าง การปิดแท็บอย่างเดียวไม่สั่งลบ
+- การลบตัดการเข้าถึงครั้งถัดไป ไม่รับประกันการล้าง RAM หรือ swap แบบถาวร ข้อมูลที่ส่งออกไปแล้ว คำขอที่กำลังทำงาน แท็บอื่นที่ยังแสดงผล สำเนาใน viewer และไฟล์ดาวน์โหลดอาจยังอยู่ ปิดแท็บและลบสำเนาเอง
+- คำตอบจำกัดกฎเดินทางเดิม ค้นเฉพาะไฟล์ที่เลือก ตรวจข้อความที่อ้างและเงื่อนไขเอง โดยเฉพาะเอกสารที่มีหลายข้อกำหนด ก่อนรองรับหลายผู้ใช้ต้องเพิ่มการยืนยันตัวตน เพดานรวมทั้งระบบ การแยก parser และการตรวจการลบที่เข้มขึ้น
+
+ทดสอบด้วย `python -m pytest -q tests/test_private.py` ส่วน `scripts/check_release.py` ใช้กับโหมดสาธารณะเท่านั้นและตรวจว่า /private ปิดอยู่
