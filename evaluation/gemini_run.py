@@ -1,5 +1,6 @@
 """Synthetic-only PR5.2 preparation. Default dry run has no transport calls."""
 import argparse
+import time
 import csv
 from dataclasses import asdict
 from hashlib import sha256
@@ -34,10 +35,17 @@ def plan():
     for q in rows:
         hits = gemini.candidates(q["question"], docs[q["document"]].records)
         check([asdict(h) for h in hits] == old[q["id"]]["ranked"], "Candidate mismatch "+q["id"])
-    config = dict(inputs=inputs, model=gemini.model(), version=gemini.VERSION,
+    root = DATA.parents[1]
+    sources = list(root.glob("*.py")) + [Path(__file__), root/"requirements.txt"]
+    code = {p.name: sha256(p.read_text(encoding="utf8").encode()).hexdigest() for p in sources}
+    config = dict(code=code, inputs=inputs, model=gemini.model(), version=gemini.VERSION,
                   prompt=gemini.PROMPT, generation=gemini.settings(), timeout=gemini.TIMEOUT,
-                  retrieval="positive overlap top 3", retries=0,
-                  commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip())
+                  retrieval="positive overlap top 3", attempt_cap=65, retry="bounded HTTP backoff", spacing_s=13,
+                  commit=subprocess.check_output(
+                      ["git","rev-parse","HEAD"], text=True, cwd=root,
+                      env={k:v for k,v in os.environ.items()
+                           if k != "GEMINI_API_KEY" and not k.startswith("GIT_CONFIG_")}
+                  ).strip())
     return rows, docs, config
 
 
@@ -71,31 +79,69 @@ def through_api(q, doc):
             client.delete(path).raise_for_status()
 
 
+def load_local(root):
+    # Explicit live CLI only. Never execute shell syntax or import arbitrary settings.
+    path = root / ".env"
+    if path.is_dir():
+        path = path / ".env"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            name, _, value = line.partition("=")
+            name = name.strip()
+            if name in {"GEMINI_API_KEY", "GEMINI_MODEL"}:
+                os.environ.setdefault(name, value.strip().strip(chr(34) + chr(39)))
+
+
+def persist(path, value):
+    tmp = path.with_suffix(".tmp")
+    save(tmp, value)
+    tmp.replace(path)
+
+
 def execute(out, rows, docs, config, limit):
     check(not gemini.configuration_error(), "Cloud configuration missing or disabled")
     out.mkdir(parents=True, exist_ok=True)
     manifest = out/"config.json"
     if manifest.exists():
-        check(read(manifest)==config, "Configuration changed. Do not mix runs.")
+        check(read(manifest)==dict(config,commit=read(manifest)["commit"]), "Configuration changed. Do not mix runs.")
     else:
         save(manifest,config)
-    sent = 0
-    for q in rows:
-        if sent >= limit:
-            break
-        path = out/(q["id"]+".json")
-        if path.exists():
+    files = [out/(q["id"]+".json") for q in rows]
+    saved = [read(f) for f in files if f.exists()]
+    used = sum(len(r["attempts"]) for r in saved)
+    earliest = max((r.get("resume_at",0) for r in saved),default=0)
+    left = max(0,min(limit,65-used))
+    for q,path in zip(rows,files):
+        prior = read(path) if path.exists() else {}
+        if prior and not prior.get("retryable"):
             continue
-        # Reserve before transmission. An interrupted call has unknown billing.
-        with path.open("x",encoding="utf8") as f:
-            json.dump(dict(id=q["id"],status="uncertain"),f)
-        result = through_api(q,docs[q["document"]])
-        sent += result["diagnostics"]["requests"]
-        tmp = path.with_suffix(".tmp")
-        save(tmp,result)
-        tmp.replace(path)
-        if result["status"]=="error":
-            break
+        attempts = prior.get("attempts",[])
+        while left:
+            wait = earliest-time.time()
+            if wait > 120:
+                print("Provider pause. Resume after",time.ctime(earliest))
+                return
+            if wait > 0:
+                time.sleep(wait)
+            attempts.append(dict(status="uncertain"))
+            persist(path,dict(id=q["id"],status="uncertain",attempts=attempts))
+            result = through_api(q,docs[q["document"]])
+            left -= 1
+            d = result["diagnostics"]
+            attempts[-1] = dict(status=result["status"],pipeline_ms=result["pipeline_ms"],**d)
+            daily = d["error"] == "quota_exhausted"
+            transient = d.get("http_status") in (429,500,502,503,504)
+            delay = max(13, d.get("retry_after_s",0), 30 * min(len(attempts),4) if transient else 0)
+            earliest = time.time()+delay
+            result.update(attempts=attempts,resume_at=earliest,retryable=transient)
+            persist(path,result)
+            print(q["id"],result["status"],d["error"],flush=True)
+            if daily or (transient and len(attempts)>=2):
+                return
+            if not transient:
+                if result["status"]=="error":
+                    return
+                break
 
 
 def review(out, rows):
@@ -118,14 +164,15 @@ def review(out, rows):
         result = read(file) if file.exists() else {"status":"not_run"}
         status = result["status"]
         d = result.get("diagnostics",{})
-        calls += d.get("requests",0)
-        if d.get("requests"):
-            provider.append(d["provider_ms"])
-        if "pipeline_ms" in result:
-            pipeline.append(result["pipeline_ms"])
-        if "totalTokenCount" in d.get("tokens",{}):
-            tokens += d["tokens"]["totalTokenCount"]
-            known += 1
+        for attempt in result.get("attempts",[]):
+            calls += attempt.get("requests",0)
+            if attempt.get("provider_ms") is not None:
+                provider.append(attempt["provider_ms"])
+            if "pipeline_ms" in attempt:
+                pipeline.append(attempt["pipeline_ms"])
+            if "totalTokenCount" in attempt.get("tokens",{}):
+                tokens += attempt["tokens"]["totalTokenCount"]
+                known += 1
         verdict = previous.get(i,{}).get("human_verdict","")
         check(verdict in ("","correct","incorrect"),"Invalid review")
         g = gold[i]
@@ -154,9 +201,11 @@ def main():
     parser.add_argument("--live-synthetic",action="store_true")
     parser.add_argument("--max-requests",type=int,default=0)
     args = parser.parse_args()
+    if args.live_synthetic:
+        load_local(DATA.parents[1])
     rows, docs, config = plan()
     remaining = sum(bool(gemini.candidates(q["question"],docs[q["document"]].records))
-                    for q in rows if not (args.out/(q["id"]+".json")).exists())
+                    for q in rows if not (f := args.out/(q["id"]+".json")).exists() or read(f).get("retryable"))
     print(f"{len(rows)} matched D. Remaining planned calls: {remaining}")
     if not args.live_synthetic:
         print("Offline only. No provider requests.")

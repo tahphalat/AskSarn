@@ -1,5 +1,7 @@
 """Opt-in Gemini generateContent. One request, no redirects or automatic retries."""
 from http.client import HTTPSConnection, HTTPException
+from email.utils import parsedate_to_datetime
+import time
 import json
 import os
 import re
@@ -73,7 +75,15 @@ def post(body):
                      json.dumps(body).encode(), {"Content-Type":"application/json",
                      "x-goog-api-key":os.environ["GEMINI_API_KEY"].strip()})
         response = conn.getresponse()
-        return response.status, response.read(1_000_001)
+        raw = response.read(1_000_001)
+        if response.status in (429, 500, 502, 503, 504):
+            value = response.getheader("Retry-After") or ""
+            try:
+                delay = int(value) if value.isdigit() else parsedate_to_datetime(value).timestamp() - time.time()
+            except (ValueError, OverflowError, TypeError):
+                delay = 0
+            return response.status, raw, max(0, int(delay) + 1)
+        return response.status, raw
     finally:
         conn.close()
 
@@ -114,7 +124,10 @@ def ask(question, doc, *, consent, audit=None):
         diag["requests"] = 1
         sent = perf_counter()
         try:
-            status, raw = post(body)
+            status, raw, *delay = post(body)
+            diag["http_status"] = status
+            if delay:
+                diag["retry_after_s"] = delay[0]
         finally:
             diag["provider_ms"] = round((perf_counter()-sent)*1000,3)
         if status != 200:
@@ -124,7 +137,7 @@ def ask(question, doc, *, consent, audit=None):
         data = json.loads(raw)
         usage = data.get("usageMetadata",{})
         diag["tokens"] = {k:usage[k] for k in ("promptTokenCount","candidatesTokenCount",
-                          "thoughtsTokenCount","totalTokenCount") if type(usage.get(k)) is int}
+                          "thoughtsTokenCount","cachedContentTokenCount","toolUsePromptTokenCount","totalTokenCount") if type(usage.get(k)) is int}
         candidate, = data["candidates"]
         if candidate.get("finishReason") != "STOP":
             return finish("error","incomplete_response")

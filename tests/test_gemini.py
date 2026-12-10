@@ -163,3 +163,35 @@ def test_paraphrased_thai_leave_question(transport):
     assert result["status"] == "answered"
     assert result["evidence"][0]["page_number"] == 1
     assert result["evidence"][0]["source_filename"] == "leave.pdf"
+
+
+def test_retry_and_budget(transport, tmp_path, monkeypatch):
+    rows, docs, config = gemini_run.plan()
+    sleeps = []
+    monkeypatch.setattr(gemini_run.time, "sleep", sleeps.append)
+    transport.side_effect = [(429, b"busy", 45), envelope(
+        dict(status="no_evidence", answer="", evidence=[]))]
+    gemini_run.execute(tmp_path, rows, docs, config, 2)
+    assert len(sleeps) == 1 and 44 < sleeps[0] <= 45
+    path = tmp_path / (rows[0]["id"] + ".json")
+    result = read(path)
+    assert [a["status"] for a in result["attempts"]] == ["error", "no_evidence"]
+    result["attempts"] += [{"status":"uncertain"}] * 63
+    gemini_run.save(path, result)
+    gemini_run.execute(tmp_path, rows, docs, config, 60)
+    assert transport.call_count == 2
+
+
+def test_daily_pause_and_local_config(transport, tmp_path, monkeypatch):
+    folder = tmp_path / ".env"
+    folder.mkdir()
+    (folder / ".env").write_text("GEMINI_API_KEY=mock-only\nASKSARN_ALLOW_CLOUD=0")
+    monkeypatch.delenv("GEMINI_API_KEY")
+    gemini_run.load_local(tmp_path)
+    rows, docs, config = gemini_run.plan()
+    transport.return_value = (429, b"daily quota", 3600)
+    gemini_run.execute(tmp_path, rows, docs, config, 60)
+    gemini_run.execute(tmp_path, rows, docs, config, 60)
+    transport.assert_called_once()
+    gemini_run.review(tmp_path, rows)
+    assert read(tmp_path/"summary.json")["outcomes"] == {"error":1, "not_run":59}
