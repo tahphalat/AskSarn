@@ -1,0 +1,278 @@
+[
+  {
+    "id": "th01",
+    "split": "dev",
+    "category": "direct",
+    "question": "ตามนโยบายการเดินทางเพื่อปฏิบัติงาน พนักงานต้องขออนุมัติเมื่อไร",
+    "answerable": true,
+    "expected_answers": [
+      "ต้องขออนุมัติก่อนออกเดินทาง"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 1,
+        "evidence_quote": "พนักงานต้องขออนุมัติก่อนเดินทางเพื่อปฏิบัติงาน"
+      }
+    ]
+  },
+  {
+    "id": "th02",
+    "split": "dev",
+    "category": "direct",
+    "question": "ตามนโยบายการเดินทางเพื่อปฏิบัติงาน ต้องยื่นคำขอเบิกภายในกี่วัน นับจากวันไหน",
+    "answerable": true,
+    "expected_answers": [
+      "ภายใน 30 วันนับจากวันสิ้นสุดการเดินทาง"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 2,
+        "evidence_quote": "ยื่นคำขอเบิกภายใน 30 วัน นับจากวันสิ้นสุดการเดินทาง"
+      }
+    ]
+  },
+  {
+    "id": "th03",
+    "split": "dev",
+    "category": "direct",
+    "question": "เดินทางไปอบรมต้องขออนุมัติจากใครและเมื่อไร",
+    "answerable": true,
+    "expected_answers": [
+      "ขออนุมัติจากหัวหน้าทีมก่อนเดินทาง"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "training.pdf",
+        "page_number": 1,
+        "evidence_quote": "พนักงานต้องขออนุมัติจากหัวหน้าทีมก่อนเดินทางไปอบรม"
+      }
+    ]
+  },
+  {
+    "id": "th04",
+    "split": "dev",
+    "category": "direct",
+    "question": "ส่งคำขอเงินทดรองเดินทางผ่านระบบอะไร",
+    "answerable": true,
+    "expected_answers": [
+      "ระบบดาวเหนือ"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "advance.pdf",
+        "page_number": 1,
+        "evidence_quote": "ส่งคำขอเงินทดรองเดินทางผ่านระบบดาวเหนือ"
+      }
+    ]
+  },
+  {
+    "id": "th05",
+    "split": "dev",
+    "category": "paraphrased",
+    "question": "ถ้าใช้สิทธิตามนโยบายเดินทางไปอบรม มีเวลาส่งเรื่องขอค่าเดินทางคืนกี่วัน แล้วเริ่มนับจากวันไหน",
+    "answerable": true,
+    "expected_answers": [
+      "ภายใน 15 วันนับจากวันจบการอบรม"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "training.pdf",
+        "page_number": 2,
+        "evidence_quote": "ยื่นคำขอเบิกค่าเดินทางไปอบรมภายใน 15 วัน นับจากวันจบการอบรม"
+      }
+    ]
+  },
+  {
+    "id": "th06",
+    "split": "dev",
+    "category": "paraphrased",
+    "question": "ไปอบรมมาแล้ว ต้องมีเอกสารอะไรยืนยันว่าไปเข้าร่วมตอนยื่นเบิกค่าเดินทาง",
+    "answerable": true,
+    "expected_answers": [
+      "หนังสือรับรองการเข้าอบรม"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "training.pdf",
+        "page_number": 2,
+        "evidence_quote": "แนบหนังสือรับรองการเข้าอบรมพร้อมคำขอเบิก"
+      }
+    ]
+  },
+  {
+    "id": "th07",
+    "split": "dev",
+    "category": "paraphrased",
+    "question": "ตอนกรอกขอเงินไว้ใช้ระหว่างทริป ต้องใส่ข้อมูลอะไรเกี่ยวกับโครงการ",
+    "answerable": true,
+    "expected_answers": [
+      "ชื่อโครงการ"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "advance.pdf",
+        "page_number": 1,
+        "evidence_quote": "ระบุชื่อโครงการในคำขอเงินทดรองเดินทาง"
+      }
+    ]
+  },
+  {
+    "id": "th08",
+    "split": "dev",
+    "category": "hard_negative",
+    "question": "ต้องขออนุมัติเดินทางเพื่อปฏิบัติงานล่วงหน้าอย่างน้อยกี่วัน",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th09",
+    "split": "dev",
+    "category": "hard_negative",
+    "question": "ถ้ายื่นคำขอเบิกค่าเดินทางเพื่อปฏิบัติงานเกิน 30 วัน ใครอนุมัติผ่อนผันได้",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th10",
+    "split": "dev",
+    "category": "hard_negative",
+    "question": "หนังสือรับรองการเข้าอบรมที่แนบพร้อมคำขอเบิกใช้สำเนาได้ไหม",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th11",
+    "split": "dev",
+    "category": "unanswerable",
+    "question": "พนักงานฝึกงานมีสิทธิขอเงินทดรองเดินทางไหม",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th12",
+    "split": "dev",
+    "category": "unanswerable",
+    "question": "ไปอบรมต่างจังหวัดเบิกค่าที่พักได้คืนละเท่าไร",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th13",
+    "split": "holdout",
+    "category": "direct",
+    "question": "ตามนโยบายการเดินทางไปอบรม ต้องยื่นคำขอเบิกภายในกี่วันและนับจากวันใด",
+    "answerable": true,
+    "expected_answers": [
+      "ภายใน 15 วันนับจากวันจบการอบรม"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "training.pdf",
+        "page_number": 2,
+        "evidence_quote": "ยื่นคำขอเบิกค่าเดินทางไปอบรมภายใน 15 วัน นับจากวันจบการอบรม"
+      }
+    ]
+  },
+  {
+    "id": "th14",
+    "split": "holdout",
+    "category": "direct",
+    "question": "เมื่อคืนเงินทดรองแล้ว ต้องส่งหลักฐานการโอนให้ฝ่ายไหน",
+    "answerable": true,
+    "expected_answers": [
+      "ฝ่ายการเงิน"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "advance.pdf",
+        "page_number": 2,
+        "evidence_quote": "ส่งหลักฐานการโอนให้ฝ่ายการเงิน"
+      }
+    ]
+  },
+  {
+    "id": "th15",
+    "split": "holdout",
+    "category": "paraphrased",
+    "question": "ถ้าไปทำงานตามนโยบายการเดินทางเพื่อปฏิบัติงาน รอกลับมาแล้วค่อยขออนุมัติได้ไหม",
+    "answerable": true,
+    "expected_answers": [
+      "ต้องขออนุมัติก่อนออกเดินทาง"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 1,
+        "evidence_quote": "พนักงานต้องขออนุมัติก่อนเดินทางเพื่อปฏิบัติงาน"
+      }
+    ]
+  },
+  {
+    "id": "th16",
+    "split": "holdout",
+    "category": "paraphrased",
+    "question": "สำหรับทริปตามนโยบายการเดินทางเพื่อปฏิบัติงาน มีเวลาขอเงินคืนเท่าไร และใช้วันไหนเป็นจุดเริ่มนับ",
+    "answerable": true,
+    "expected_answers": [
+      "ภายใน 30 วันนับจากวันสิ้นสุดการเดินทาง"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 2,
+        "evidence_quote": "ยื่นคำขอเบิกภายใน 30 วัน นับจากวันสิ้นสุดการเดินทาง"
+      }
+    ]
+  },
+  {
+    "id": "th17",
+    "split": "holdout",
+    "category": "paraphrased",
+    "question": "ถ้าใช้เงินทดรองเดินทางไม่หมด ต้องคืนเงินอย่างไรและเข้าบัญชีไหน",
+    "answerable": true,
+    "expected_answers": [
+      "โอนเข้าบัญชีโครงการ"
+    ],
+    "acceptable_evidence": [
+      {
+        "source_filename": "advance.pdf",
+        "page_number": 2,
+        "evidence_quote": "คืนเงินทดรองส่วนที่เหลือด้วยการโอนเข้าบัญชีโครงการ"
+      }
+    ]
+  },
+  {
+    "id": "th18",
+    "split": "holdout",
+    "category": "hard_negative",
+    "question": "ถ้าหัวหน้าทีมไม่อยู่ ใครมีสิทธิอนุมัติการเดินทางไปอบรมแทน",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th19",
+    "split": "holdout",
+    "category": "hard_negative",
+    "question": "ต้องส่งหลักฐานการโอนคืนเงินทดรองให้ฝ่ายการเงินภายในกี่วันหลังโอน",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  },
+  {
+    "id": "th20",
+    "split": "holdout",
+    "category": "unanswerable",
+    "question": "ระหว่างเดินทางไปปฏิบัติงานมีประกันอุบัติเหตุให้ไหม",
+    "answerable": false,
+    "expected_answers": [],
+    "acceptable_evidence": []
+  }
+]
