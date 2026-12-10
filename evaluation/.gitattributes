@@ -1,0 +1,2 @@
+private_upload_dev/*.json -text
+private_upload_dev/pdf/*.pdf binary

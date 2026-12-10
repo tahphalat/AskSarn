@@ -121,3 +121,7 @@ Remove-Item Env:ASKSARN_PRIVATE -ErrorAction SilentlyContinue
 - คำตอบจำกัดกฎเดินทางเดิม ค้นเฉพาะไฟล์ที่เลือก ตรวจข้อความที่อ้างและเงื่อนไขเอง โดยเฉพาะเอกสารที่มีหลายข้อกำหนด ก่อนรองรับหลายผู้ใช้ต้องเพิ่มการยืนยันตัวตน เพดานรวมทั้งระบบ การแยก parser และการตรวจการลบที่เข้มขึ้น
 
 ทดสอบด้วย `python -m pytest -q tests/test_private.py` ส่วน `scripts/check_release.py` ใช้กับโหมดสาธารณะเท่านั้นและตรวจว่า /private ปิดอยู่
+
+## Offline development evaluation
+
+See [PR4 baseline, reproduction commands and review protocol](evaluation/README.md). This synthetic development run is separate from historical holdouts and the public demo.
