@@ -75,3 +75,21 @@ def test_observation_preserves_real_response(monkeypatch):
             assert [h["page_number"] for h in observed["ranked"][:3]]==[
                 h["page"] for h in plain["related"]["results"]]
         c.delete(path)
+
+
+def test_always_abstain_and_unavailable_precision():
+    negative = dict(G, answerable=False, evidence=[], pages=[], type="unanswerable")
+    rows = [evaluate(G, R, D), evaluate(negative, dict(R, error="timeout"), D)]
+    metrics = summary(rows)
+    assert metrics["always_abstain"] == "1/2"
+    assert metrics["correct"] == "0/2"
+    assert metrics["citation_provenance"] == "N/A (0/0)"
+
+
+def test_rank_cutoff_and_two_facts_on_one_page():
+    gold = dict(G, pages=[1], evidence=[dict(page=1, quote=t) for t in ("first", "second")])
+    hits = [dict(source_filename="x.pdf", page_number=2, text="other"),
+            dict(source_filename="x.pdf", page_number=1, text="first")]
+    row = evaluate(gold, dict(R, ranked=hits), D)
+    assert row["hits1"] == 0 and row["hits3"] == 1
+    assert row["all_pages3"] and summary([row])["complete3"] == "0/1"

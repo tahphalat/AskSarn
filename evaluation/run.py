@@ -190,7 +190,7 @@ def main():
             save(out/"validation.json", issues)
         meta = dict(commit=subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip(),
                     utc=datetime.now(timezone.utc).isoformat(), python=sys.version,
-                    platform=platform.platform(), dataset="AskSarn Private Upload Dev v1",
+                    platform=platform.platform(), dataset="AskSarn-Selectable dev v1",
                     packages={p:version(p) for p in ["pypdf","fastapi","httpx","starlette"]},
                     config="PR4 defaults, min_score=0.25, one session per PDF, serial TestClient",
                     inputs=inputs)
@@ -198,6 +198,10 @@ def main():
     if args.stage in ("all", "score"):
         run = read(out/"predictions.json")
         check(inputs == run["meta"]["inputs"], "dataset changed")
+        by_id = unique(rows)
+        for prediction in run["predictions"]:
+            check(all(prediction[k] == value for k,value in by_id[prediction["id"]].items()),
+                  "prediction question or scope mismatch")
         key = DATA/"answer_key.json"
         gold = unique(read(key))
         check(unique(run["predictions"]).keys() == gold.keys(), "prediction IDs differ")

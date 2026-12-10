@@ -1,4 +1,4 @@
-# Private upload development evaluation v1
+# Private upload development evaluation · AskSarn-Selectable v1
 
 [Saved PR4 results](baseline/report.md) · [Case ledger](baseline/cases.csv) · [Metrics](baseline/metrics.json)
 
@@ -35,10 +35,12 @@ Edit only pending rows in review.csv. Enter correct or incorrect in decision and
 
 To review the saved run copy baseline into a separate output directory first. Keep IDs, inputs and labels fixed. Future variants should emit the same prediction contract, record model/settings and compare paired cases under the same retrieval, scope, review and timing protocol. Use a fresh document-level holdout for final claims. These six synthetic policies and repeated questions are small, correlated and already inspected. They cannot estimate real-world performance reliably.
 
-## PR4 findings
+## Official PR4 development findings
 
-The raw reader found all 51 spans. Every handbook page contains a NUL in the title. The existing catalog rejects such pages, leaving no records and HTTP 422 for the entire upload. Ten cases therefore lack predictions. No labels were changed. Of 35 searchable answerable cases, 21 miss the evidence at three and 14 retrieve complete support but abstain. The two travel-only question patterns recognize none of the 60 questions. All 15 successes are justified abstentions. No semantic review is pending because no positive answer was emitted.
+The accepted run used application revision 20bb931 on six Selectable PDFs. The recorded times belong to that run. The dataset name was corrected during finalization. SHA-256 hashes identify the exact PDFs, questions and key. Use only this version for the development comparison.
 
-Both extra sick-leave questions refer to leave.pdf page 2, which specifies three consecutive working days and attachment on return. The shorter question scores 0.2286, below 0.25. The longer scores 0.5994 and surfaces the page as related evidence. Neither enters an answer rule. The reported positive answer for the longer wording was not reproduced. The probes are excluded from metrics.
+All 34 pages and 51 labeled spans were searchable. Official Hit@1 and Hit@3 both reached 10/42. Nine questions had complete support, one had partial support and 32 missed. All 60 final decisions abstained, tying always-abstain at 18/60. No citation accuracy can be estimated. Neither travel rule recognizes these questions. Both leave probes abstain even though the longer wording retrieves page 2.
 
-Prioritize retrieval diagnostics on paraphrases with the answer layer frozen. Track complete coverage, especially multi-fact, and preserve document isolation. Separately investigate the handbook extraction rejection. A later answer-selection comparison should measure gains on identical candidates and monitor unsupported responses. Higher retrieval alone cannot expand the current answer rules.
+The separate pre_threshold_replay recomputes rankings from saved searchable pages using the checked-out trigram implementation at zero cutoff (zero overlaps are still excluded). It is diagnostic only. Keep the retrieval revision fixed when rescoring. Official metrics use the recorded post-threshold list, which may be shorter than k. Complete coverage requires every labeled span across the selected pages. No synthetic padding or fallback answers are used.
+
+Prioritize retrieval diagnostics on paraphrases and multi-fact coverage. Even perfect retrieval would leave the current answer rules outside their supported question types. Compare future answerers on identical candidates and track unsupported answers separately.

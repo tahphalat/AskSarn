@@ -83,7 +83,7 @@ def evaluate(g, r, doc, decision=""):
 
 
 def ratio(a,b):
-    return f"{a}/{b}"
+    return f"{a}/{b}" if b else "N/A (0/0)"
 
 
 def summary(rows):
@@ -94,7 +94,7 @@ def summary(rows):
     pending = sum(r["result"]=="pending" for r in rows)
     tn = sum(r["abstain"] for r in no)
     total = sum(r["facts"] for r in yes)
-    m = dict(correct=ratio(correct,len(rows)), upper=ratio(correct+pending,len(rows)),
+    m = dict(always_abstain=ratio(len(no),len(rows)), correct=ratio(correct,len(rows)), upper=ratio(correct+pending,len(rows)),
              pending=pending, errors=sum(bool(r["error"]) for r in rows),
              answerable=ratio(correct-tn,len(yes)), answerable_upper=ratio(correct-tn+pending,len(yes)),
              available=ratio(sum(r["available"] for r in yes),total),
@@ -129,6 +129,22 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def before_cutoff(run, gold):
+    """Replay positive overlaps on saved pages. Never feed these hits to the app."""
+    from dataclasses import asdict
+    from ingest import Page
+    from retrieve import PageRecord, retrieve
+
+    rows = []
+    for prediction in run["predictions"]:
+        name = prediction["document"]
+        doc = run["documents"][name]
+        records = [PageRecord(name, Page(int(n), text)) for n,text in doc["pages"].items()]
+        ranked = [asdict(h) for h in retrieve(prediction["question"], records, min_score=0)]
+        rows.append(evaluate(gold[prediction["id"]], dict(prediction, ranked=ranked), doc))
+    return {k:v for k,v in summary(rows).items() if k.startswith(("hit","complete1","complete3","spans","page_hit","all_pages"))}
+
+
 def report(out, run, gold, checksum):
     review = out/"review.csv"
     decisions = {}
@@ -154,17 +170,19 @@ def report(out, run, gold, checksum):
              request=latency(r["ms"] for r in rows), retrieval=latency(r["retrieval_ms"] for r in rows),
              outcomes=Counter(r["result"] for r in rows),
              overall=summary(rows), failures=Counter(r["primary"] for r in rows))
+    m["pre_threshold_replay"] = before_cutoff(run,gold)
     for field in ("document","type","answerable"):
         m[field]={str(v):summary([r for r in rows if r[field]==v]) for v in sorted({r[field] for r in rows})}
     (out/"metrics.json").write_text(json.dumps(m,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     lines=["# Private upload development baseline", "",run["meta"]["commit"],"",
+           "Official retrieval uses actual ranked candidates after 0.25. The separate replay recomputes positive overlaps without that cutoff. Only final answers count for correctness. Development data cannot establish generalization.", "",
            f"Documents {m['documents']}, searchable pages {m['pages']}. Zero denominators mean unavailable.",
            "", "|Group|Correct|Any evidence @1|Any @3|Complete @3|False abstentions|Pending|Errors|",
            "|---|---|---|---|---|---|---|---|"]
     for label,s in [("All",m["overall"]),*m["document"].items(),*m["type"].items()]:
         lines.append("|"+label+"|"+"|".join(str(s[k]) for k in
                      ("correct","hit1","hit3","complete3","false_abstention","pending","errors"))+"|")
-    for field in ("overall","failures","ingestion_ms","upload","request","retrieval"):
+    for field in ("overall","pre_threshold_replay","failures","ingestion_ms","upload","request","retrieval"):
         lines.extend(["","## "+field,""]+[f"- {k} = {v}" for k,v in m[field].items()])
     lines.extend(["","## Additional leave probes (excluded)",""])
     for r in run["diagnostic"]:
