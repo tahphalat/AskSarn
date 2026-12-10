@@ -1,7 +1,8 @@
 """Experimental extractive answerer over already-ranked retrieval candidates."""
 
 import json
-from collections.abc import Callable, Sequence
+import re
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -34,6 +35,13 @@ _FIND_QUOTE = _UNTRUSTED + (
     "question. Use page context to distinguish policies. If policy applicability "
     "is unclear or any fact is unsupported, abstain. Never return citation metadata."
 )
+_RETRY_QUOTE = _FIND_QUOTE + (
+    " The previous quote was not a verbatim substring of the selected page. "
+    "Recheck the question and the original page text. A heading or general "
+    "procedure does not establish eligibility for a specific group. If the "
+    'page does not explicitly answer the question, return {"status":"no_evidence"}. '
+    "Otherwise copy the supporting passage exactly, without adding or changing words."
+)
 _VERIFY_QUOTE = _UNTRUSTED + (
     'Return {"verdict":"supported"} or {"verdict":"unsupported"}. '
     "Approve only if the quote explicitly supports every fact requested and "
@@ -41,6 +49,14 @@ _VERIFY_QUOTE = _UNTRUSTED + (
     "policy context and to check for negation, exceptions, and qualifications. "
     "Do not supply facts from outside the quote. Reject partial answers, topical "
     "similarity, wrong-policy answers, and ambiguous policy applicability."
+)
+_COPY_ACCEPTANCE_QUESTION = re.compile(r"สำเนา[^\n?？]{0,80}(?:ได้ไหม|ได้มั้ย|ได้หรือไม่)")
+_DOCUMENT_FORM = re.compile(r"สำเนา|(?:ฉบับจริง|ต้นฉบับ)\s*เท่านั้น")
+_VERIFY_COPY_ACCEPTANCE = _VERIFY_QUOTE + (
+    " For a question about submitting a copy, require the quote to state a rule "
+    "that explicitly permits or forbids copies of the requested document. An "
+    "original-only rule also answers this question. A general attachment "
+    "requirement or an unrelated mention of copies is insufficient."
 )
 
 
@@ -64,39 +80,65 @@ def _ask_model(
 
 
 def answer_with_llm(
-    question: str, candidates: Sequence[Evidence], client: ModelClient
+    question: str,
+    candidates: Sequence[Evidence],
+    client: ModelClient,
+    *,
+    policy_sources: Mapping[str, str] | None = None,
 ) -> LLMAnswer:
     """Preserve candidate order and use a second model call to check support.
 
+    Caller-supplied policy titles and aliases can constrain the eligible sources.
     The support verdict is a model judgment. Benchmark answers still need review.
     """
-    if not candidates:
+    named_sources = {
+        filename
+        for title, filename in (policy_sources or {}).items()
+        if re.search(re.escape(title) + r"(?=$|[\s,;:?!ฯ…。，])", question)
+    }
+    by_id = {f"c{index}": page for index, page in enumerate(candidates, 1)}
+    if len(named_sources) == 1:
+        by_id = {
+            key: page for key, page in by_id.items() if page.source_filename in named_sources
+        }
+    if not by_id:
         return LLMAnswer("no_evidence")
 
-    by_id = {f"c{index}": page for index, page in enumerate(candidates, 1)}
-    output = _ask_model(client, _FIND_QUOTE, {
+    request = {
         "question": question,
         "candidates": [
             {"id": key, "source_filename": page.source_filename, "text": page.text}
             for key, page in by_id.items()
         ],
-    })
-    if isinstance(output, LLMAnswer):
-        return output
-    if output == {"status": "no_evidence"}:
-        return LLMAnswer("no_evidence")
+    }
 
     invalid = LLMAnswer("error", error="invalid_model_output")
-    if output.keys() != {"status", "candidate_id", "quote"} or output["status"] != "answered":
-        return invalid
-    candidate_id, quote = output["candidate_id"], output["quote"]
-    if not isinstance(candidate_id, str) or not isinstance(quote, str) or not quote.strip():
-        return invalid
-    page = by_id.get(candidate_id)
-    if page is None or quote not in page.text:
+    for prompt in (_FIND_QUOTE, _RETRY_QUOTE):
+        output = _ask_model(client, prompt, request)
+        if isinstance(output, LLMAnswer):
+            return output
+        if output == {"status": "no_evidence"}:
+            return LLMAnswer("no_evidence")
+        if output.keys() != {"status", "candidate_id", "quote"} or output["status"] != "answered":
+            return invalid
+        candidate_id, quote = output["candidate_id"], output["quote"]
+        if not isinstance(candidate_id, str) or not isinstance(quote, str) or not quote.strip():
+            return invalid
+        page = by_id.get(candidate_id)
+        if page is None:
+            return invalid
+        if quote in page.text:
+            break
+    else:
         return invalid
 
-    verdict = _ask_model(client, _VERIFY_QUOTE, {
+    instruction = _VERIFY_QUOTE
+    if _COPY_ACCEPTANCE_QUESTION.search(question):
+        if not _DOCUMENT_FORM.search(quote):
+            return LLMAnswer("no_evidence")
+        instruction = _VERIFY_COPY_ACCEPTANCE
+
+    verdict = _ask_model(client, instruction, {
         "question": question,
         "source_filename": page.source_filename,
         "page_text": page.text,

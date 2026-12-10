@@ -12,6 +12,14 @@ from ollama_client import OllamaClient
 from retrieve import read_pdf_records, retrieve
 
 
+# Trusted titles and aliases for the bundled policies, independent of PDF text and gold data.
+POLICY_SOURCES = {
+    "นโยบายการเดินทางเพื่อปฏิบัติงาน": "travel-policy-chat.pdf",
+    "นโยบายการเดินทางไปอบรม": "training.pdf",
+    "นโยบายเดินทางไปอบรม": "training.pdf",
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", help="Run just this dev case")
@@ -36,7 +44,7 @@ def main() -> None:
 
         start = perf_counter()
         candidates = retrieve(question, records)
-        result = answer_with_llm(question, candidates, client)
+        result = answer_with_llm(question, candidates, client, policy_sources=POLICY_SOURCES)
         model_ms = (perf_counter() - start) * 1000
         top = candidates[0] if candidates else None
         model_grade = (
