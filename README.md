@@ -125,3 +125,7 @@ Remove-Item Env:ASKSARN_PRIVATE -ErrorAction SilentlyContinue
 ## Offline development evaluation
 
 See [PR4 baseline, reproduction commands and review protocol](evaluation/README.md). This synthetic development run is separate from historical holdouts and the public demo.
+
+## Experimental private answer selection
+
+The default remains the original travel rules. See [PR4.7 local setup, comparison and review protocol](evaluation/selection_results/README.md) for the optional extractive strategy.

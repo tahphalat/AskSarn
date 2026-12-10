@@ -37,14 +37,14 @@ def index(filename, data, pages):
     return Document(filename, data, sha256(data).hexdigest(), records, warnings)
 
 
-def search(question, selected, prefix="/documents"):
+def search(question, selected, prefix="/documents", *, min_score=0.25):
     # Scores depend only on the query and one page. Keep the ID beside each
     # hit across the global sort, even when two files have identical names.
     ranked = []
     warnings = []
     for key, doc in selected.items():
         warnings.extend(f"{key} · {warning}" for warning in doc.warnings)
-        for hit in retrieve(question, doc.records):
+        for hit in retrieve(question, doc.records, min_score=min_score):
             ranked.append((hit, key))
     ranked.sort(key=lambda pair: (-pair[0].score, pair[1], pair[0].page_number))
     results = []

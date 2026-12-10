@@ -16,7 +16,7 @@
     <h2>ตรวจตัวอย่างข้อความภาษาไทย</h2>
     <blockquote id="preview"></blockquote>
     <a id="original" target="_blank" rel="noopener">เปิด PDF</a>
-    <p>ตอบตามกฎเรื่องกำหนดเบิกและการอนุมัติเดินทางเท่านั้น คำถามอื่นลองดูผลค้น</p>
+    <p>{{mode}}</p>
     <label for="question">คำถามหรือคำค้น</label>
     <input id="question" required maxlength="300">
     <button>ถามและค้น</button>
@@ -98,7 +98,7 @@ el('ask').onsubmit=e=>{
     const r=await api('/'+el('docs').value,{method:'POST',body:JSON.stringify({question:el('question').value})});
     const a=r.answer;
     if(r.citation){
-      add('h2','คำตอบตามกฎ');
+      add('h2','ข้อความที่ระบบเลือก');
       add('blockquote',a.quote);
       add('a',a.source_filename+' หน้า '+a.page_number,r.citation);
     }else add('p','ไม่พบหลักฐานเพียงพอในส่วนที่ตรวจ');
