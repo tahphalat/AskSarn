@@ -34,7 +34,7 @@ def test_published_comparison_rebuilds_offline(tmp_path, monkeypatch):
     from shutil import copyfile
     from evaluation import phase5
     original = phase5.OUT
-    for name in ("snapshot.json", "judgments.csv"):
+    for name in ("snapshot.json", "judgments.csv", "approved.csv"):
         copyfile(original/name, tmp_path/name)
     monkeypatch.setattr(phase5, "OUT", tmp_path)
     phase5.compare()

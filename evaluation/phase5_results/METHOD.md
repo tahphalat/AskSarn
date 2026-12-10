@@ -39,10 +39,11 @@ See [resume instructions](../../GEMINI.md). The original export command was
 - [E slices](metrics.csv) break down document and question type. Errors score zero
   and stay in attempted denominators. They are neither abstentions nor answers.
   Coverage counts delivered answers. Precision uses only delivered answers.
-- [Paired changes](paired.csv) compares D to provisional E. Pending D decisions
-  remain unresolved. [Review queue](pending.csv) identifies each outstanding
-  judgment by arm and ID. Join IDs to the [key](../private_upload_dev/answer_key.json)
-  and snapshot. Inspect the original page, every claim and every cited span.
+- [Paired changes](paired.csv) compares the final D and E outcomes and includes
+  E's automatic decision. [Approved verdicts](approved.csv) records the owner-approved
+  AI-assisted decisions for pending C, D and E rows. The historical review CSV and
+  raw predictions retain the original verdicts and outputs. The
+  [review queue](pending.csv) has no outstanding judgments.
 - A positive auto-confirmation requires the normalized final answer to equal
   the full reference and the verified quotes to contain all labeled spans on
   their pages. D applied its exact test to its extractive answer. Quote checks

@@ -149,6 +149,8 @@ def compare():
     gold = unique(read(key))
     old = unique(read(REFERENCE)["runs"]["D"]["predictions"])
     history = csv_rows(REFERENCE.parent/"review.csv")
+    approvals = {(r["arm"],r["id"]):r["verdict"] for r in csv_rows(OUT/"approved.csv")}
+    eligible = {(r["arm"],r["id"]) for r in history if r["result"]=="pending"}
     d = unique([r for r in history if r["arm"]=="D"])
     notes = unique(csv_rows(OUT/"judgments.csv"))
     check(set(notes)<=set(predictions)<=set(gold), "Unknown ID")
@@ -157,15 +159,23 @@ def compare():
         r = predictions.get(i,dict(status="not_run"))
         note = notes.get(i,{})
         confirmed, provisional = judge(g,r,old[i]["ranked"],note)
-        previous = d[i]["result"]
+        automatic, _ = judge(g,r,old[i]["ranked"],{})
+        if automatic=="pending":
+            eligible.add(("E",i))
+            confirmed = approvals.get(("E",i),confirmed)
+        previous = approvals.get(("D",i),d[i]["result"])
         change = "unresolved"
         decision = "incorrect" if provisional=="error" else provisional
         if previous in ("correct","incorrect") and decision in ("correct","incorrect"):
             change = ("same" if previous==decision else
                       "improved" if decision=="correct" else "regressed")
         rows.append(dict(id=i,document=g["document"],type=g["type"],answerable=g["answerable"],
-                         D=previous,status=r["status"],valid=bool(r.get("evidence")),confirmed=confirmed,
+                         D=previous,automatic=automatic,status=r["status"],valid=bool(r.get("evidence")),confirmed=confirmed,
                          provisional=provisional,provisional_change=change))
+    check(approvals.keys()<=eligible and set(approvals.values())<={"correct","incorrect"},
+          "Approval must target a pending verdict")
+    for r in history:
+        r["result"] = approvals.get((r["arm"],r["id"]),r["result"])
     write_csv(OUT/"paired.csv",rows)
     # Compare on the identical attempted IDs even when quota interrupts a run.
     # A failed generation stays in the denominator. Also show all delivered pairs.
@@ -205,7 +215,11 @@ def compare():
             evidence = "p"+prior["page"]
         item.update(document=g["document"],question=g["question"],expected=g["expected_answer"],
                     answer=answer,evidence=evidence)
-    write_csv(OUT/"pending.csv",pending)
+    with (OUT/"pending.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        writer = csv.DictWriter(f,fieldnames=[
+            "arm","id","reference","document","question","expected","answer","evidence"])
+        writer.writeheader()
+        writer.writerows(pending)
     groups = [dict(group="all",**metrics(rows))]
     for key in ("document","type"):
         for name in sorted({r[key] for r in rows}):
