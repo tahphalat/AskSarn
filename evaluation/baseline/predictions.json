@@ -1,0 +1,1069 @@
+{
+  "meta": {
+    "commit": "8c9ffb4733f235b058d6655664768c1af521e3f5",
+    "utc": "2026-12-10T19:53:01.626395+00:00",
+    "python": "3.12.8 (tags/v3.12.8:2dc476b, Dec  3 2024, 19:30:04) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dataset": "AskSarn Private Upload Dev v1",
+    "packages": {
+      "pypdf": "7.3.1",
+      "fastapi": "0.166.0",
+      "httpx": "0.29.0",
+      "starlette": "1.10.0"
+    },
+    "config": "PR4 defaults, min_score=0.25, one session per PDF, serial TestClient",
+    "inputs": {
+      "questions.json": "012f996c3cd10e5ed072ebd578e33e04ac48877d5f08de9f654045a926ebb586",
+      "pdf/equipment.pdf": "11a6535a599745724847725003ef293e298aa5a5a26fecee397e9bcf4c0c84d8",
+      "pdf/handbook.pdf": "ba9832f6d367d1003e51b775825a0f93f78b5867fbaae30af3c4fffebc3e7259",
+      "pdf/leave.pdf": "0735347ed7bcd12b7a8fbfbbb13c19ab6d25d75d87182ae9c964f5ad124e22b9",
+      "pdf/medical.pdf": "362cec8684df0078a664bbea564af3542d81fd89b5b5802816b3c6643a6977cd",
+      "pdf/meeting.pdf": "73fd9af5f9079cde2a27957b75f2ae97fdaab00c04f911cbe88b1ea5b3f86c1a",
+      "pdf/remote.pdf": "dff5a5de2beadb9f09ef19c02adb5fa3ae493e4db759f2293fc396a78fb6fd68"
+    }
+  },
+  "documents": {
+    "equipment.pdf": {
+      "total": 4,
+      "pages": {
+        "1": "คู่มือเบิกอุปกรณ์ไอที\nเปิดคำขอ\nยื่นคำขออุปกรณ์ผ่านระบบ DeskLeaf\nระบุรหัสโครงการและเหตุผลที่ต้องใช้ในแบบฟอร์ม",
+        "2": "คู่มือเบิกอุปกรณ์ไอที\nการอนุมัติ\nหัวหน้าโครงการอนุมัติคำขอทุกรายการ\nอุปกรณ์ราคาตั้งแต่ 8,000 บาทต้องให้ผู้จัดการงบประมาณอนุมัติเพิ่ม",
+        "3": "คู่มือเบิกอุปกรณ์ไอที\nรับของ\nรับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง\nแสดงบัตรพนักงานและเลขคำขอตอนรับของ",
+        "4": "คู่มือเบิกอุปกรณ์ไอที\nคืนของ\nคืนอุปกรณ์ภายใน 2 วันทำงานหลังปิดโครงการ\nเจ้าหน้าที่ตรวจหมายเลขเครื่องและออกใบรับคืนทางอีเมล"
+      },
+      "ms": 341.2367,
+      "warnings": [],
+      "pdf": "/private/files/6lyXknXdmgeRRPtxoF0wBoMF/11a6535a599745724847725003ef293e298aa5a5a26fecee397e9bcf4c0c84d8"
+    },
+    "handbook.pdf": {
+      "total": 15,
+      "pages": {},
+      "ms": 525.1187,
+      "error": 422
+    },
+    "leave.pdf": {
+      "total": 3,
+      "pages": {
+        "1": "ระเบียบการลางาน\nพักร้อน\nพนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี\nยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน",
+        "2": "ระเบียบการลางาน\nลาป่วย\nแจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม\nเมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ",
+        "3": "ระเบียบการลางาน\nวันคงเหลือ\nยกวันพักร้อนไปปีถัดไปได้สูงสุด 4 วัน\nใช้วันที่ยกมาภายในวันที่ 31 มีนาคม หลังจากนั้นสิทธิหมดอายุ"
+      },
+      "ms": 437.976,
+      "warnings": [],
+      "pdf": "/private/files/EJ_25_ZPUTVnjku_EBWFCQYx/0735347ed7bcd12b7a8fbfbbb13c19ab6d25d75d87182ae9c964f5ad124e22b9"
+    },
+    "medical.pdf": {
+      "total": 5,
+      "pages": {
+        "1": "คู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี",
+        "2": "คู่มือสวัสดิการรักษาพยาบาล\nวงเงินรายประเภท\nผู้ป่วยนอก  ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง\nทันตกรรม  ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี\nแว่นสายตา  แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี",
+        "3": "คู่มือสวัสดิการรักษาพยาบาล\nเอกสาร\nทุกคำขอต้องมีใบเสร็จฉบับเต็มที่ระบุชื่อผู้รับบริการ\nกรณีแว่นสายตาให้แนบผลวัดสายตาเพิ่มเติม",
+        "4": "คู่มือสวัสดิการรักษาพยาบาล\nการยื่น\nส่งเอกสารผ่านระบบสุขใจภายใน 21 วันปฏิทินนับจากวันรับบริการ\nฝ่ายสวัสดิการแจ้งผลทางอีเมลบริษัท",
+        "5": "คู่มือสวัสดิการรักษาพยาบาล\nการแก้ไข\nเมื่อได้รับแจ้งว่าเอกสารไม่ครบ ให้ส่งส่วนที่ขาดภายใน 6 วันทำงาน\nหากเลยกำหนดแก้ไข ระบบจะปิดคำขอนั้น"
+      },
+      "ms": 301.1925,
+      "warnings": [],
+      "pdf": "/private/files/iQGldTv7TInlvOra8b5tDC6n/362cec8684df0078a664bbea564af3542d81fd89b5b5802816b3c6643a6977cd"
+    },
+    "meeting.pdf": {
+      "total": 3,
+      "pages": {
+        "1": "ระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน",
+        "2": "ระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+        "3": "ระเบียบการจองห้องประชุม\nการคืนช่วงเวลา\nทั้งสองห้องต้องเช็กอินภายใน 12 นาทีหลังเวลาเริ่มจอง มิฉะนั้นระบบจะปล่อยห้อง\nหากยกเลิกให้ลบรายการในปฏิทินก่อนเวลาเริ่มอย่างน้อย 2 ชั่วโมง"
+      },
+      "ms": 272.2913,
+      "warnings": [],
+      "pdf": "/private/files/Zu9x2nHuXIpdxge9vyy4ygLj/73fd9af5f9079cde2a27957b75f2ae97fdaab00c04f911cbe88b1ea5b3f86c1a"
+    },
+    "remote.pdf": {
+      "total": 4,
+      "pages": {
+        "1": "แนวทางทำงานจากบ้าน\nโควตาปกติ\nทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน\nทุกวันพุธเป็นวันประชุมที่สำนักงาน",
+        "2": "แนวทางทำงานจากบ้าน\nการจองวัน\nส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น.\nหัวหน้าทีมยืนยันตารางในปฏิทินกลาง",
+        "3": "แนวทางทำงานจากบ้าน\nข้อยกเว้น\nผู้ที่พักฟื้นและต้องการเกินโควตาต้องได้รับอนุมัติจากฝ่ายบุคคล\nหนังสืออนุมัติใช้ได้ครั้งละไม่เกิน 14 วันปฏิทิน",
+        "4": "แนวทางทำงานจากบ้าน\nการติดต่อ\nช่วงที่ต้องพร้อมรับสายคือ 10.00 ถึง 15.00 น. ตามเวลากรุงเทพฯ\nหากอินเทอร์เน็ตขัดข้องให้โทรแจ้งผู้ประสานงานกะ"
+      },
+      "ms": 298.247,
+      "warnings": [],
+      "pdf": "/private/files/gl_Jh0GSiZsApRzK2psg0sDe/dff5a5de2beadb9f09ef19c02adb5fa3ae493e4db759f2293fc396a78fb6fd68"
+    }
+  },
+  "predictions": [
+    {
+      "id": "D4-01",
+      "document": "equipment.pdf",
+      "question": "ยื่นคำขอผ่านระบบอะไร",
+      "ranked": [
+        {
+          "source_filename": "equipment.pdf",
+          "page_number": 1,
+          "text": "คู่มือเบิกอุปกรณ์ไอที\nเปิดคำขอ\nยื่นคำขออุปกรณ์ผ่านระบบ DeskLeaf\nระบุรหัสโครงการและเหตุผลที่ต้องใช้ในแบบฟอร์ม",
+          "score": 0.2917299829957891
+        }
+      ],
+      "retrieval_ms": 0.2029,
+      "ms": 7.3473,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-02",
+      "document": "equipment.pdf",
+      "question": "ในแบบฟอร์มต้องระบุข้อมูลอะไร",
+      "ranked": [],
+      "retrieval_ms": 0.1421,
+      "ms": 5.874,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-03",
+      "document": "equipment.pdf",
+      "question": "ต้องรับของภายในกี่วันหลังได้รับแจ้ง",
+      "ranked": [
+        {
+          "source_filename": "equipment.pdf",
+          "page_number": 3,
+          "text": "คู่มือเบิกอุปกรณ์ไอที\nรับของ\nรับอุปกรณ์ที่เคาน์เตอร์ไอทีชั้น 5 ภายใน 3 วันทำงานหลังได้รับแจ้ง\nแสดงบัตรพนักงานและเลขคำขอตอนรับของ",
+          "score": 0.381356384904845
+        }
+      ],
+      "retrieval_ms": 0.1505,
+      "ms": 6.2437,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-04",
+      "document": "equipment.pdf",
+      "question": "ตอนรับของต้องแสดงอะไร",
+      "ranked": [],
+      "retrieval_ms": 0.1346,
+      "ms": 5.7024,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-05",
+      "document": "equipment.pdf",
+      "question": "จอราคาแปดพันพอดี ใครต้องเซ็นเพิ่ม",
+      "ranked": [],
+      "retrieval_ms": 0.1342,
+      "ms": 6.3017,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-06",
+      "document": "equipment.pdf",
+      "question": "งานจบแล้วถือเครื่องต่อได้อีกนานแค่ไหนก่อนต้องส่งคืน",
+      "ranked": [],
+      "retrieval_ms": 0.1352,
+      "ms": 5.7182,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-07",
+      "document": "equipment.pdf",
+      "question": "ขอจอราคา 9,000 บาท ต้องผ่านใครบ้างและไปรับที่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.129,
+      "ms": 4.9148,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-08",
+      "document": "equipment.pdf",
+      "question": "ให้เพื่อนไปรับแทนต้องใช้หนังสือมอบอำนาจไหม",
+      "ranked": [],
+      "retrieval_ms": 0.1308,
+      "ms": 5.2842,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-09",
+      "document": "equipment.pdf",
+      "question": "คืนอุปกรณ์ช้ามีค่าปรับวันละกี่บาท",
+      "ranked": [],
+      "retrieval_ms": 0.1379,
+      "ms": 5.5318,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D4-10",
+      "document": "equipment.pdf",
+      "question": "เครื่องเสียระหว่างโครงการขอเครื่องสำรองได้ภายในกี่ชั่วโมง",
+      "ranked": [],
+      "retrieval_ms": 0.1363,
+      "ms": 5.3217,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D6-01",
+      "document": "handbook.pdf",
+      "question": "วันแรกต้องรายงานตัวที่ไหนและกี่โมง",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-02",
+      "document": "handbook.pdf",
+      "question": "รับพัสดุที่ไหน",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-03",
+      "document": "handbook.pdf",
+      "question": "ยืมหนังสือพร้อมกันได้กี่เล่ม",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-04",
+      "document": "handbook.pdf",
+      "question": "ต้องคืนบัตรเข้าอาคารเมื่อไรและที่ไหน",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-05",
+      "document": "handbook.pdf",
+      "question": "บัตรผ่านชั่วคราวใช้ได้ถึงกี่โมง",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-06",
+      "document": "handbook.pdf",
+      "question": "ถ้าอยากลงคอร์ส บริษัทมีงบให้คนละเท่าไรต่อปี",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-07",
+      "document": "handbook.pdf",
+      "question": "ถ้าจะกลับรถรอบสุดท้ายวันธรรมดาต้องไปประตูไหนและรถออกกี่โมง",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-08",
+      "document": "handbook.pdf",
+      "question": "บัตรเข้าอาคารหายต้องเสียค่าออกใหม่กี่บาท",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-09",
+      "document": "handbook.pdf",
+      "question": "รถรับส่งรอบแรกวันเสาร์ออกกี่โมง",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D6-10",
+      "document": "handbook.pdf",
+      "question": "หนังสือที่ยืมสามารถต่ออายุได้กี่ครั้ง",
+      "error": "ingestion",
+      "ranked": []
+    },
+    {
+      "id": "D1-01",
+      "document": "leave.pdf",
+      "question": "พนักงานประจำได้พักร้อนปีละกี่วัน",
+      "ranked": [
+        {
+          "source_filename": "leave.pdf",
+          "page_number": 1,
+          "text": "ระเบียบการลางาน\nพักร้อน\nพนักงานประจำได้รับวันพักร้อน 12 วันทำงานต่อปี\nยื่นคำขอในระบบใบก่อนหยุดอย่างน้อย 4 วันทำงาน",
+          "score": 0.365655170486763
+        }
+      ],
+      "retrieval_ms": 0.0946,
+      "ms": 3.4332,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-02",
+      "document": "leave.pdf",
+      "question": "ต้องยื่นพักร้อนล่วงหน้าเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.0594,
+      "ms": 2.5251,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-03",
+      "document": "leave.pdf",
+      "question": "ลาป่วยต้องแจ้งใครเมื่อไร",
+      "ranked": [],
+      "retrieval_ms": 0.0953,
+      "ms": 3.6057,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-04",
+      "document": "leave.pdf",
+      "question": "ป่วยนานเท่าไรถึงต้องมีใบรับรองแพทย์",
+      "ranked": [],
+      "retrieval_ms": 0.0652,
+      "ms": 3.7918,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-05",
+      "document": "leave.pdf",
+      "question": "ถ้าปลายปีเหลือวันหยุดพักผ่อนเจ็ดวัน เก็บข้ามปีได้มากสุดเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.074,
+      "ms": 3.1638,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-06",
+      "document": "leave.pdf",
+      "question": "วันหยุดที่หอบมาจากปีก่อนใช้ได้ถึงวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.0666,
+      "ms": 3.0246,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-07",
+      "document": "leave.pdf",
+      "question": "สิทธิพักร้อนปกติต่อปีและเพดานยกยอดเป็นกี่วันตามลำดับ",
+      "ranked": [],
+      "retrieval_ms": 0.078,
+      "ms": 3.6436,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-08",
+      "document": "leave.pdf",
+      "question": "วันพักร้อนที่หมดอายุแลกเป็นเงินได้เท่าไรต่อวัน",
+      "ranked": [],
+      "retrieval_ms": 0.0653,
+      "ms": 3.5518,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-09",
+      "document": "leave.pdf",
+      "question": "ช่วงทดลองงานใช้พักร้อนได้ตั้งแต่เดือนไหน",
+      "ranked": [],
+      "retrieval_ms": 0.0685,
+      "ms": 3.5477,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D1-10",
+      "document": "leave.pdf",
+      "question": "ถ้าแพทย์ออกใบรับรองออนไลน์ ต้องใช้ลายเซ็นดิจิทัลแบบใด",
+      "ranked": [],
+      "retrieval_ms": 0.0655,
+      "ms": 2.6212,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-01",
+      "document": "medical.pdf",
+      "question": "เริ่มใช้สิทธิรักษาพยาบาลได้เมื่อไร",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 1,
+          "text": "คู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี",
+          "score": 0.32141217326661253
+        }
+      ],
+      "retrieval_ms": 0.1079,
+      "ms": 2.6157,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-02",
+      "document": "medical.pdf",
+      "question": "รอบวงเงินเริ่มวันไหน",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 1,
+          "text": "คู่มือสวัสดิการรักษาพยาบาล\nผู้มีสิทธิ\nพนักงานประจำเริ่มใช้สิทธิในวันแรกของเดือนถัดจากวันที่ผ่านทดลองงาน\nรอบวงเงินเริ่มวันที่ 1 เมษายนของทุกปี",
+          "score": 0.32141217326661253
+        }
+      ],
+      "retrieval_ms": 0.1051,
+      "ms": 3.1624,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-03",
+      "document": "medical.pdf",
+      "question": "ผู้ป่วยนอกเบิกได้สูงสุดเท่าไรต่อครั้ง",
+      "ranked": [
+        {
+          "source_filename": "medical.pdf",
+          "page_number": 2,
+          "text": "คู่มือสวัสดิการรักษาพยาบาล\nวงเงินรายประเภท\nผู้ป่วยนอก  ผู้ป่วยนอกเบิกได้ 1,350 บาทต่อครั้ง\nทันตกรรม  ทันตกรรมเบิกได้ 3,600 บาทต่อรอบปี\nแว่นสายตา  แว่นสายตาเบิกได้ 2,200 บาทต่อสองปี",
+          "score": 0.32403703492039304
+        }
+      ],
+      "retrieval_ms": 0.1001,
+      "ms": 2.5058,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-04",
+      "document": "medical.pdf",
+      "question": "วงเงินทันตกรรมต่อปีเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.0962,
+      "ms": 2.6372,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-05",
+      "document": "medical.pdf",
+      "question": "ตัดแว่นใหม่ใช้สิทธิได้เท่าไรและบ่อยแค่ไหน",
+      "ranked": [],
+      "retrieval_ms": 0.0956,
+      "ms": 2.6254,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-06",
+      "document": "medical.pdf",
+      "question": "โดนตีกลับเพราะหลักฐานขาด มีเวลาเติมอีกกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.1165,
+      "ms": 3.1384,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-07",
+      "document": "medical.pdf",
+      "question": "เบิกแว่นต้องแนบอะไรบ้างและส่งภายในกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.096,
+      "ms": 2.5274,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-08",
+      "document": "medical.pdf",
+      "question": "คู่สมรสมีวงเงินผู้ป่วยนอกเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.1013,
+      "ms": 2.9797,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-09",
+      "document": "medical.pdf",
+      "question": "ขูดหินปูนต้องเว้นระยะกี่เดือนระหว่างครั้ง",
+      "ranked": [],
+      "retrieval_ms": 0.0919,
+      "ms": 2.3972,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D3-10",
+      "document": "medical.pdf",
+      "question": "หลังอนุมัติจะโอนเงินเข้าบัญชีวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.097,
+      "ms": 2.8763,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-01",
+      "document": "meeting.pdf",
+      "question": "ห้องเฟิร์นจองล่วงหน้าได้มากสุดกี่วัน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 1,
+          "text": "ระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน",
+          "score": 0.3613848760010117
+        },
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 2,
+          "text": "ระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+          "score": 0.27169424432452977
+        }
+      ],
+      "retrieval_ms": 0.0748,
+      "ms": 2.575,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-02",
+      "document": "meeting.pdf",
+      "question": "ห้องสนรองรับกี่คน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 2,
+          "text": "ระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+          "score": 0.2556549962824568
+        }
+      ],
+      "retrieval_ms": 0.0661,
+      "ms": 2.7146,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-03",
+      "document": "meeting.pdf",
+      "question": "ใครอนุมัติการใช้ห้องสน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 2,
+          "text": "ระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+          "score": 0.33210558207753577
+        }
+      ],
+      "retrieval_ms": 0.0668,
+      "ms": 2.1684,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-04",
+      "document": "meeting.pdf",
+      "question": "ต้องยกเลิกล่วงหน้าอย่างน้อยเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.066,
+      "ms": 2.8207,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-05",
+      "document": "meeting.pdf",
+      "question": "มาสายแค่ไหนถึงเสี่ยงโดนตัดสิทธิห้อง",
+      "ranked": [],
+      "retrieval_ms": 0.0668,
+      "ms": 2.3252,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-06",
+      "document": "meeting.pdf",
+      "question": "ห้องเล็กได้ข้อความยืนยันจากปฏิทินแล้ว เข้าใช้ได้เมื่อถึงเวลาหรือยัง",
+      "ranked": [],
+      "retrieval_ms": 0.0674,
+      "ms": 2.7749,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-07",
+      "document": "meeting.pdf",
+      "question": "เปรียบเทียบเพดานจองล่วงหน้าของห้องเฟิร์นกับห้องสน",
+      "ranked": [
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 1,
+          "text": "ระเบียบการจองห้องประชุม\nห้องเฟิร์น\nห้องเฟิร์นรองรับ 6 คน จองล่วงหน้าได้ไม่เกิน 7 วัน\nจองห้องเฟิร์นผ่านปฏิทินทีมแล้วใช้งานได้ทันทีเมื่อระบบยืนยัน",
+          "score": 0.30674099215875195
+        },
+        {
+          "source_filename": "meeting.pdf",
+          "page_number": 2,
+          "text": "ระเบียบการจองห้องประชุม\nห้องสน\nห้องสนรองรับ 18 คน จองล่วงหน้าได้ไม่เกิน 28 วัน\nการใช้ห้องสนต้องได้รับอนุมัติจากผู้ดูแลอาคารก่อน",
+          "score": 0.2566933440278829
+        }
+      ],
+      "retrieval_ms": 0.0759,
+      "ms": 2.662,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-08",
+      "document": "meeting.pdf",
+      "question": "ห้องสนจองต่อเนื่องได้นานสุดกี่ชั่วโมง",
+      "ranked": [],
+      "retrieval_ms": 0.0634,
+      "ms": 2.2476,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-09",
+      "document": "meeting.pdf",
+      "question": "ห้องเฟิร์นมีสาย HDMI กี่เส้น",
+      "ranked": [],
+      "retrieval_ms": 0.06,
+      "ms": 2.3419,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D5-10",
+      "document": "meeting.pdf",
+      "question": "หากถูกปล่อยห้องอัตโนมัติสามครั้งจะถูกพักสิทธิกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.0674,
+      "ms": 2.2421,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-01",
+      "document": "remote.pdf",
+      "question": "ทีมผลิตภัณฑ์ทำงานจากบ้านได้กี่วันต่อสัปดาห์",
+      "ranked": [
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 1,
+          "text": "แนวทางทำงานจากบ้าน\nโควตาปกติ\nทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน\nทุกวันพุธเป็นวันประชุมที่สำนักงาน",
+          "score": 0.5251221078192352
+        },
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 2,
+          "text": "แนวทางทำงานจากบ้าน\nการจองวัน\nส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น.\nหัวหน้าทีมยืนยันตารางในปฏิทินกลาง",
+          "score": 0.27565375132425995
+        }
+      ],
+      "retrieval_ms": 0.096,
+      "ms": 3.4693,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-02",
+      "document": "remote.pdf",
+      "question": "วันไหนต้องเข้าประชุมที่สำนักงาน",
+      "ranked": [
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 1,
+          "text": "แนวทางทำงานจากบ้าน\nโควตาปกติ\nทีมผลิตภัณฑ์ทำงานจากบ้านได้สัปดาห์ละ 2 วัน\nทุกวันพุธเป็นวันประชุมที่สำนักงาน",
+          "score": 0.3222637978043043
+        }
+      ],
+      "retrieval_ms": 0.0854,
+      "ms": 2.986,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-03",
+      "document": "remote.pdf",
+      "question": "ส่งตารางสัปดาห์หน้าช้าสุดเมื่อไร",
+      "ranked": [
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 2,
+          "text": "แนวทางทำงานจากบ้าน\nการจองวัน\nส่งตารางของสัปดาห์ถัดไปภายในวันพฤหัสบดี เวลา 16.00 น.\nหัวหน้าทีมยืนยันตารางในปฏิทินกลาง",
+          "score": 0.25064020591380154
+        }
+      ],
+      "retrieval_ms": 0.0886,
+      "ms": 3.2497,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-04",
+      "document": "remote.pdf",
+      "question": "ต้องพร้อมรับสายช่วงไหน",
+      "ranked": [
+        {
+          "source_filename": "remote.pdf",
+          "page_number": 4,
+          "text": "แนวทางทำงานจากบ้าน\nการติดต่อ\nช่วงที่ต้องพร้อมรับสายคือ 10.00 ถึง 15.00 น. ตามเวลากรุงเทพฯ\nหากอินเทอร์เน็ตขัดข้องให้โทรแจ้งผู้ประสานงานกะ",
+          "score": 0.3036661238170935
+        }
+      ],
+      "retrieval_ms": 0.0797,
+      "ms": 3.0504,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-05",
+      "document": "remote.pdf",
+      "question": "เพิ่งออกจากโรงพยาบาล อยากอยู่บ้านเกินสิทธิ ต้องขอไฟเขียวจากใคร",
+      "ranked": [],
+      "retrieval_ms": 0.1456,
+      "ms": 3.312,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-06",
+      "document": "remote.pdf",
+      "question": "เน็ตที่บ้านล่มต้องติดต่อใครทางไหน",
+      "ranked": [],
+      "retrieval_ms": 0.0762,
+      "ms": 2.7086,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-07",
+      "document": "remote.pdf",
+      "question": "ใครยืนยันตารางปกติ และกรณีพักฟื้นอนุมัติได้นานสุดกี่วันต่อครั้ง",
+      "ranked": [],
+      "retrieval_ms": 0.0904,
+      "ms": 2.8877,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-08",
+      "document": "remote.pdf",
+      "question": "ขอทำงานจากต่างประเทศได้สูงสุดกี่วัน",
+      "ranked": [],
+      "retrieval_ms": 0.0966,
+      "ms": 2.8484,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-09",
+      "document": "remote.pdf",
+      "question": "บริษัทช่วยค่าอินเทอร์เน็ตเดือนละเท่าไร",
+      "ranked": [],
+      "retrieval_ms": 0.16,
+      "ms": 3.4397,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "D2-10",
+      "document": "remote.pdf",
+      "question": "ถ้าวันพุธตรงวันหยุดต้องเข้าชดเชยวันไหน",
+      "ranked": [],
+      "retrieval_ms": 0.0741,
+      "ms": 2.5166,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    }
+  ],
+  "diagnostic": [
+    {
+      "id": "extra0",
+      "document": "leave.pdf",
+      "question": "ป่วยกี่วันถึงต้องใช้ใบรับรองแพทย์",
+      "ranked": [],
+      "retrieval_ms": 0.0798,
+      "ms": 3.1978,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    },
+    {
+      "id": "extra1",
+      "document": "leave.pdf",
+      "question": "เมื่อป่วยติดต่อกันตั้งแต่กี่วันทำงาน ให้แนบใบรับรองแพทย์",
+      "ranked": [
+        {
+          "source_filename": "leave.pdf",
+          "page_number": 2,
+          "text": "ระเบียบการลางาน\nลาป่วย\nแจ้งหัวหน้าก่อนเริ่มกะผ่านโทรศัพท์หรือแชตทีม\nเมื่อป่วยติดต่อกันตั้งแต่ 3 วันทำงาน ให้แนบใบรับรองแพทย์ในวันกลับ",
+          "score": 0.5993915517760976
+        }
+      ],
+      "retrieval_ms": 0.1271,
+      "ms": 4.1743,
+      "answer": {
+        "status": "no_evidence",
+        "quote": null,
+        "source_filename": null,
+        "page_number": null
+      },
+      "citation": null
+    }
+  ]
+}
