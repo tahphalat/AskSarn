@@ -44,3 +44,5 @@ All 34 pages and 51 labeled spans were searchable. Official Hit@1 and Hit@3 both
 The separate pre_threshold_replay recomputes rankings from saved searchable pages using the checked-out trigram implementation at zero cutoff (zero overlaps are still excluded). It is diagnostic only. Keep the retrieval revision fixed when rescoring. Official metrics use the recorded post-threshold list, which may be shorter than k. Complete coverage requires every labeled span across the selected pages. No synthetic padding or fallback answers are used.
 
 Prioritize retrieval diagnostics on paraphrases and multi-fact coverage. Even perfect retrieval would leave the current answer rules outside their supported question types. Compare future answerers on identical candidates and track unsupported answers separately.
+
+See [PR4.6 retrieval calibration](calibration/README.md) for the separate threshold experiment.
