@@ -49,6 +49,35 @@ def test_approval_has_explicit_support():
     }
 
 
+def test_dev_th01_approval_with_policy_preamble_and_timing_question():
+    cases = json.loads(DATASET.read_text(encoding="utf-8"))
+    case = next(case for case in cases if case["id"] == "th01" and case["split"] == "dev")
+    records = [record for path in PDFS for record in read_pdf_records(path)]
+
+    assert asdict(answer_question(case["question"], records)) == {
+        "status": "answered",
+        "quote": "พนักงานต้องขออนุมัติก่อนเดินทางเพื่อปฏิบัติงาน",
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 1,
+    }
+
+
+@pytest.mark.parametrize("case_id", ["th03", "th08"])
+def test_dev_approval_does_not_answer_unsupported_facts(case_id):
+    cases = json.loads(DATASET.read_text(encoding="utf-8"))
+    case = next(case for case in cases if case["id"] == case_id and case["split"] == "dev")
+    records = [record for path in PDFS for record in read_pdf_records(path)]
+
+    assert_abstained(answer_question(case["question"], records))
+
+
+def test_approval_timing_does_not_accept_a_training_policy_preamble():
+    records = [record for path in PDFS for record in read_pdf_records(path)]
+    question = "ตามนโยบายการเดินทางไปอบรม พนักงานต้องขออนุมัติเมื่อไร"
+
+    assert_abstained(answer_question(question, records))
+
+
 def test_dev_th02_deadline_with_policy_preamble_and_counting_question():
     cases = json.loads(DATASET.read_text(encoding="utf-8"))
     case = next(case for case in cases if case["id"] == "th02" and case["split"] == "dev")

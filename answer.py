@@ -26,6 +26,7 @@ _DEADLINE_QUESTION = re.compile(
 _APPROVAL_QUESTION = re.compile(
     r"(?:พนักงาน)?(?:ต้อง|จำเป็นต้อง)ขออนุมัติก่อน(?:การ)?เดินทาง"
     r"(?:เพื่อปฏิบัติงาน)?(?:หรือไม่|ไหม)"
+    r"|ตามนโยบายการเดินทางเพื่อปฏิบัติงาน(?:พนักงาน)?ต้องขออนุมัติเมื่อไร"
 )
 
 # Require a complete declarative line or sentence to avoid quoting a clause
