@@ -1,7 +1,8 @@
-<main>
+<main data-cloud="{{cloud}}">
   <a href="/">← กลับไปเอกสารสาธิต</a>
   <h1>PDF ส่วนตัว</h1>
-  <p>ใช้เฉพาะไฟล์ที่เชื่อถือได้ เก็บในหน่วยความจำเครื่องนี้จนลบ ปิดเซิร์ฟเวอร์ หรือไม่ใช้งาน 30 นาที สำเนาที่เปิดหรือดาวน์โหลดแล้วอาจยังอยู่</p>
+  <p>ใช้เฉพาะไฟล์ที่เชื่อถือได้ ต้นฉบับ PDF เก็บในหน่วยความจำเครื่องนี้จนลบ ปิดเซิร์ฟเวอร์ หรือไม่ใช้งาน 30 นาที สำเนาที่เปิดหรือดาวน์โหลดแล้วอาจยังอยู่</p>
+  <p>{{mode}}</p>
   <form id="upload">
     <label for="file">PDF ที่เลือกข้อความได้ · 3 ไฟล์ · ไฟล์ละ 5 MiB และ 50 หน้า</label>
     <input id="file" type="file" accept="application/pdf,.pdf" required>
@@ -16,7 +17,6 @@
     <h2>ตรวจตัวอย่างข้อความภาษาไทย</h2>
     <blockquote id="preview"></blockquote>
     <a id="original" target="_blank" rel="noopener">เปิด PDF</a>
-    <p>{{mode}}</p>
     <label for="question">คำถามหรือคำค้น</label>
     <input id="question" required maxlength="300">
     <button>ถามและค้น</button>
@@ -95,9 +95,24 @@ function add(tag,text,url) {
 el('ask').onsubmit=e=>{
   e.preventDefault();
   run(async()=>{
-    const r=await api('/'+el('docs').value,{method:'POST',body:JSON.stringify({question:el('question').value})});
+    const cloud=document.querySelector('main').dataset.cloud==='true';
+    const consent=cloud && confirm('ยินยอมส่งคำถามนี้และข้อความเต็มสูงสุด 3 หน้าจากไฟล์ที่เลือกไปยัง Google Gemini หรือไม่? ใช้เฉพาะข้อมูลสังเคราะห์ ข้อมูลอาจถูกเก็บหรือใช้พัฒนาบริการ กดยกเลิกเพื่อค้นเฉพาะในเครื่อง');
+    const r=await api('/'+el('docs').value,{method:'POST',body:JSON.stringify({
+      question:el('question').value,cloud_consent:consent
+    })});
     const a=r.answer;
-    if(r.citation){
+    if(r.cloud?.status==='error'){
+      const reason=r.cloud.diagnostics.error;
+      add('p',reason==='consent_required'?'ไม่ได้ส่งข้อมูล · แสดงเฉพาะผลค้นในเครื่อง':'Gemini ไม่พร้อม · '+reason);
+    }else if(r.cloud?.status==='answered'){
+      add('h2','คำตอบทดลองจาก Gemini');
+      add('p',r.cloud.answer);
+      add('p','ตรวจแล้วว่าข้อความอ้างอิงอยู่ในหน้าเอกสาร โปรดตรวจความหมายและความครบถ้วนเอง');
+      for(const item of r.cloud.evidence){
+        add('blockquote',item.quote);
+        add('a',item.source_filename+' หน้า '+item.page_number,item.citation);
+      }
+    }else if(r.citation){
       add('h2','ข้อความที่ระบบเลือก');
       add('blockquote',a.quote);
       add('a',a.source_filename+' หน้า '+a.page_number,r.citation);

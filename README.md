@@ -83,7 +83,11 @@ Use the existing asksarn-demo GitHub-linked Python web service. Compare dashboar
 
 Local rehearsal: extract a known revision with `git archive` into an empty directory, install its requirements in a temporary environment, start on loopback and run that revision's smoke checks. No persistent data migration. Python patch, base image and transitive dependencies can change between builds.
 
+[ผลประเมิน Phase 5 และข้อจำกัด](evaluation/phase5_results/README.md) ใช้ชุดพัฒนาสังเคราะห์เท่านั้น เดโมสาธารณะยังใช้กฎเดิม
+
 ## PR4 · PDF ส่วนตัวเฉพาะเครื่อง
+
+[คู่มือทดลอง Gemini และ dry run](GEMINI.md) · ปิดคลาวด์ไว้โดยปริยาย หากเปิดและยินยอม ระบบจะส่งคำถามและข้อความจากเอกสารที่เลือกไปยัง Google ใช้เฉพาะข้อมูลสังเคราะห์
 
 ปิดไว้โดยปริยาย ทั้งหน้าเว็บและ API ใต้ `/private` จะตอบ 404 เมื่อปิด หรือเมื่อพบตัวแปร `RENDER` ห้ามเปิดผ่าน proxy, tunnel, LAN หรือเครื่องที่แชร์กับคนอื่น ระบบนี้ไม่มีบัญชีผู้ใช้ ใช้เฉพาะไฟล์ที่เชื่อถือได้บนเครื่องส่วนตัว
 
@@ -114,7 +118,7 @@ Remove-Item Env:ASKSARN_PRIVATE -ErrorAction SilentlyContinue
 
 - สูงสุด 3 PDF ต่อ session ไฟล์ละ 5 MiB, 50 หน้า, 500,000 ตัวอักษร อ่านทีละไฟล์ใน process ลูก จำกัด 15 วินาทีสำหรับการแยกข้อความ และหน่วยความจำ 512 MiB (Windows Job Object process commit หรือ Linux address space) หากตั้งเพดานไม่ได้จะอ่านไม่สำเร็จ ระบบอื่นยังไม่รองรับ ไม่ใช่ sandbox สำหรับ PDF อันตราย
 - ใช้ PDF ที่เลือกคัดลอกข้อความได้ ไม่รับไฟล์เข้ารหัสหรือสแกนล้วน ไม่มี OCR โหมด strict อาจปฏิเสธ PDF ที่ viewer เปิดได้ หน้าว่างหรืออ่านเสียจะมีคำเตือนเมื่อยังมีหน้าอื่นใช้ได้ ฟอนต์ ตาราง และลำดับภาษาไทยอาจเพี้ยน ตรวจ PDF จริงเสมอ
-- ส่ง bytes ไปยังเซิร์ฟเวอร์ loopback เท่านั้น ไม่เขียนไฟล์อัปโหลดลงดิสก์ ไม่มีบริการ AI ภายนอก เก็บต้นฉบับ ข้อความ และรายการหน้าที่ใช้ค้นใน RAM คำนวณ trigram เมื่อค้น ไม่มี cache ผลค้นฝั่งเซิร์ฟเวอร์
+- ส่ง bytes ไปยังเซิร์ฟเวอร์ loopback เท่านั้น ไม่เขียนไฟล์อัปโหลดลงดิสก์ โหมด rules และ extractive ไม่เรียก AI ภายนอก เก็บต้นฉบับ ข้อความ และรายการหน้าที่ใช้ค้นใน RAM คำนวณ trigram เมื่อค้น ไม่มี cache ผลค้นฝั่งเซิร์ฟเวอร์
 - Cookie แบบ HttpOnly และ SameSite Strict ระบุ session แท็บใน browser profile เดียวกันแชร์เอกสารได้ cookie ไม่แยกตามพอร์ต ห้ามใช้ร่วมกับบริการท้องถิ่นที่ไม่เชื่อถือ ใช้ ID สุ่มและตรวจเจ้าของก่อนอ่าน ค้น เปิด PDF หรือลบ
 - การเรียกข้อมูลส่วนตัวต่ออายุ session เมื่อไม่มีการเรียก 30 นาที ระบบปฏิเสธทันทีที่เข้าถึงอีกครั้ง และกวาดหน่วยความจำทุก 5 นาที ลบเองได้ทันที เริ่ม process ใหม่จะได้ store ว่าง การปิดแท็บอย่างเดียวไม่สั่งลบ
 - การลบตัดการเข้าถึงครั้งถัดไป ไม่รับประกันการล้าง RAM หรือ swap แบบถาวร ข้อมูลที่ส่งออกไปแล้ว คำขอที่กำลังทำงาน แท็บอื่นที่ยังแสดงผล สำเนาใน viewer และไฟล์ดาวน์โหลดอาจยังอยู่ ปิดแท็บและลบสำเนาเอง
