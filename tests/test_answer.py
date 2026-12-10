@@ -1,4 +1,5 @@
 from dataclasses import asdict
+import json
 from pathlib import Path
 
 import pytest
@@ -6,6 +7,7 @@ from pypdf import PdfWriter
 
 import answer
 from answer import answer_question
+from eval.run_dev import DATASET, PDFS
 from ingest import Page
 from retrieve import Evidence, PageRecord, read_pdf_records, retrieve
 
@@ -45,6 +47,27 @@ def test_approval_has_explicit_support():
         "source_filename": FIXTURE.name,
         "page_number": 1,
     }
+
+
+def test_dev_th02_deadline_with_policy_preamble_and_counting_question():
+    cases = json.loads(DATASET.read_text(encoding="utf-8"))
+    case = next(case for case in cases if case["id"] == "th02" and case["split"] == "dev")
+    records = [record for path in PDFS for record in read_pdf_records(path)]
+
+    assert asdict(answer_question(case["question"], records)) == {
+        "status": "answered",
+        "quote": "ยื่นคำขอเบิกภายใน 30 วัน นับจากวันสิ้นสุดการเดินทาง",
+        "source_filename": "travel-policy-chat.pdf",
+        "page_number": 2,
+    }
+
+
+def test_deadline_preamble_does_not_accept_a_different_named_policy():
+    records = [record for path in PDFS for record in read_pdf_records(path)]
+    question = (
+        "ตามนโยบายการเดินทางไปอบรม ต้องยื่นคำขอเบิกภายในกี่วัน นับจากวันไหน"
+    )
+    assert_abstained(answer_question(question, records, min_score=0))
 
 
 def test_pets_abstains_despite_actual_topical_retrieval_hit():
