@@ -15,7 +15,9 @@
     form, #result { padding: clamp(1.1rem, 4vw, 2rem); background: #fff; border: 1px solid #d6ded8; border-radius: 1rem; }
     label { display: block; margin-bottom: .5rem; font-weight: 650; }
     .row, .examples { display: flex; flex-wrap: wrap; gap: .65rem; }
-    input, button { font: inherit; }
+    select { width: 100%; padding: .65rem; margin-bottom: 1rem; }
+    article { margin: 1rem 0; overflow-wrap: anywhere; }
+    input, button, select { font: inherit; }
     input { flex: 1 1 15rem; min-width: 0; border: 1px solid #82978d; border-radius: .55rem; padding: .65rem .8rem; }
     button { cursor: pointer; border: 1px solid #245e4d; border-radius: .55rem; padding: .6rem .95rem; background: #245e4d; color: #fff; }
     button:disabled { opacity: .65; cursor: wait; }
@@ -32,13 +34,20 @@
   <main>
     <header>
       <h1>AskSarn</h1>
-      <p>ถามจากเอกสารตัวอย่างนโยบายการเดินทาง แล้วเปิด PDF เพื่อตรวจข้อความต้นฉบับ</p>
+      <p>เลือกเอกสารแล้วลองค้น “การเบิกค่าเดินทาง” เปิด PDF เพื่อตรวจว่าเงื่อนไขใดใช้กับคุณ</p>
     </header>
     <form id="ask-form">
-      <label for="question">คำถามเกี่ยวกับนโยบายการเดินทาง</label>
+      <label for="scope">โหมดและเอกสาร</label>
+      <select id="scope">
+        <option value="demo">ตอบตามกฎ · เดินทางเพื่อปฏิบัติงานเท่านั้น</option>
+        <option value="all">ค้นทุกฉบับ · แยกเงื่อนไขตามเอกสาร</option>
+        <option value="travel">ค้นเฉพาะการเดินทางเพื่อปฏิบัติงาน</option>
+        <option value="training">ค้นเฉพาะการเดินทางไปอบรม</option>
+      </select>
+      <label for="question">คำถามหรือคำค้น</label>
       <div class="row">
         <input id="question" name="question" type="text" required maxlength="300">
-        <button id="submit-question" type="submit">ค้นคำตอบ</button>
+        <button id="submit-question" type="submit">ค้น</button>
       </div>
       <div class="examples" aria-label="ตัวอย่างคำถาม">
         <button type="button">กลับจากเดินทางแล้วต้องยื่นเบิกภายในกี่วัน</button>
@@ -50,6 +59,11 @@
         <h2 id="result-title"></h2>
         <blockquote id="quote" hidden></blockquote>
         <p id="citation" hidden><a id="pdf-link" target="_blank" rel="noopener"></a></p>
+      </section>
+      <section id="related" hidden>
+        <h2>ผลค้นที่เกี่ยวข้อง · ไม่มีการสรุปอัตโนมัติ</h2>
+        <p>หากเงื่อนไขต่างกัน ให้เลือกฉบับที่ใช้กับคุณ หาก PDF ไม่กระโดดหน้า ให้เปิดไฟล์เต็มแล้วไปที่เลขหน้าที่ระบุ</p>
+        <div id="hits"></div>
       </section>
     </div>
   </main>
@@ -81,42 +95,89 @@
       });
     }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const text = question.value.trim();
-      if (!text) {
-        showStatus("กรุณากรอกคำถาม", "error");
-        return;
-      }
-      for (const button of buttons) button.disabled = true;
-      showStatus("กำลังค้นในเอกสาร…");
+    const scope = document.querySelector("#scope");
+    const related = document.querySelector("#related");
+    const hits = document.querySelector("#hits");
+    function clearResults() {
+      result.hidden = related.hidden = true;
+      hits.replaceChildren();
+    }
+    scope.onchange = question.oninput = clearResults;
+
+    async function post(path, payload) {
+      const response = await fetch(path, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    }
+
+    async function showAnswer(text) {
       try {
-        const response = await fetch("/ask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: text })
-        });
-        if (response.status === 422) {
-          showStatus("กรุณากรอกคำถามความยาว 1–300 ตัวอักษร", "error");
-          return;
-        }
-        if (!response.ok) throw new Error("Request failed");
-        const answer = await response.json();
+        const answer = await post("/ask", {question: text});
         if (answer.status === "no_evidence") {
-          showStatus("ไม่พบข้อความในเอกสารที่ใช้ตอบคำถามนี้");
+          showStatus("ไม่พบข้อความในเอกสารที่ใช้ตอบคำถามนี้ในส่วนที่ตรวจ");
           return;
         }
-        if (answer.status !== "answered") throw new Error("Unexpected response");
-        showStatus("ข้อความจากเอกสาร");
+        if (answer.status !== "answered") throw new Error();
+        showStatus("คำตอบตามกฎ · เดินทางเพื่อปฏิบัติงาน");
         quote.textContent = answer.quote;
-        quote.hidden = false;
+        quote.hidden = citation.hidden = false;
         pdfLink.href = "/demo/travel-policy-chat.pdf#page=" + answer.page_number;
         pdfLink.textContent = answer.source_filename + " · หน้า " + answer.page_number;
-        citation.hidden = false;
       } catch {
-        showStatus("เกิดข้อผิดพลาดในการค้นคำตอบ กรุณาลองอีกครั้ง", "error");
+        showStatus("โหมดตอบไม่พร้อม กรุณาลองอีกครั้ง", "error");
+      }
+    }
+
+    function link(url, label) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = label;
+      a.target = "_blank";
+      a.rel = "noopener";
+      return a;
+    }
+
+    async function showSearch(text, id) {
+      try {
+        const data = await post("/search", {question: text, scope: id});
+        for (const warning of data.warnings) {
+          const p = document.createElement("p");
+          p.textContent = warning;
+          hits.append(p);
+        }
+        if (data.status === "no_match") hits.append("ไม่พบผลค้นในขอบเขตนี้");
+        for (const hit of data.results) {
+          const row = document.createElement("article");
+          const excerpt = document.createElement("blockquote");
+          excerpt.textContent = hit.excerpt;
+          const label = hit.filename + " · " + hit.document_id + " · หน้า " + hit.page;
+          row.append(link(hit.url, label), " · ", link(hit.pdf, "เปิดไฟล์เต็ม"), excerpt);
+          hits.append(row);
+        }
+      } catch (error) {
+        hits.textContent = error.message === "422"
+          ? "กรุณาเลือกเอกสารให้ชัดเจนและตรวจคำค้น"
+          : "โหมดค้นไม่พร้อม กรุณาลองอีกครั้ง";
+      }
+      related.hidden = false;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearResults();
+      const text = question.value.trim();
+      if (!text) return showStatus("กรุณากรอกคำถาม", "error");
+      const demo = scope.value === "demo";
+      const controls = [scope, question, ...buttons];
+      controls.forEach(control => control.disabled = true);
+      try {
+        await Promise.all([showSearch(text, demo ? "travel" : scope.value),
+                           demo && showAnswer(text)]);
       } finally {
-        for (const button of buttons) button.disabled = false;
+        controls.forEach(control => control.disabled = false);
       }
     });
   </script>
