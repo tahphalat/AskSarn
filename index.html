@@ -67,7 +67,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 24px;
       padding: 12px 24px;
       background: var(--card);
       border-bottom: 1px solid var(--line);
@@ -183,7 +183,7 @@
     .doc-card[aria-checked="true"] {
       padding: 15px;
       border: 2px solid var(--ink);
-      background: #FCFBF8;
+      background: var(--card);
     }
     .doc-card-head {
       display: flex;
@@ -207,12 +207,14 @@
     }
     .doc-icon svg { width: 20px; height: 20px; }
     .doc-name {
+      display: block;
       margin: 0;
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
     }
     .doc-desc {
+      display: block;
       margin: 2px 0 0;
       color: var(--muted);
       font-size: 13px;
@@ -229,6 +231,9 @@
     }
     .doc-status { color: var(--muted); }
     .doc-card[aria-checked="true"] .doc-status {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--soft);
       color: var(--ink);
       font-weight: 600;
     }
@@ -275,6 +280,7 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+      min-height: 44px;
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
@@ -287,6 +293,7 @@
     .mob-doc[aria-checked="true"] {
       padding: 7px 9px;
       border: 2px solid var(--ink);
+      font-weight: 600;
     }
     .mob-doc svg {
       flex: 0 0 auto;
@@ -319,6 +326,7 @@
       max-width: 768px;
       margin: 0 auto;
     }
+    .thread-inner:has(.empty-state) { min-height: 100%; }
     .empty-state {
       display: flex;
       flex-direction: column;
@@ -345,6 +353,7 @@
       color: var(--ink);
     }
     .empty-text {
+      max-width: 65ch;
       margin: 0;
       color: var(--muted);
       font-size: 15px;
@@ -432,14 +441,9 @@
     }
     .evidence-title {
       margin: 0;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
-    }
-    .evidence-count {
-      color: var(--muted);
-      font-size: 11px;
-      white-space: nowrap;
     }
     .evidence-list {
       display: flex;
@@ -450,12 +454,9 @@
     .source-card {
       overflow: hidden;
       border: 1px solid var(--line);
+      border-inline-start: 3px solid var(--note);
       border-radius: var(--radius);
       background: var(--card);
-    }
-    .source-accent {
-      height: 3px;
-      background: var(--note);
     }
     .source-body {
       display: flex;
@@ -633,7 +634,7 @@
       flex: 0 0 auto;
       padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
       background: var(--paper);
-      border-top: 1px solid var(--line);
+      padding-top: 0;
     }
     .composer-inner {
       display: flex;
@@ -642,6 +643,8 @@
       width: 100%;
       max-width: 768px;
       margin: 0 auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
     }
     .mode-notice {
       display: flex;
@@ -674,6 +677,7 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
+      min-height: 28px;
       padding: 2px 0;
       border: 0;
       background: none;
@@ -784,7 +788,7 @@
       outline: none;
       background: transparent;
       color: var(--ink);
-      font-size: 15px;
+      font-size: 16px;
     }
     .question-input::placeholder { color: var(--focus); }
     .send-btn {
@@ -793,6 +797,7 @@
       justify-content: center;
       gap: 6px;
       flex: 0 0 auto;
+      min-height: 44px;
       padding: 8px 14px;
       border: 0;
       border-radius: var(--radius-sm);
@@ -817,18 +822,19 @@
       .thread { padding: 12px 16px 10px; }
       .thread-inner { gap: 14px; }
       .empty-state { padding: 18px; }
-      .composer-region { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
-      .composer-inner { gap: 8px; }
+      .composer-region { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
+      .composer-inner { gap: 8px; padding-top: 8px; }
       .mode-notice { padding: 6px 8px; font-size: 11px; }
       .composer-meta .pdf-link { display: none; }
       .active-doc { max-width: 65vw; }
       .send-btn { padding: 8px 12px; }
+      .empty-title { font-size: 16px; }
+      .empty-text { font-size: 14px; }
     }
 
     @media (max-height: 680px) {
       .thread { padding-top: 10px; }
       .empty-state { padding: 16px; }
-      .composer-region { padding-top: 6px; }
       .answer-card { padding: 16px; }
       .source-body { padding: 14px; }
     }
@@ -934,9 +940,9 @@
                   <path d="M8 13h8"></path>
                   <path d="M8 17h5"></path>
                 </svg>
-                ถามคำถามจากเอกสารตัวอย่าง
+                พร้อมค้นหาคำตอบจากเอกสาร
               </h1>
-              <p class="empty-text">เลือกเอกสาร แล้วพิมพ์คำถามหรือเลือกคำถามแนะนำ ระบบจะแสดงคำตอบพร้อมหลักฐานจากเอกสารให้ตรวจต่อได้ทันที</p>
+              <p class="empty-text">เลือกคำถามแนะนำเพื่อเติมลงในช่องพิมพ์ หรือพิมพ์คำถามของคุณเอง คำตอบจะแสดงพร้อมหลักฐานและลิงก์ไปยังหน้าที่อ้างอิง</p>
             </div>
           </div>
         </section>
@@ -976,7 +982,7 @@
               </div>
               <div class="composer-row">
                 <label for="question" class="sr-only">พิมพ์คำถามเกี่ยวกับเอกสาร</label>
-                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="พิมพ์คำถามเกี่ยวกับเอกสาร…" enterkeyhint="send" required>
+                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="ถามเกี่ยวกับเอกสารที่เลือก…" enterkeyhint="send" required>
                 <button class="send-btn" id="send-btn" type="submit">
                   ส่งคำถาม
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1026,7 +1032,6 @@
     const mobilePdfLink = document.getElementById("mobile-pdf-link");
     const suggestions = document.getElementById("suggestions");
     const suggestionsToggle = document.getElementById("suggestions-toggle");
-    const suggestionsChevron = document.getElementById("suggestions-chevron");
     const suggestionList = document.getElementById("suggestion-list");
     const modeNotice = document.getElementById("mode-notice");
     const topbarNote = document.getElementById("topbar-note");
@@ -1101,12 +1106,10 @@
       suggestionsOpen = open;
       suggestions.classList.toggle("is-collapsed", !open);
       suggestionsToggle.setAttribute("aria-expanded", String(open));
-      suggestionsChevron.textContent = open ? "▾" : "▸";
     }
 
     function suggestionsShouldStartClosed() {
-      const height = viewportHeight();
-      return (isCompact() && height <= 720) || height <= 560;
+      return viewportHeight() <= 560;
     }
 
     function collapseSuggestionsIfTight() {
@@ -1132,7 +1135,7 @@
       questionInput.focus();
       questionInput.setSelectionRange(text.length, text.length);
       updateSendState();
-      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
     }
 
     async function loadDocumentRoutes() {
@@ -1321,9 +1324,6 @@
     function makeSourceCard(result, isExtra) {
       const card = document.createElement("article");
       card.className = "source-card" + (isExtra ? " is-extra" : "");
-      const accent = document.createElement("div");
-      accent.className = "source-accent";
-      accent.setAttribute("aria-hidden", "true");
       const body = document.createElement("div");
       body.className = "source-body";
       const head = document.createElement("div");
@@ -1356,7 +1356,7 @@
       });
       head.append(docName, badge);
       body.append(head, excerpt, excerptToggle);
-      card.append(accent, body);
+      card.append(body);
       return card;
     }
 
@@ -1399,10 +1399,7 @@
       const title = document.createElement("h2");
       title.className = "evidence-title";
       title.textContent = "หลักฐานจากเอกสาร";
-      const count = document.createElement("span");
-      count.className = "evidence-count";
-      count.textContent = results.length + " หน้า";
-      head.append(title, count);
+      head.append(title);
 
       const list = document.createElement("div");
       list.className = "evidence-list";
@@ -1573,7 +1570,7 @@
 
     questionInput.addEventListener("input", updateSendState);
     questionInput.addEventListener("focus", () => {
-      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
       setTimeout(setAppHeight, 250);
     });
 
