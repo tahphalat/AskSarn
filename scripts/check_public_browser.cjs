@@ -37,6 +37,10 @@ async function check(browser, width, height) {
     assert.equal(response.headers()["content-type"], "application/pdf");
   }
   assert(await send.isDisabled());
+  const empty = await page.locator(".empty-state").boundingBox();
+  const conversation = await page.locator(".thread").boundingBox();
+  assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12);
+  await visibleSend();
   await submit("ยื่นคำขอเบิกภายในกี่วัน");
   const firstResponse = page.locator(".turn").first().locator(".response");
   assert.match(await firstResponse.innerText(), /30 วัน[\s\S]*หลักฐานจากเอกสาร/);
@@ -50,7 +54,7 @@ async function check(browser, width, height) {
   await page.locator(".suggestion-chip").first().click();
   assert((await question.inputValue()).length > 0);
   assert.equal(posts.length, 1);
-  const edited = "ยื่นเบิกค่าเดินทางไปอบรมภายในกี่วัน";
+  const edited = "ต้องแนบเอกสารอะไรพร้อมคำขอเบิกค่าเดินทางไปอบรม";
   let release;
   const paused = new Promise(resolve => { release = resolve; });
   const scoped = "**/search";
@@ -70,6 +74,28 @@ async function check(browser, width, height) {
   await secondResponse.locator(".answer-card").waitFor();
   assert.deepEqual(posts.slice(1), [{ question: edited, scope: "training" }]);
   await pdfLink(secondResponse.locator('a[href$="#page=2"]').first(), "training", 2);
+  const evidence = secondResponse.locator(".evidence");
+  const more = evidence.getByRole("button", { name: "ดูหลักฐานเพิ่มเติม" });
+  const sources = evidence.locator(".source-link:visible");
+  const excerpts = evidence.locator(".source-excerpts");
+  assert.equal(await sources.count(), 1);
+  assert(await excerpts.isHidden());
+  const sourceBox = await sources.first().boundingBox();
+  const moreBox = await more.boundingBox();
+  assert(sourceBox.height < 56);
+  if (width < 500) {
+    assert(moreBox.y >= sourceBox.y + sourceBox.height);
+    assert(sourceBox.width > 300);
+  } else {
+    assert.equal(moreBox.y, sourceBox.y);
+  }
+  await more.click();
+  assert(await excerpts.isVisible());
+  assert.match(await excerpts.innerText(), /ยื่นคำขอเบิกค่าเดินทางไปอบรมภายใน 15 วัน/);
+  assert((await sources.count()) > 1);
+  await evidence.getByRole("button", { name: "ซ่อนหลักฐานเพิ่มเติม" }).click();
+  assert(await excerpts.isHidden());
+  assert.equal(await sources.count(), 1);
   await page.unroute(scoped, delay);
 
   const fail = route => route.fulfill({ status: 503, json: { detail: "บริการไม่พร้อม" } });
@@ -80,6 +106,9 @@ async function check(browser, width, height) {
   await page.getByRole("alert").waitFor();
   assert.equal(await question.inputValue(), draft);
   await page.unroute(scoped, fail);
+  await question.fill("รหัสไวไฟอะไร");
+  await send.click();
+  await page.locator(".turn").last().locator(".insufficient").waitFor();
   for (let index = 0; index < 5; index++) await submit(draft);
   const thread = page.locator(".thread");
   assert(await thread.evaluate(element => element.scrollHeight > element.clientHeight));

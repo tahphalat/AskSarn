@@ -433,113 +433,84 @@
       gap: 8px;
       min-width: 0;
     }
-    .evidence-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
     .evidence-title {
       margin: 0;
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
     }
-    .evidence-list {
+    .evidence-links {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: flex-start;
       gap: 8px;
-      min-width: 0;
     }
-    .source-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-inline-start: 3px solid var(--note);
-      border-radius: var(--radius);
-      background: var(--card);
-    }
-    .source-body {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 14px;
-    }
-    .source-head {
-      display: flex;
+    .source-link {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
+      max-width: 100%;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .source-link:hover { border-color: var(--ink); }
+    .source-link[hidden], .source-excerpts[hidden] { display: none; }
+    .source-link > svg {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
     }
     .source-doc {
       min-width: 0;
-      color: var(--muted);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       overflow-wrap: anywhere;
     }
     .page-badge {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       flex: 0 0 auto;
       padding: 3px 7px;
-      border-radius: 6px;
+      border-radius: 4px;
       background: var(--note);
       color: var(--ink);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      text-decoration: none;
       white-space: nowrap;
     }
-    .page-badge:hover { filter: brightness(.97); }
-    .page-badge svg { width: 12px; height: 12px; }
+    .page-badge svg { width: 13px; height: 13px; }
+    .source-excerpts {
+      display: grid;
+      gap: 8px;
+    }
     .source-excerpt {
-      display: -webkit-box;
       margin: 0;
-      overflow: hidden;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-inline-start: 3px solid var(--note);
+      border-radius: var(--radius-sm);
+      background: var(--card);
       font-size: 14px;
       line-height: 1.55;
       overflow-wrap: anywhere;
-      white-space: pre-line;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
     }
-    .source-card.is-expanded .source-excerpt {
-      display: block;
-      overflow: visible;
-      -webkit-line-clamp: unset;
-    }
-    .source-excerpt-toggle {
-      align-self: flex-start;
-      padding: 2px 0;
-      border: 0;
-      background: none;
+    .source-excerpt figcaption {
+      margin-bottom: 4px;
       color: var(--muted);
       font-size: 12px;
-      font-weight: 500;
-      text-align: left;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      cursor: pointer;
     }
-    .source-excerpt-toggle:hover { color: var(--ink); }
-    .source-excerpt-toggle[hidden] { display: none; }
-    .source-card.is-extra { display: none; }
-    .source-card.is-extra.is-shown {
-      display: block;
-      animation: source-reveal 200ms cubic-bezier(.2, 0, 0, 1);
-    }
-    @keyframes source-reveal {
-      from { opacity: 0; transform: translateY(-2px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .source-card.is-extra.is-shown { animation: none; }
-    }
+    .source-excerpt blockquote { margin: 0; white-space: pre-line; }
     .more-sources {
       display: inline-flex;
       align-items: center;
       align-self: flex-start;
+      min-height: 40px;
       gap: 4px;
       padding: 5px 10px;
       border: 1px solid var(--line);
@@ -578,6 +549,7 @@
       border-radius: var(--radius);
       background: var(--card);
     }
+    .status-card.loading, .status-card.insufficient { align-self: flex-start; align-items: center; }
     .status-card.loading { color: var(--muted); }
     .status-card.insufficient { color: var(--ink); }
     .status-card.error {
@@ -828,6 +800,10 @@
       .composer-meta .pdf-link { display: none; }
       .active-doc { max-width: 65vw; }
       .send-btn { padding: 8px 12px; }
+      .evidence-links { flex-direction: column; align-items: stretch; }
+      .source-link { min-height: 44px; }
+      .source-doc { flex: 1; }
+      .status-card.insufficient { align-self: stretch; }
       .empty-title { font-size: 16px; }
       .empty-text { font-size: 14px; }
     }
@@ -836,7 +812,6 @@
       .thread { padding-top: 10px; }
       .empty-state { padding: 16px; }
       .answer-card { padding: 16px; }
-      .source-body { padding: 14px; }
     }
   </style>
 </head>
@@ -1224,12 +1199,8 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = publicGemini ? "AI ไม่พบหลักฐานเพียงพอ" : "ไม่พบหลักฐานเพียงพอ";
-      const text = document.createElement("p");
-      text.textContent = publicGemini
-        ? "AI อ่านเอกสารที่เลือกแล้วแต่ไม่พบข้อความที่ตอบคำถามนี้ได้ชัดเจน ลองถามให้เจาะจงขึ้นหรือเลือกเอกสารอื่น"
-        : "ไม่พบข้อความในเอกสารที่เลือกที่ใช้ตอบคำถามนี้ ลองเปลี่ยนคำถามหรือเลือกเอกสารอื่น";
-      copy.append(heading, text);
+      heading.textContent = "ไม่พบคำตอบในเอกสารที่เลือก";
+      copy.append(heading);
       card.append(icon, copy);
       responseEl.replaceChildren(card);
       appendWarnings(responseEl, warnings);
@@ -1321,54 +1292,75 @@
       return best;
     }
 
-    function makeSourceCard(result, isExtra) {
-      const card = document.createElement("article");
-      card.className = "source-card" + (isExtra ? " is-extra" : "");
-      const body = document.createElement("div");
-      body.className = "source-body";
-      const head = document.createElement("div");
-      head.className = "source-head";
+    function makeSourceLink(result) {
+      const link = document.createElement("a");
+      link.className = "source-link";
+      link.href = result.url || (result.pdf + "#page=" + result.page);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const icon = makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]);
       const docName = document.createElement("span");
       docName.className = "source-doc";
-      docName.textContent = DOC_INFO[result.document_id]?.fullName || result.filename;
-      docName.title = result.filename;
-      const badge = document.createElement("a");
+      docName.textContent = DOC_INFO[result.document_id]?.name || result.filename;
+      const badge = document.createElement("span");
       badge.className = "page-badge";
-      badge.href = result.url || (result.pdf + "#page=" + result.page);
-      badge.target = "_blank";
-      badge.rel = "noopener noreferrer";
-      badge.setAttribute("aria-label", "เปิดเอกสาร " + (DOC_INFO[result.document_id]?.name || result.filename) + " หน้า " + result.page);
-      badge.append(document.createTextNode("หน้า " + result.page + " "));
+      badge.append(document.createTextNode("หน้า " + result.page));
       badge.append(makeIcon(["M7 17 17 7", "M7 7h10v10"]));
-      const excerpt = document.createElement("p");
-      excerpt.className = "source-excerpt";
-      excerpt.textContent = result.excerpt;
-      const excerptToggle = document.createElement("button");
-      excerptToggle.type = "button";
-      excerptToggle.className = "source-excerpt-toggle";
-      excerptToggle.textContent = "ดูข้อความเต็ม";
-      excerptToggle.setAttribute("aria-expanded", "false");
-      excerptToggle.hidden = true;
-      excerptToggle.addEventListener("click", () => {
-        const expanded = card.classList.toggle("is-expanded");
-        excerptToggle.textContent = expanded ? "ย่อข้อความ" : "ดูข้อความเต็ม";
-        excerptToggle.setAttribute("aria-expanded", String(expanded));
-      });
-      head.append(docName, badge);
-      body.append(head, excerpt, excerptToggle);
-      card.append(body);
-      return card;
+      link.append(icon, docName, badge);
+      return link;
     }
 
-    function syncExcerptToggles(root) {
-      root.querySelectorAll(".source-card").forEach(card => {
-        if (card.offsetParent === null) return;
-        const excerpt = card.querySelector(".source-excerpt");
-        const toggle = card.querySelector(".source-excerpt-toggle");
-        if (!excerpt || !toggle) return;
-        const overflowing = excerpt.scrollHeight > excerpt.clientHeight + 1;
-        toggle.hidden = !overflowing && !card.classList.contains("is-expanded");
+    function renderEvidence(results) {
+      const evidence = document.createElement("section");
+      evidence.className = "evidence";
+      const title = document.createElement("h2");
+      title.className = "evidence-title";
+      title.textContent = "หลักฐานจากเอกสาร";
+
+      const links = document.createElement("div");
+      links.className = "evidence-links";
+      const pages = new Map();
+      for (const result of results) {
+        const key = result.document_id + ":" + result.page;
+        if (!pages.has(key)) pages.set(key, result);
+      }
+      const sources = Array.from(pages.values(), makeSourceLink);
+      const extraLinks = sources.slice(1);
+      for (const link of extraLinks) link.hidden = true;
+      links.append(...sources);
+
+      const excerpts = document.createElement("div");
+      excerpts.className = "source-excerpts";
+      excerpts.hidden = true;
+      for (const result of results) {
+        const item = document.createElement("figure");
+        item.className = "source-excerpt";
+        const caption = document.createElement("figcaption");
+        caption.textContent = (DOC_INFO[result.document_id]?.name || result.filename) + " · หน้า " + result.page;
+        const quote = document.createElement("blockquote");
+        quote.textContent = result.excerpt;
+        item.append(caption, quote);
+        excerpts.append(item);
+      }
+
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "more-sources";
+      more.setAttribute("aria-expanded", "false");
+      const label = document.createElement("span");
+      label.textContent = "ดูหลักฐานเพิ่มเติม";
+      more.append(label, makeIcon(["m6 9 6 6 6-6"]));
+      more.addEventListener("click", () => {
+        const open = excerpts.hidden;
+        excerpts.hidden = !open;
+        for (const link of extraLinks) link.hidden = !open;
+        more.classList.toggle("is-open", open);
+        more.setAttribute("aria-expanded", String(open));
+        label.textContent = open ? "ซ่อนหลักฐานเพิ่มเติม" : "ดูหลักฐานเพิ่มเติม";
       });
+      links.append(more);
+      evidence.append(title, links, excerpts);
+      return evidence;
     }
 
     function renderAnswer(responseEl, answerText, results, warnings, mode) {
@@ -1392,47 +1384,9 @@
       answer.textContent = answerText;
       answerCard.append(labelRow, answer);
 
-      const evidence = document.createElement("section");
-      evidence.className = "evidence";
-      const head = document.createElement("div");
-      head.className = "evidence-head";
-      const title = document.createElement("h2");
-      title.className = "evidence-title";
-      title.textContent = "หลักฐานจากเอกสาร";
-      head.append(title);
-
-      const list = document.createElement("div");
-      list.className = "evidence-list";
-      results.forEach((result, index) => {
-        list.append(makeSourceCard(result, index > 0));
-      });
-
-      evidence.append(head, list);
-      if (results.length > 1) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "more-sources";
-        more.setAttribute("aria-expanded", "false");
-        const moreText = document.createElement("span");
-        moreText.textContent = "ดูหลักฐานเพิ่มเติม";
-        more.append(moreText, makeIcon(["m6 9 6 6 6-6"]));
-        more.addEventListener("click", () => {
-          const extras = list.querySelectorAll(".is-extra");
-          if (!extras.length) return;
-          const showing = extras[0].classList.contains("is-shown");
-          const open = !showing;
-          extras.forEach(item => item.classList.toggle("is-shown", open));
-          more.classList.toggle("is-open", open);
-          more.setAttribute("aria-expanded", String(open));
-          moreText.textContent = open ? "ซ่อนหลักฐานเพิ่มเติม" : "ดูหลักฐานเพิ่มเติม";
-          requestAnimationFrame(() => syncExcerptToggles(evidence));
-        });
-        evidence.append(more);
-      }
-
-      responseEl.append(answerCard, evidence);
+      responseEl.append(answerCard);
+      if (results.length) responseEl.append(renderEvidence(results));
       appendWarnings(responseEl, warnings);
-      requestAnimationFrame(() => syncExcerptToggles(responseEl));
     }
 
     async function postJSON(path, payload) {
@@ -1591,9 +1545,6 @@
     }
 
     window.addEventListener("resize", handleViewportChange);
-    window.addEventListener("resize", () => {
-      document.querySelectorAll(".response").forEach(syncExcerptToggles);
-    });
     window.addEventListener("orientationchange", () => {
       setTimeout(handleViewportChange, 250);
     });
