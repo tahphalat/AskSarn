@@ -1,7 +1,6 @@
-# PR5.1 · Local Gemini experiment
+# Gemini answer modes
 
-The public demo stays rule-based. Only the private loopback route supports Gemini.
-Use synthetic data only. The default is offline. See the [live development report](evaluation/phase5_results/README.md) separately from mocked tests.
+The public demo stays rule-based by default. Only the private loopback route supports Gemini unless the separate public-sample switch is explicitly enabled. That public mode is still limited to the two bundled sample PDFs and is documented below. Use synthetic data only. The default is offline. See the [live development report](evaluation/phase5_results/README.md) separately from mocked tests.
 
 ## Offline setup in PowerShell 7
 
@@ -63,6 +62,63 @@ Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
 Use `rules` for the original local strategy. The new selector takes precedence over
 legacy ASKSARN_ANSWER. Cloud requires the new selector, opt-in flag, key and
 per-question consent. Render is excluded. Cancel keeps search local.
+
+## Public sample mode (default off)
+
+This is a separate opt-in from the private route. It never accepts uploads and only
+serves the bundled `travel` and `training` PDFs through `POST /ask` with an explicit
+`scope`. Leave `ASKSARN_PRIVATE` at `0`. The server does not read `.env`, so set
+process environment variables and restart:
+
+```powershell
+$env:ASKSARN_PUBLIC_GEMINI = '1'
+$env:ASKSARN_ALLOW_CLOUD = '1'
+$env:GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
+$env:GEMINI_MODEL = 'gemini-3.5-flash-lite'
+$env:ASKSARN_PUBLIC_GEMINI_TIMEOUT = '12'
+$env:ASKSARN_PUBLIC_GEMINI_RPM = '6'
+$env:ASKSARN_PUBLIC_GEMINI_CONCURRENCY = '2'
+$env:ASKSARN_PUBLIC_GEMINI_MAX_CALLS = '200'
+```
+
+`GET /config` returns `{"public_gemini":true}` only when the switch, cloud allow flag,
+valid model name and key are all present. The page then shows an AI label and a notice
+that the question and related sample-PDF text go to Google. Retrieval always runs
+against the selected sample document first; if no candidate page is found, the model
+is not called and the response is `no_evidence`. If the provider fails, times out, or
+returns an answer/citation that fails validation, the route returns HTTP 503 without
+provider details. The legacy rule path is unchanged when the switch is off.
+
+Requests accept up to 300 question characters and 4 KiB of JSON. The provider
+receives at most three selected-document pages, each capped at 4,000 characters,
+in a single generation request with a bounded socket timeout. Limits are
+in-memory per process: per-client RPM, global concurrency and a total call budget
+(`ASKSARN_PUBLIC_GEMINI_MAX_CALLS`). They reset on restart and are independent
+across workers and instances. The limiter keys on the ASGI client address and
+depends on Uvicorn's trusted-proxy configuration for separate clients behind a
+proxy. Verify the proxy trust boundary before setting `FORWARDED_ALLOW_IPS` to
+specific ingress addresses. A shared proxy address means a shared client limit.
+Keep access logging off and omit questions, excerpts and keys from diagnostics.
+
+For Render, keep `ASKSARN_PUBLIC_GEMINI=0`, `ASKSARN_ALLOW_CLOUD=0`,
+`ASKSARN_ANSWER_STRATEGY=rules` and `ASKSARN_PRIVATE=0` by default. For a controlled
+trial, use one worker and one instance, set the public variables shown above in
+the service's Environment settings, store `GEMINI_API_KEY` as a backend secret,
+and restart with the new environment. Verify `/health`, then `/config` and the
+browser notice. Before unrestricted activation, verify an enforced Gemini API
+Project Spend Cap for a dedicated Google AI Studio project, or an enforceable
+provider quota at an acceptable level. A regular billing alert is informational.
+[Google's Gemini API Project Spend Caps](https://blog.google/innovation-and-ai/technology/developers-tools/more-control-over-gemini-api-costs/).
+
+To roll back, set `ASKSARN_PUBLIC_GEMINI=0`, restart and confirm `/config` reports
+`false`. Set `ASKSARN_ALLOW_CLOUD=0` to disable the cloud opt-in and remove the
+public key if it is no longer needed. If the revision itself is unhealthy,
+redeploy the previous known-good revision using the standard Render rollback.
+
+Run `python -m scripts.check_public_gemini` for the offline development smoke.
+With the process environment above and explicit approval for one provider call,
+run `python -m scripts.check_public_gemini --live`. Review the printed answer
+against the expected quote and conditions. See [the development QA report](PUBLIC_DEMO_QA.md).
 
 ## Evidence and limits
 

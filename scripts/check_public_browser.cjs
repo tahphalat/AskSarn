@@ -1,0 +1,100 @@
+// Requires playwright-core and a running local AskSarn server with Gemini off.
+const assert = require("node:assert/strict");
+const { chromium } = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-core");
+
+async function check(browser, width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 500, hasTouch: width < 500 });
+  const base = process.env.ASKSARN_DEMO_URL || "http://127.0.0.1:19375";
+  const question = page.locator("#question");
+  const send = page.getByRole("button", { name: "ส่งคำถาม", exact: true });
+  const training = page.locator('[data-doc="training"]:visible');
+  const travel = page.locator('[data-doc="travel"]:visible');
+  const posts = [];
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().endsWith("/search")) posts.push(request.postDataJSON());
+  });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  async function visibleSend() {
+    const box = await send.boundingBox();
+    assert(box && box.y >= 0 && box.y + box.height <= height);
+    assert(await send.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }));
+  }
+  async function submit(text) {
+    await question.fill(text);
+    assert(await send.isEnabled());
+    await visibleSend();
+    await send.click();
+    await page.locator(".turn").last().locator(".answer-card").waitFor();
+  }
+  async function pdfLink(locator, scope, pageNumber) {
+    const href = await locator.getAttribute("href");
+    assert.match(href, new RegExp(`^/documents/${scope}/[0-9a-f]{64}#page=${pageNumber}$`));
+    const response = await page.request.get(new URL(href, base).href);
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()["content-type"], "application/pdf");
+  }
+  assert(await send.isDisabled());
+  await submit("ยื่นคำขอเบิกภายในกี่วัน");
+  const firstResponse = page.locator(".turn").first().locator(".response");
+  assert.match(await firstResponse.innerText(), /30 วัน[\s\S]*หลักฐานจากเอกสาร/);
+  await pdfLink(firstResponse.locator('a[href$="#page=2"]').first(), "travel", 2);
+
+  await training.click();
+  const original = page.locator("#composer-pdf-link:visible, #mobile-pdf-link:visible");
+  await pdfLink(original, "training", 1);
+  const toggle = page.locator("#suggestions-toggle");
+  if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+  await page.locator(".suggestion-chip").first().click();
+  assert((await question.inputValue()).length > 0);
+  assert.equal(posts.length, 1);
+  const edited = "ยื่นเบิกค่าเดินทางไปอบรมภายในกี่วัน";
+  let release;
+  const paused = new Promise(resolve => { release = resolve; });
+  const scoped = "**/search";
+  const delay = async route => {
+    await paused;
+    await route.continue();
+  };
+  await page.route(scoped, delay);
+  await question.fill(edited);
+  await send.click();
+  await page.locator(".loading").last().waitFor();
+  assert(await send.isDisabled());
+  await question.press("Enter");
+  await travel.click();
+  release();
+  const secondResponse = page.locator(".turn").last().locator(".response");
+  await secondResponse.locator(".answer-card").waitFor();
+  assert.deepEqual(posts.slice(1), [{ question: edited, scope: "training" }]);
+  await pdfLink(secondResponse.locator('a[href$="#page=2"]').first(), "training", 2);
+  await page.unroute(scoped, delay);
+
+  const fail = route => route.fulfill({ status: 503, json: { detail: "บริการไม่พร้อม" } });
+  await page.route(scoped, fail);
+  const draft = "ยื่นคำขอเบิกภายในกี่วัน";
+  await question.fill(draft);
+  await send.click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await question.inputValue(), draft);
+  await page.unroute(scoped, fail);
+  for (let index = 0; index < 5; index++) await submit(draft);
+  const thread = page.locator(".thread");
+  assert(await thread.evaluate(element => element.scrollHeight > element.clientHeight));
+  await thread.evaluate(element => { element.scrollTop = 0; });
+  await visibleSend();
+  await page.close();
+  console.log(`${width}×${height}: passed`);
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.ASKSARN_CHROMIUM, args: ["--no-sandbox"] });
+  try {
+    await check(browser, 1280, 720);
+    await check(browser, 390, 667);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

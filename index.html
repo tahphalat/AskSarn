@@ -386,10 +386,29 @@
       border-radius: var(--radius);
       background: var(--card);
     }
+    .answer-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .section-label {
       color: var(--muted);
       font-size: 13px;
       font-weight: 500;
+    }
+    .turn-document { display: block; margin-bottom: 4px; font-size: 12px; }
+
+    .mode-badge {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
     }
     .answer-text {
       margin: 0;
@@ -402,7 +421,7 @@
     .evidence {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       min-width: 0;
     }
     .evidence-head {
@@ -413,19 +432,19 @@
     }
     .evidence-title {
       margin: 0;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.4;
     }
     .evidence-count {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       white-space: nowrap;
     }
     .evidence-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
     .source-card {
@@ -435,64 +454,108 @@
       background: var(--card);
     }
     .source-accent {
-      height: 4px;
+      height: 3px;
       background: var(--note);
     }
     .source-body {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 16px;
+      gap: 6px;
+      padding: 12px 14px;
     }
     .source-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .source-doc {
       min-width: 0;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       overflow-wrap: anywhere;
     }
     .page-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex: 0 0 auto;
-      padding: 4px 8px;
+      padding: 3px 7px;
       border-radius: 6px;
       background: var(--note);
       color: var(--ink);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
     }
     .page-badge:hover { filter: brightness(.97); }
-    .page-badge svg { width: 13px; height: 13px; }
+    .page-badge svg { width: 12px; height: 12px; }
     .source-excerpt {
+      display: -webkit-box;
       margin: 0;
-      font-size: 15px;
-      line-height: 1.65;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.55;
       overflow-wrap: anywhere;
       white-space: pre-line;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
     }
-    .source-card.is-extra { display: none; }
-    .source-card.is-extra.is-shown { display: block; }
-    .more-sources {
+    .source-card.is-expanded .source-excerpt {
+      display: block;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+    }
+    .source-excerpt-toggle {
       align-self: flex-start;
-      padding: 6px 12px;
+      padding: 2px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .source-excerpt-toggle:hover { color: var(--ink); }
+    .source-excerpt-toggle[hidden] { display: none; }
+    .source-card.is-extra { display: none; }
+    .source-card.is-extra.is-shown {
+      display: block;
+      animation: source-reveal 200ms cubic-bezier(.2, 0, 0, 1);
+    }
+    @keyframes source-reveal {
+      from { opacity: 0; transform: translateY(-2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .source-card.is-extra.is-shown { animation: none; }
+    }
+    .more-sources {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 4px;
+      padding: 5px 10px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       background: var(--card);
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
     }
     .more-sources:hover { background: #FCFBF8; border-color: var(--ink); }
+    .more-sources svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 200ms cubic-bezier(.2, 0, 0, 1);
+    }
+    .more-sources.is-open svg { transform: rotate(180deg); }
     .warning-list {
       display: flex;
       flex-direction: column;
@@ -579,6 +642,25 @@
       width: 100%;
       max-width: 768px;
       margin: 0 auto;
+    }
+    .mode-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .mode-notice[hidden] { display: none; }
+    .mode-notice strong {
+      flex: 0 0 auto;
+      color: var(--ink);
+      font-weight: 600;
     }
     .suggestions {
       display: flex;
@@ -737,6 +819,7 @@
       .empty-state { padding: 18px; }
       .composer-region { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
       .composer-inner { gap: 8px; }
+      .mode-notice { padding: 6px 8px; font-size: 11px; }
       .composer-meta .pdf-link { display: none; }
       .active-doc { max-width: 65vw; }
       .send-btn { padding: 8px 12px; }
@@ -768,7 +851,7 @@
           <span class="brand-sub">ถาม-ตอบจากเอกสาร PDF ตัวอย่าง</span>
         </div>
       </div>
-      <span class="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
+      <span class="topbar-note" id="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
       <a class="mobile-pdf-link" id="mobile-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
         เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span>
       </a>
@@ -860,6 +943,9 @@
 
         <section class="composer-region" aria-label="ช่องถามคำถาม">
           <div class="composer-inner">
+            <p class="mode-notice" id="mode-notice" role="note" hidden>
+              <strong>โหมด AI (Gemini):</strong> คำถามและข้อความจาก PDF ตัวอย่างที่เกี่ยวข้องจะถูกส่งไปยัง Google กรุณาอย่ากรอกข้อมูลส่วนบุคคล
+            </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
                 <span>คำถามแนะนำ</span>
@@ -942,11 +1028,14 @@
     const suggestionsToggle = document.getElementById("suggestions-toggle");
     const suggestionsChevron = document.getElementById("suggestions-chevron");
     const suggestionList = document.getElementById("suggestion-list");
+    const modeNotice = document.getElementById("mode-notice");
+    const topbarNote = document.getElementById("topbar-note");
 
     let currentDoc = "travel";
     let documentRoutes = {};
     let activeRequests = 0;
     let suggestionsOpen = true;
+    let publicGemini = false;
 
     function isCompact() {
       return window.matchMedia("(max-width: 899px)").matches;
@@ -1005,6 +1094,7 @@
       activeDocName.textContent = DOC_INFO[docId].name;
       updatePdfLinks();
       renderSuggestions();
+      updateSendState();
     }
 
     function setSuggestionsOpen(open) {
@@ -1070,7 +1160,7 @@
     }
 
     function updateSendState() {
-      sendBtn.disabled = activeRequests > 0;
+      sendBtn.disabled = activeRequests > 0 || !currentDoc || !questionInput.value.trim();
     }
 
     function beginRequest() {
@@ -1100,7 +1190,7 @@
       return svg;
     }
 
-    function renderLoading(responseEl) {
+    function renderLoading(responseEl, message) {
       const card = document.createElement("div");
       card.className = "status-card loading";
       card.setAttribute("role", "status");
@@ -1110,7 +1200,7 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const text = document.createElement("p");
-      text.textContent = "กำลังค้นหาในเอกสารที่เลือก…";
+      text.textContent = message || "กำลังค้นหาในเอกสารที่เลือก…";
       copy.append(text);
       card.append(spinner, copy);
       responseEl.replaceChildren(card);
@@ -1131,16 +1221,18 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = "ไม่พบหลักฐานเพียงพอ";
+      heading.textContent = publicGemini ? "AI ไม่พบหลักฐานเพียงพอ" : "ไม่พบหลักฐานเพียงพอ";
       const text = document.createElement("p");
-      text.textContent = "ไม่พบข้อความในเอกสารที่เลือกที่ใช้ตอบคำถามนี้ ลองเปลี่ยนคำถามหรือเลือกเอกสารอื่น";
+      text.textContent = publicGemini
+        ? "AI อ่านเอกสารที่เลือกแล้วแต่ไม่พบข้อความที่ตอบคำถามนี้ได้ชัดเจน ลองถามให้เจาะจงขึ้นหรือเลือกเอกสารอื่น"
+        : "ไม่พบข้อความในเอกสารที่เลือกที่ใช้ตอบคำถามนี้ ลองเปลี่ยนคำถามหรือเลือกเอกสารอื่น";
       copy.append(heading, text);
       card.append(icon, copy);
       responseEl.replaceChildren(card);
       appendWarnings(responseEl, warnings);
     }
 
-    function renderError(responseEl, retry) {
+    function renderError(responseEl, retry, message) {
       const card = document.createElement("div");
       card.className = "status-card error";
       card.setAttribute("role", "alert");
@@ -1154,9 +1246,9 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = "เกิดข้อผิดพลาดในการค้นหา";
+      heading.textContent = message ? "ยังตอบไม่ได้ในขณะนี้" : "เกิดข้อผิดพลาดในการค้นหา";
       const text = document.createElement("p");
-      text.textContent = "กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
+      text.textContent = message || "กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
       copy.append(heading, text);
       const button = document.createElement("button");
       button.type = "button";
@@ -1251,23 +1343,54 @@
       const excerpt = document.createElement("p");
       excerpt.className = "source-excerpt";
       excerpt.textContent = result.excerpt;
+      const excerptToggle = document.createElement("button");
+      excerptToggle.type = "button";
+      excerptToggle.className = "source-excerpt-toggle";
+      excerptToggle.textContent = "ดูข้อความเต็ม";
+      excerptToggle.setAttribute("aria-expanded", "false");
+      excerptToggle.hidden = true;
+      excerptToggle.addEventListener("click", () => {
+        const expanded = card.classList.toggle("is-expanded");
+        excerptToggle.textContent = expanded ? "ย่อข้อความ" : "ดูข้อความเต็ม";
+        excerptToggle.setAttribute("aria-expanded", String(expanded));
+      });
       head.append(docName, badge);
-      body.append(head, excerpt);
+      body.append(head, excerpt, excerptToggle);
       card.append(accent, body);
       return card;
     }
 
-    function renderAnswer(responseEl, answerText, results, warnings) {
+    function syncExcerptToggles(root) {
+      root.querySelectorAll(".source-card").forEach(card => {
+        if (card.offsetParent === null) return;
+        const excerpt = card.querySelector(".source-excerpt");
+        const toggle = card.querySelector(".source-excerpt-toggle");
+        if (!excerpt || !toggle) return;
+        const overflowing = excerpt.scrollHeight > excerpt.clientHeight + 1;
+        toggle.hidden = !overflowing && !card.classList.contains("is-expanded");
+      });
+    }
+
+    function renderAnswer(responseEl, answerText, results, warnings, mode) {
       responseEl.replaceChildren();
       const answerCard = document.createElement("article");
       answerCard.className = "answer-card";
+      const labelRow = document.createElement("div");
+      labelRow.className = "answer-label-row";
       const label = document.createElement("span");
       label.className = "section-label";
       label.textContent = "คำตอบ";
+      labelRow.append(label);
+      if (mode === "gemini") {
+        const badge = document.createElement("span");
+        badge.className = "mode-badge";
+        badge.textContent = "AI · Gemini";
+        labelRow.append(badge);
+      }
       const answer = document.createElement("p");
       answer.className = "answer-text";
       answer.textContent = answerText;
-      answerCard.append(label, answer);
+      answerCard.append(labelRow, answer);
 
       const evidence = document.createElement("section");
       evidence.className = "evidence";
@@ -1292,21 +1415,27 @@
         const more = document.createElement("button");
         more.type = "button";
         more.className = "more-sources";
-        more.textContent = "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")";
+        more.setAttribute("aria-expanded", "false");
+        const moreText = document.createElement("span");
+        moreText.textContent = "ดูหลักฐานเพิ่มเติม";
+        more.append(moreText, makeIcon(["m6 9 6 6 6-6"]));
         more.addEventListener("click", () => {
           const extras = list.querySelectorAll(".is-extra");
           if (!extras.length) return;
           const showing = extras[0].classList.contains("is-shown");
-          extras.forEach(item => item.classList.toggle("is-shown", !showing));
-          more.textContent = showing
-            ? "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")"
-            : "ย่อหลักฐาน";
+          const open = !showing;
+          extras.forEach(item => item.classList.toggle("is-shown", open));
+          more.classList.toggle("is-open", open);
+          more.setAttribute("aria-expanded", String(open));
+          moreText.textContent = open ? "ซ่อนหลักฐานเพิ่มเติม" : "ดูหลักฐานเพิ่มเติม";
+          requestAnimationFrame(() => syncExcerptToggles(evidence));
         });
         evidence.append(more);
       }
 
       responseEl.append(answerCard, evidence);
       appendWarnings(responseEl, warnings);
+      requestAnimationFrame(() => syncExcerptToggles(responseEl));
     }
 
     async function postJSON(path, payload) {
@@ -1315,37 +1444,67 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) throw new Error(String(response.status));
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const body = await response.json();
+          if (typeof body.detail === "string") detail = body.detail;
+        } catch {
+          detail = "";
+        }
+        const error = new Error(detail || "เซิร์ฟเวอร์ตอบกลับผิดพลาด");
+        error.status = response.status;
+        throw error;
+      }
       return response.json();
     }
 
-    async function runQuery(question, scope, responseEl, turnEl) {
+    async function runQuery(question, scope, responseEl) {
+      if (activeRequests > 0) return;
       beginRequest();
-      renderLoading(responseEl);
+      renderLoading(
+        responseEl,
+        publicGemini ? "กำลังให้ AI อ่านเอกสารที่เลือก…" : "กำลังค้นหาในเอกสารที่เลือก…"
+      );
       scrollThreadToBottom();
       try {
+        if (publicGemini) {
+          const answer = await postJSON("/ask", { question, scope });
+          if (answer.mode !== "gemini") {
+            renderError(responseEl, () => window.location.reload(), "โหมด AI เปลี่ยนสถานะ กรุณาโหลดหน้าใหม่");
+            return "error";
+          }
+          if (answer.status !== "answered" || !(answer.answer || answer.quote)) {
+            renderInsufficient(responseEl, answer.warnings || []);
+            return "no_evidence";
+          }
+          renderAnswer(responseEl, answer.answer || answer.quote, answer.evidence || [], [], "gemini");
+          scrollToResponse(responseEl);
+          return "answered";
+        }
+
         const search = await postJSON("/search", { question, scope });
         if (!search.results || search.results.length === 0) {
           renderInsufficient(responseEl, search.warnings);
-          return;
+          return "no_evidence";
         }
 
-        let answerText;
         if (scope === "travel") {
           const answer = await postJSON("/ask", { question });
           if (answer.status !== "answered" || !answer.quote) {
             renderInsufficient(responseEl, search.warnings);
-            return;
+            return "no_evidence";
           }
-          answerText = answer.quote;
+          renderAnswer(responseEl, answer.quote, search.results, search.warnings, "rules");
         } else {
-          answerText = extractAnswer(search.results[0].excerpt, question);
+          renderAnswer(responseEl, extractAnswer(search.results[0].excerpt, question), search.results, search.warnings, "rules");
         }
-
-        renderAnswer(responseEl, answerText, search.results, search.warnings);
         scrollToResponse(responseEl);
-      } catch {
-        renderError(responseEl, () => runQuery(question, scope, responseEl, turnEl));
+        return "answered";
+      } catch (error) {
+        const message = error && error.status ? error.message : "";
+        renderError(responseEl, () => runQuery(question, scope, responseEl), message);
+        return "error";
       } finally {
         endRequest();
       }
@@ -1359,6 +1518,10 @@
       const bubble = document.createElement("div");
       bubble.className = "question-bubble";
       bubble.textContent = question;
+      const documentLabel = document.createElement("small");
+      documentLabel.className = "turn-document";
+      documentLabel.textContent = DOC_INFO[scope].name;
+      bubble.prepend(documentLabel);
       questionRow.append(bubble);
       const response = document.createElement("div");
       response.className = "response";
@@ -1367,19 +1530,39 @@
     }
 
     async function submitQuestion(question) {
-      if (!question) return;
+      if (!question || activeRequests > 0) return;
       const scope = currentDoc;
       if (emptyState && emptyState.isConnected) emptyState.remove();
       const { turn, response } = createTurn(question, scope);
+      turn.dataset.scope = scope;
       threadInner.append(turn);
-      questionInput.value = "";
-      updateSendState();
+      const draft = questionInput.value;
       collapseSuggestionsIfTight();
-      await runQuery(question, scope, response, turn);
+      const outcome = await runQuery(question, scope, response);
+      if (outcome !== "error" && questionInput.value === draft) questionInput.value = "";
+      updateSendState();
+    }
+
+    async function loadConfig() {
+      try {
+        const response = await fetch("/config", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(String(response.status));
+        const config = await response.json();
+        publicGemini = config.public_gemini === true;
+      } catch {
+        publicGemini = false;
+      }
+      modeNotice.hidden = !publicGemini;
+      if (topbarNote) {
+        topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ · 2 เอกสาร";
+      }
+      collapseSuggestionsIfTight();
+      updateSendState();
     }
 
     form.addEventListener("submit", event => {
       event.preventDefault();
+      if (activeRequests > 0) return;
       const question = questionInput.value.trim();
       if (!question) {
         questionInput.focus();
@@ -1411,6 +1594,9 @@
     }
 
     window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".response").forEach(syncExcerptToggles);
+    });
     window.addEventListener("orientationchange", () => {
       setTimeout(handleViewportChange, 250);
     });
@@ -1424,6 +1610,7 @@
     setSuggestionsOpen(!suggestionsShouldStartClosed());
     updateSendState();
     loadDocumentRoutes();
+    loadConfig();
   </script>
 </body>
 </html>
