@@ -2,184 +2,1427 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AskSarn | นโยบายการเดินทาง</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AskSarn | ถาม-ตอบจากเอกสาร PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --paper: #F7F6F2;
+      --card: #FFFFFF;
+      --ink: #17283B;
+      --muted: #4F6075;
+      --line: #D8D6CE;
+      --soft: #F2F1ED;
+      --soft-strong: #ECEAE4;
+      --note: #F6EAC2;
+      --focus: #8192A9;
+      --error: #BA1A1A;
+      --error-bg: #FFEDEA;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f3f5f1; color: #192d28; font: 1rem/1.65 system-ui, Tahoma, sans-serif; }
-    main { max-width: 49rem; margin: clamp(2rem, 8vh, 6rem) auto; padding: 0 1.25rem; }
-    header { margin-bottom: 1.75rem; }
-    h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1; letter-spacing: -.055em; }
-    h2 { margin: 0 0 .65rem; font-size: 1.1rem; }
-    p { margin: .75rem 0 0; }
-    form, #result { padding: clamp(1.1rem, 4vw, 2rem); background: #fff; border: 1px solid #d6ded8; border-radius: 1rem; }
-    label { display: block; margin-bottom: .5rem; font-weight: 650; }
-    .row, .examples { display: flex; flex-wrap: wrap; gap: .65rem; }
-    select { width: 100%; padding: .65rem; margin-bottom: 1rem; }
-    article { margin: 1rem 0; overflow-wrap: anywhere; }
-    input, button, select { font: inherit; }
-    input { flex: 1 1 15rem; min-width: 0; border: 1px solid #82978d; border-radius: .55rem; padding: .65rem .8rem; }
-    button { cursor: pointer; border: 1px solid #245e4d; border-radius: .55rem; padding: .6rem .95rem; background: #245e4d; color: #fff; }
-    button:disabled { opacity: .65; cursor: wait; }
-    .examples { margin-top: 1rem; }
-    .examples button { background: #eaf3ed; color: #194a3b; border-color: #c7dcd1; text-align: left; }
-    :focus-visible { outline: 3px solid #aa5b1f; outline-offset: 3px; }
-    #result { margin-top: 1rem; }
-    blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid #488671; font-size: 1.15rem; white-space: pre-wrap; }
-    a { color: #175641; text-underline-offset: .2em; overflow-wrap: anywhere; }
-    [data-state="error"] { color: #963723; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Sans Thai", "Sarabun", system-ui, Tahoma, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      height: var(--app-height, 100dvh);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #fff;
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .topbar-note {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .mobile-pdf-link {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .mobile-pdf-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+    .workspace {
+      display: grid;
+      flex: 1 1 auto;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 24px;
+      background: var(--soft);
+      border-right: 1px solid var(--line);
+    }
+    .sidebar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .sidebar-text {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .doc-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .doc-card:hover { border-color: var(--focus); }
+    .doc-card[aria-checked="true"] {
+      padding: 15px;
+      border: 2px solid var(--ink);
+      background: #FCFBF8;
+    }
+    .doc-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+    .doc-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .doc-card[aria-checked="true"] .doc-icon {
+      background: #EAF1FF;
+      color: var(--ink);
+    }
+    .doc-icon svg { width: 20px; height: 20px; }
+    .doc-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .doc-desc {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .doc-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .doc-status { color: var(--muted); }
+    .doc-card[aria-checked="true"] .doc-status {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .doc-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .doc-open:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+    .chat {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .doc-strip {
+      display: none;
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--line);
+    }
+    .doc-strip-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .doc-strip-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .mob-doc {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .mob-doc[aria-checked="true"] {
+      padding: 7px 9px;
+      border: 2px solid var(--ink);
+    }
+    .mob-doc svg {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+    .mob-doc[aria-checked="true"] svg { color: var(--ink); }
+    .mob-doc span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .thread {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 24px 16px;
+    }
+    .thread-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 768px;
+      margin: 0 auto;
+    }
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: auto 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+    .empty-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .empty-title svg {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      color: var(--ink);
+    }
+    .empty-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .question-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .question-bubble {
+      max-width: 85%;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .response {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .answer-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+    .section-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .answer-text {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .evidence {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .evidence-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .evidence-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .evidence-count {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .evidence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .source-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+    .source-accent {
+      height: 4px;
+      background: var(--note);
+    }
+    .source-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+    .source-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .source-doc {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--note);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-badge:hover { filter: brightness(.97); }
+    .page-badge svg { width: 13px; height: 13px; }
+    .source-excerpt {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    .source-card.is-extra { display: none; }
+    .source-card.is-extra.is-shown { display: block; }
+    .more-sources {
+      align-self: flex-start;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .more-sources:hover { background: #FCFBF8; border-color: var(--ink); }
+    .warning-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+    .status-card.loading { color: var(--muted); }
+    .status-card.insufficient { color: var(--ink); }
+    .status-card.error {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .status-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+    }
+    .status-icon svg { width: 18px; height: 18px; }
+    .status-copy { min-width: 0; }
+    .status-copy strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .status-copy p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 1.55;
+      opacity: .92;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--line);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 800ms linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .retry-btn {
+      flex: 0 0 auto;
+      margin-left: auto;
+      padding: 5px 10px;
+      border: 1px solid var(--error);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .retry-btn:hover { background: #fff5f3; }
+
+    .composer-region {
+      flex: 0 0 auto;
+      padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+    }
+    .composer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 768px;
+      margin: 0 auto;
+    }
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .suggestions-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 2px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .suggestions-toggle:hover { color: var(--ink); }
+    .suggestions-chevron {
+      font-size: 12px;
+      line-height: 1;
+      transform: rotate(0deg);
+      transition: transform 120ms ease;
+    }
+    .suggestions.is-collapsed .suggestions-chevron { transform: rotate(-90deg); }
+    .suggestion-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+    .suggestions.is-collapsed .suggestion-list { display: none; }
+    .suggestion-chip {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .suggestion-chip:hover { border-color: var(--ink); background: #FCFBF8; }
+
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .composer:focus-within {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px rgba(129, 146, 169, .18);
+    }
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .active-doc-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .active-doc {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 55vw;
+      padding: 3px 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .active-doc svg { flex: 0 0 auto; width: 14px; height: 14px; }
+    .pdf-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .pdf-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .pdf-link svg { width: 13px; height: 13px; }
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .question-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 2px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 15px;
+    }
+    .question-input::placeholder { color: var(--focus); }
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .send-btn:hover { opacity: .92; }
+    .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .send-btn svg { width: 16px; height: 16px; }
+
+    @media (max-width: 899px) {
+      .topbar { padding: 8px 16px; }
+      .brand-sub { display: none; }
+      .topbar-note { display: none; }
+      .mobile-pdf-link { display: inline-flex; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { display: none; }
+      .doc-strip { display: flex; }
+      .thread { padding: 12px 16px 10px; }
+      .thread-inner { gap: 14px; }
+      .empty-state { padding: 18px; }
+      .composer-region { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+      .composer-inner { gap: 8px; }
+      .composer-meta .pdf-link { display: none; }
+      .active-doc { max-width: 65vw; }
+      .send-btn { padding: 8px 12px; }
+    }
+
+    @media (max-height: 680px) {
+      .thread { padding-top: 10px; }
+      .empty-state { padding: 16px; }
+      .composer-region { padding-top: 6px; }
+      .answer-card { padding: 16px; }
+      .source-body { padding: 14px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>AskSarn</h1>
-      <p>เลือกเอกสารแล้วลองค้น “การเบิกค่าเดินทาง” เปิด PDF เพื่อตรวจว่าเงื่อนไขใดใช้กับคุณ</p>
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h5"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-title">AskSarn</span>
+          <span class="brand-sub">ถาม-ตอบจากเอกสาร PDF ตัวอย่าง</span>
+        </div>
+      </div>
+      <span class="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
+      <a class="mobile-pdf-link" id="mobile-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
+        เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span>
+      </a>
     </header>
-    <form id="ask-form">
-      <label for="scope">โหมดและเอกสาร</label>
-      <select id="scope">
-        <option value="demo">ตอบตามกฎ · เดินทางเพื่อปฏิบัติงานเท่านั้น</option>
-        <option value="all">ค้นทุกฉบับ · แยกเงื่อนไขตามเอกสาร</option>
-        <option value="travel">ค้นเฉพาะการเดินทางเพื่อปฏิบัติงาน</option>
-        <option value="training">ค้นเฉพาะการเดินทางไปอบรม</option>
-      </select>
-      <label for="question">คำถามหรือคำค้น</label>
-      <div class="row">
-        <input id="question" name="question" type="text" required maxlength="300">
-        <button id="submit-question" type="submit">ค้น</button>
-      </div>
-      <div class="examples" aria-label="ตัวอย่างคำถาม">
-        <button type="button">กลับจากเดินทางแล้วต้องยื่นเบิกภายในกี่วัน</button>
-        <button type="button">พาสัตว์เลี้ยงไปด้วยได้ไหม</button>
-      </div>
-    </form>
-    <div id="announcement" role="status" aria-live="polite">
-      <section id="result" hidden>
-        <h2 id="result-title"></h2>
-        <blockquote id="quote" hidden></blockquote>
-        <p id="citation" hidden><a id="pdf-link" target="_blank" rel="noopener"></a></p>
-      </section>
-      <section id="related" hidden>
-        <h2>ผลค้นที่เกี่ยวข้อง · ไม่มีการสรุปอัตโนมัติ</h2>
-        <p>หากเงื่อนไขต่างกัน ให้เลือกฉบับที่ใช้กับคุณ หาก PDF ไม่กระโดดหน้า ให้เปิดไฟล์เต็มแล้วไปที่เลขหน้าที่ระบุ</p>
-        <div id="hits"></div>
-      </section>
-    </div>
-  </main>
-  <script>
-    const form = document.querySelector("#ask-form");
-    const question = document.querySelector("#question");
-    const result = document.querySelector("#result");
-    const title = document.querySelector("#result-title");
-    const quote = document.querySelector("#quote");
-    const citation = document.querySelector("#citation");
-    const pdfLink = document.querySelector("#pdf-link");
-    const buttons = form.querySelectorAll("button");
 
-    function showStatus(message, state = "") {
-      result.hidden = false;
-      result.dataset.state = state;
-      title.textContent = message;
-      quote.hidden = true;
-      quote.textContent = "";
-      citation.hidden = true;
-      pdfLink.removeAttribute("href");
-      pdfLink.textContent = "";
+    <div class="workspace">
+      <aside class="sidebar" aria-label="เลือกเอกสาร">
+        <div>
+          <h2 class="sidebar-title">เลือกเอกสาร</h2>
+          <p class="sidebar-text">เลือกนโยบายที่ต้องการถาม ระบบจะค้นและอ้างอิงเฉพาะฉบับที่เลือก</p>
+        </div>
+        <div class="doc-list" role="radiogroup" aria-label="เลือกเอกสาร">
+          <div class="doc-card" data-doc="travel" role="radio" aria-checked="true" tabindex="0">
+            <span class="doc-card-head">
+              <span class="doc-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <path d="M14 2v6h6"></path>
+                </svg>
+              </span>
+              <span>
+                <span class="doc-name">นโยบายการเดินทาง</span>
+                <span class="doc-desc">การอนุมัติก่อนเดินทางและกำหนดเบิกค่าเดินทางเพื่อปฏิบัติงาน</span>
+              </span>
+            </span>
+            <span class="doc-card-foot">
+              <span class="doc-status">กำลังใช้งาน</span>
+              <a class="doc-open" data-doc-link="travel" href="#" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span></a>
+            </span>
+          </div>
+          <div class="doc-card" data-doc="training" role="radio" aria-checked="false" tabindex="0">
+            <span class="doc-card-head">
+              <span class="doc-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <path d="M14 2v6h6"></path>
+                </svg>
+              </span>
+              <span>
+                <span class="doc-name">นโยบายการอบรม</span>
+                <span class="doc-desc">การอนุมัติ กำหนดเบิก และเอกสารประกอบการเดินทางไปอบรม</span>
+              </span>
+            </span>
+            <span class="doc-card-foot">
+              <span class="doc-status">เลือกเอกสารนี้</span>
+              <a class="doc-open" data-doc-link="training" href="#" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span></a>
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="chat">
+        <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
+          <span class="doc-strip-label">เลือกเอกสาร</span>
+          <div class="doc-strip-row" role="radiogroup" aria-label="เลือกเอกสาร">
+            <button type="button" class="mob-doc" data-doc="travel" role="radio" aria-checked="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+              </svg>
+              <span>นโยบายการเดินทาง</span>
+            </button>
+            <button type="button" class="mob-doc" data-doc="training" role="radio" aria-checked="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+              </svg>
+              <span>นโยบายการอบรม</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="thread" id="thread" aria-label="บทสนทนา">
+          <div class="thread-inner" id="thread-inner">
+            <div class="empty-state" id="empty-state">
+              <h1 class="empty-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <path d="M14 2v6h6"></path>
+                  <path d="M8 13h8"></path>
+                  <path d="M8 17h5"></path>
+                </svg>
+                ถามคำถามจากเอกสารตัวอย่าง
+              </h1>
+              <p class="empty-text">เลือกเอกสาร แล้วพิมพ์คำถามหรือเลือกคำถามแนะนำ ระบบจะแสดงคำตอบพร้อมหลักฐานจากเอกสารให้ตรวจต่อได้ทันที</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="composer-region" aria-label="ช่องถามคำถาม">
+          <div class="composer-inner">
+            <div class="suggestions" id="suggestions">
+              <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
+                <span>คำถามแนะนำ</span>
+                <span class="suggestions-chevron" id="suggestions-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="suggestion-list" id="suggestion-list"></div>
+            </div>
+
+            <form class="composer" id="ask-form" autocomplete="off">
+              <div class="composer-meta">
+                <span class="active-doc-wrap">
+                  <span>เอกสารที่ใช้ตอบ:</span>
+                  <span class="active-doc" id="active-doc">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <path d="M14 2v6h6"></path>
+                    </svg>
+                    <span id="active-doc-name">นโยบายการเดินทาง</span>
+                  </span>
+                </span>
+                <a class="pdf-link" id="composer-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
+                  เปิด PDF ต้นฉบับ
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+              <div class="composer-row">
+                <label for="question" class="sr-only">พิมพ์คำถามเกี่ยวกับเอกสาร</label>
+                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="พิมพ์คำถามเกี่ยวกับเอกสาร…" enterkeyhint="send" required>
+                <button class="send-btn" id="send-btn" type="submit">
+                  ส่งคำถาม
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    <path d="M22 2 11 13"></path>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DOC_INFO = {
+      travel: {
+        name: "นโยบายการเดินทาง",
+        fullName: "นโยบายการเดินทางเพื่อปฏิบัติงาน",
+        suggestions: [
+          "ต้องขออนุมัติก่อนเดินทางหรือไม่",
+          "ต้องยื่นเบิกภายในกี่วัน",
+          "ยื่นคำขอเบิกนับจากวันไหน"
+        ]
+      },
+      training: {
+        name: "นโยบายการอบรม",
+        fullName: "นโยบายการเดินทางไปอบรม",
+        suggestions: [
+          "ต้องขออนุมัติก่อนเดินทางไปอบรมหรือไม่",
+          "ต้องยื่นเบิกค่าอบรมภายในกี่วัน",
+          "ต้องแนบหนังสือรับรองการเข้าอบรมหรือไม่"
+        ]
+      }
+    };
+
+    const app = document.getElementById("app");
+    const thread = document.getElementById("thread");
+    const threadInner = document.getElementById("thread-inner");
+    const emptyState = document.getElementById("empty-state");
+    const form = document.getElementById("ask-form");
+    const questionInput = document.getElementById("question");
+    const sendBtn = document.getElementById("send-btn");
+    const activeDocName = document.getElementById("active-doc-name");
+    const composerPdfLink = document.getElementById("composer-pdf-link");
+    const mobilePdfLink = document.getElementById("mobile-pdf-link");
+    const suggestions = document.getElementById("suggestions");
+    const suggestionsToggle = document.getElementById("suggestions-toggle");
+    const suggestionsChevron = document.getElementById("suggestions-chevron");
+    const suggestionList = document.getElementById("suggestion-list");
+
+    let currentDoc = "travel";
+    let documentRoutes = {};
+    let activeRequests = 0;
+    let suggestionsOpen = true;
+
+    function isCompact() {
+      return window.matchMedia("(max-width: 899px)").matches;
     }
 
-    for (const button of form.querySelectorAll(".examples button")) {
-      button.addEventListener("click", () => {
-        question.value = button.textContent;
-        form.requestSubmit();
+    function viewportHeight() {
+      return window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    }
+
+    function setAppHeight() {
+      const height = viewportHeight();
+      if (height) app.style.setProperty("--app-height", Math.round(height) + "px");
+    }
+
+    function handleViewportChange() {
+      setAppHeight();
+      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+    }
+
+    function pdfUrl(docId) {
+      if (documentRoutes[docId]) return documentRoutes[docId];
+      if (docId === "travel") return "/demo/travel-policy-chat.pdf";
+      return "";
+    }
+
+    function updatePdfLinks() {
+      const url = pdfUrl(currentDoc);
+      const href = url ? url + "#page=1" : "#";
+      const links = [composerPdfLink, mobilePdfLink];
+      for (const link of links) {
+        link.href = href;
+        if (url) {
+          link.removeAttribute("aria-disabled");
+          link.removeAttribute("tabindex");
+        } else {
+          link.setAttribute("aria-disabled", "true");
+          link.setAttribute("tabindex", "-1");
+        }
+      }
+      document.querySelectorAll("[data-doc-link]").forEach(link => {
+        const docUrl = pdfUrl(link.dataset.docLink);
+        link.href = docUrl ? docUrl + "#page=1" : "#";
       });
     }
 
-    const scope = document.querySelector("#scope");
-    const related = document.querySelector("#related");
-    const hits = document.querySelector("#hits");
-    function clearResults() {
-      result.hidden = related.hidden = true;
-      hits.replaceChildren();
+    function selectDoc(docId) {
+      if (!DOC_INFO[docId]) return;
+      currentDoc = docId;
+      document.querySelectorAll("[data-doc]").forEach(button => {
+        button.setAttribute("aria-checked", String(button.dataset.doc === docId));
+      });
+      document.querySelectorAll(".doc-card").forEach(card => {
+        const status = card.querySelector(".doc-status");
+        if (status) status.textContent = card.dataset.doc === docId ? "กำลังใช้งาน" : "เลือกเอกสารนี้";
+      });
+      activeDocName.textContent = DOC_INFO[docId].name;
+      updatePdfLinks();
+      renderSuggestions();
     }
-    scope.onchange = question.oninput = clearResults;
 
-    async function post(path, payload) {
+    function setSuggestionsOpen(open) {
+      suggestionsOpen = open;
+      suggestions.classList.toggle("is-collapsed", !open);
+      suggestionsToggle.setAttribute("aria-expanded", String(open));
+      suggestionsChevron.textContent = open ? "▾" : "▸";
+    }
+
+    function suggestionsShouldStartClosed() {
+      const height = viewportHeight();
+      return (isCompact() && height <= 720) || height <= 560;
+    }
+
+    function collapseSuggestionsIfTight() {
+      if (suggestionsShouldStartClosed() && suggestionsOpen) {
+        setSuggestionsOpen(false);
+      }
+    }
+
+    function renderSuggestions() {
+      const items = DOC_INFO[currentDoc].suggestions.map(text => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "suggestion-chip";
+        button.textContent = text;
+        button.addEventListener("click", () => fillQuestion(text));
+        return button;
+      });
+      suggestionList.replaceChildren(...items);
+    }
+
+    function fillQuestion(text) {
+      questionInput.value = text;
+      questionInput.focus();
+      questionInput.setSelectionRange(text.length, text.length);
+      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+    }
+
+    async function loadDocumentRoutes() {
+      try {
+        const response = await fetch("/documents", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(String(response.status));
+        const documents = await response.json();
+        documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));
+      } catch {
+        documentRoutes = {};
+      }
+      updatePdfLinks();
+    }
+
+    function scrollThreadToBottom() {
+      requestAnimationFrame(() => {
+        thread.scrollTop = thread.scrollHeight;
+      });
+    }
+
+    function scrollToResponse(responseEl) {
+      requestAnimationFrame(() => {
+        responseEl.scrollIntoView({ block: "start", behavior: "auto" });
+      });
+    }
+
+    function updateSendState() {
+      sendBtn.disabled = activeRequests > 0 || questionInput.value.trim().length === 0;
+    }
+
+    function beginRequest() {
+      activeRequests += 1;
+      updateSendState();
+    }
+
+    function endRequest() {
+      activeRequests = Math.max(0, activeRequests - 1);
+      updateSendState();
+    }
+
+    function makeIcon(paths) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.8");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      for (const d of paths) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+      }
+      return svg;
+    }
+
+    function renderLoading(responseEl) {
+      const card = document.createElement("div");
+      card.className = "status-card loading";
+      card.setAttribute("role", "status");
+      const spinner = document.createElement("span");
+      spinner.className = "spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      const copy = document.createElement("div");
+      copy.className = "status-copy";
+      const text = document.createElement("p");
+      text.textContent = "กำลังค้นหาในเอกสารที่เลือก…";
+      copy.append(text);
+      card.append(spinner, copy);
+      responseEl.replaceChildren(card);
+    }
+
+    function renderInsufficient(responseEl, warnings) {
+      const card = document.createElement("div");
+      card.className = "status-card insufficient";
+      card.setAttribute("role", "status");
+      const icon = document.createElement("span");
+      icon.className = "status-icon";
+      icon.append(makeIcon([
+        "M10 10 14 14",
+        "M14 10 10 14",
+        "M21 21l-4.35-4.35",
+        "M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
+      ]));
+      const copy = document.createElement("div");
+      copy.className = "status-copy";
+      const heading = document.createElement("strong");
+      heading.textContent = "ไม่พบหลักฐานเพียงพอ";
+      const text = document.createElement("p");
+      text.textContent = "ไม่พบข้อความในเอกสารที่เลือกที่ใช้ตอบคำถามนี้ ลองเปลี่ยนคำถามหรือเลือกเอกสารอื่น";
+      copy.append(heading, text);
+      card.append(icon, copy);
+      responseEl.replaceChildren(card);
+      appendWarnings(responseEl, warnings);
+    }
+
+    function renderError(responseEl, retry) {
+      const card = document.createElement("div");
+      card.className = "status-card error";
+      card.setAttribute("role", "alert");
+      const icon = document.createElement("span");
+      icon.className = "status-icon";
+      icon.append(makeIcon([
+        "M12 9v4",
+        "M12 17h.01",
+        "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+      ]));
+      const copy = document.createElement("div");
+      copy.className = "status-copy";
+      const heading = document.createElement("strong");
+      heading.textContent = "เกิดข้อผิดพลาดในการค้นหา";
+      const text = document.createElement("p");
+      text.textContent = "กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
+      copy.append(heading, text);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "retry-btn";
+      button.textContent = "ลองอีกครั้ง";
+      button.addEventListener("click", retry);
+      card.append(icon, copy, button);
+      responseEl.replaceChildren(card);
+    }
+
+    function appendWarnings(responseEl, warnings) {
+      if (!warnings || !warnings.length) return;
+      const list = document.createElement("ul");
+      list.className = "warning-list";
+      for (const warning of warnings) {
+        const item = document.createElement("li");
+        item.textContent = warning;
+        list.append(item);
+      }
+      responseEl.append(list);
+    }
+
+    function normalizeForMatch(text) {
+      return text.normalize("NFC").toLocaleLowerCase("th").replace(/\s+/g, "");
+    }
+
+    function trigrams(text) {
+      const set = new Set();
+      for (let index = 0; index < text.length - 2; index += 1) {
+        set.add(text.slice(index, index + 3));
+      }
+      return set;
+    }
+
+    function overlapScore(first, second) {
+      if (!first.size || !second.size) return 0;
+      let shared = 0;
+      for (const gram of first) {
+        if (second.has(gram)) shared += 1;
+      }
+      return shared / Math.sqrt(first.size * second.size);
+    }
+
+    function extractAnswer(excerpt, question) {
+      const query = trigrams(normalizeForMatch(question));
+      const lines = excerpt
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length >= 10)
+        .filter(line => !/^\d+\s*\/\s*\d+$/.test(line))
+        .filter(line => !/^เอกสารสมมติ\b/.test(line))
+        .filter(line => !/^นโยบาย/.test(line))
+        .filter(line => !/^การอนุมัติ(?:การเดินทาง)?$/.test(line))
+        .filter(line => !/^การเบิกค่าเดินทาง$/.test(line));
+      if (!lines.length) return excerpt.trim();
+      let best = lines[0];
+      let bestScore = -1;
+      for (const line of lines) {
+        let score = overlapScore(query, trigrams(normalizeForMatch(line)));
+        score += Math.min(line.length, 140) / 2500;
+        if (/\d/.test(line) && /(กี่วัน|วัน|จำนวน|เท่าไร|เท่าไหร่)/.test(question)) score += 0.02;
+        if (score > bestScore) {
+          bestScore = score;
+          best = line;
+        }
+      }
+      return best;
+    }
+
+    function makeSourceCard(result, isExtra) {
+      const card = document.createElement("article");
+      card.className = "source-card" + (isExtra ? " is-extra" : "");
+      const accent = document.createElement("div");
+      accent.className = "source-accent";
+      accent.setAttribute("aria-hidden", "true");
+      const body = document.createElement("div");
+      body.className = "source-body";
+      const head = document.createElement("div");
+      head.className = "source-head";
+      const docName = document.createElement("span");
+      docName.className = "source-doc";
+      docName.textContent = DOC_INFO[result.document_id]?.fullName || result.filename;
+      docName.title = result.filename;
+      const badge = document.createElement("a");
+      badge.className = "page-badge";
+      badge.href = result.url || (result.pdf + "#page=" + result.page);
+      badge.target = "_blank";
+      badge.rel = "noopener noreferrer";
+      badge.setAttribute("aria-label", "เปิดเอกสาร " + (DOC_INFO[result.document_id]?.name || result.filename) + " หน้า " + result.page);
+      badge.append(document.createTextNode("หน้า " + result.page + " "));
+      badge.append(makeIcon(["M7 17 17 7", "M7 7h10v10"]));
+      const excerpt = document.createElement("p");
+      excerpt.className = "source-excerpt";
+      excerpt.textContent = result.excerpt;
+      head.append(docName, badge);
+      body.append(head, excerpt);
+      card.append(accent, body);
+      return card;
+    }
+
+    function renderAnswer(responseEl, answerText, results, warnings) {
+      responseEl.replaceChildren();
+      const answerCard = document.createElement("article");
+      answerCard.className = "answer-card";
+      const label = document.createElement("span");
+      label.className = "section-label";
+      label.textContent = "คำตอบ";
+      const answer = document.createElement("p");
+      answer.className = "answer-text";
+      answer.textContent = answerText;
+      answerCard.append(label, answer);
+
+      const evidence = document.createElement("section");
+      evidence.className = "evidence";
+      const head = document.createElement("div");
+      head.className = "evidence-head";
+      const title = document.createElement("h2");
+      title.className = "evidence-title";
+      title.textContent = "หลักฐานจากเอกสาร";
+      const count = document.createElement("span");
+      count.className = "evidence-count";
+      count.textContent = results.length + " หน้า";
+      head.append(title, count);
+
+      const list = document.createElement("div");
+      list.className = "evidence-list";
+      results.forEach((result, index) => {
+        list.append(makeSourceCard(result, index > 0));
+      });
+
+      evidence.append(head, list);
+      if (results.length > 1) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "more-sources";
+        more.textContent = "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")";
+        more.addEventListener("click", () => {
+          const extras = list.querySelectorAll(".is-extra");
+          if (!extras.length) return;
+          const showing = extras[0].classList.contains("is-shown");
+          extras.forEach(item => item.classList.toggle("is-shown", !showing));
+          more.textContent = showing
+            ? "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")"
+            : "ย่อหลักฐาน";
+        });
+        evidence.append(more);
+      }
+
+      responseEl.append(answerCard, evidence);
+      appendWarnings(responseEl, warnings);
+    }
+
+    async function postJSON(path, payload) {
       const response = await fetch(path, {
-        method: "POST", headers: {"Content-Type": "application/json"},
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload)
       });
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
     }
 
-    async function showAnswer(text) {
+    async function runQuery(question, scope, responseEl, turnEl) {
+      beginRequest();
+      renderLoading(responseEl);
+      scrollThreadToBottom();
       try {
-        const answer = await post("/ask", {question: text});
-        if (answer.status === "no_evidence") {
-          showStatus("ไม่พบข้อความในเอกสารที่ใช้ตอบคำถามนี้ในส่วนที่ตรวจ");
+        const search = await postJSON("/search", { question, scope });
+        if (!search.results || search.results.length === 0) {
+          renderInsufficient(responseEl, search.warnings);
           return;
         }
-        if (answer.status !== "answered") throw new Error();
-        showStatus("คำตอบตามกฎ · เดินทางเพื่อปฏิบัติงาน");
-        quote.textContent = answer.quote;
-        quote.hidden = citation.hidden = false;
-        pdfLink.href = "/demo/travel-policy-chat.pdf#page=" + answer.page_number;
-        pdfLink.textContent = answer.source_filename + " · หน้า " + answer.page_number;
+
+        let answerText;
+        if (scope === "travel") {
+          const answer = await postJSON("/ask", { question });
+          if (answer.status !== "answered" || !answer.quote) {
+            renderInsufficient(responseEl, search.warnings);
+            return;
+          }
+          answerText = answer.quote;
+        } else {
+          answerText = extractAnswer(search.results[0].excerpt, question);
+        }
+
+        renderAnswer(responseEl, answerText, search.results, search.warnings);
+        scrollToResponse(responseEl);
       } catch {
-        showStatus("โหมดตอบไม่พร้อม กรุณาลองอีกครั้ง", "error");
-      }
-    }
-
-    function link(url, label) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.textContent = label;
-      a.target = "_blank";
-      a.rel = "noopener";
-      return a;
-    }
-
-    async function showSearch(text, id) {
-      try {
-        const data = await post("/search", {question: text, scope: id});
-        for (const warning of data.warnings) {
-          const p = document.createElement("p");
-          p.textContent = warning;
-          hits.append(p);
-        }
-        if (data.status === "no_match") hits.append("ไม่พบผลค้นในขอบเขตนี้");
-        for (const hit of data.results) {
-          const row = document.createElement("article");
-          const excerpt = document.createElement("blockquote");
-          excerpt.textContent = hit.excerpt;
-          const label = hit.filename + " · " + hit.document_id + " · หน้า " + hit.page;
-          row.append(link(hit.url, label), " · ", link(hit.pdf, "เปิดไฟล์เต็ม"), excerpt);
-          hits.append(row);
-        }
-      } catch (error) {
-        hits.textContent = error.message === "422"
-          ? "กรุณาเลือกเอกสารให้ชัดเจนและตรวจคำค้น"
-          : "โหมดค้นไม่พร้อม กรุณาลองอีกครั้ง";
-      }
-      related.hidden = false;
-    }
-
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-      clearResults();
-      const text = question.value.trim();
-      if (!text) return showStatus("กรุณากรอกคำถาม", "error");
-      const demo = scope.value === "demo";
-      const controls = [scope, question, ...buttons];
-      controls.forEach(control => control.disabled = true);
-      try {
-        await Promise.all([showSearch(text, demo ? "travel" : scope.value),
-                           demo && showAnswer(text)]);
+        renderError(responseEl, () => runQuery(question, scope, responseEl, turnEl));
       } finally {
-        controls.forEach(control => control.disabled = false);
+        endRequest();
       }
+    }
+
+    function createTurn(question, scope) {
+      const turn = document.createElement("div");
+      turn.className = "turn";
+      const questionRow = document.createElement("div");
+      questionRow.className = "question-row";
+      const bubble = document.createElement("div");
+      bubble.className = "question-bubble";
+      bubble.textContent = question;
+      questionRow.append(bubble);
+      const response = document.createElement("div");
+      response.className = "response";
+      turn.append(questionRow, response);
+      return { turn, response };
+    }
+
+    async function submitQuestion(question) {
+      if (!question) return;
+      const scope = currentDoc;
+      if (emptyState && emptyState.isConnected) emptyState.remove();
+      const { turn, response } = createTurn(question, scope);
+      threadInner.append(turn);
+      questionInput.value = "";
+      updateSendState();
+      collapseSuggestionsIfTight();
+      await runQuery(question, scope, response, turn);
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) {
+        questionInput.focus();
+        return;
+      }
+      submitQuestion(question);
     });
+
+    questionInput.addEventListener("input", updateSendState);
+    questionInput.addEventListener("focus", () => {
+      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+      setTimeout(setAppHeight, 250);
+    });
+
+    suggestionsToggle.addEventListener("click", () => {
+      setSuggestionsOpen(!suggestionsOpen);
+    });
+
+    for (const button of document.querySelectorAll("[data-doc]")) {
+      button.addEventListener("click", () => selectDoc(button.dataset.doc));
+    }
+    for (const card of document.querySelectorAll(".doc-card")) {
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectDoc(card.dataset.doc);
+        }
+      });
+    }
+
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(handleViewportChange, 250);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", handleViewportChange);
+      window.visualViewport.addEventListener("scroll", setAppHeight);
+    }
+
+    setAppHeight();
+    selectDoc("travel");
+    setSuggestionsOpen(!suggestionsShouldStartClosed());
+    updateSendState();
+    loadDocumentRoutes();
   </script>
 </body>
 </html>
