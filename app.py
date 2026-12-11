@@ -118,6 +118,15 @@ def find(payload: SearchRequest, request: Request):
     return search(payload.question, selected)
 
 
+@app.get("/documents", include_in_schema=False)
+def documents(request: Request):
+    return [
+        {"id": key, "filename": doc.filename,
+         "url": f"/documents/{key}/{doc.revision}"}
+        for key, doc in request.app.state.docs.items()
+    ]
+
+
 @app.get("/documents/{key}/{revision}")
 def document(key: str, revision: str, request: Request):
     doc = request.app.state.docs.get(key)

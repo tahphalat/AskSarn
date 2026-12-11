@@ -45,6 +45,15 @@ def test_deadlines_keep_original_sources(client):
     assert client.get(app.PDF_URL).content == app.DEMO_PDF.read_bytes()
 
 
+def test_document_metadata_lists_current_pdf_routes(client):
+    documents = client.get("/documents").json()
+    assert {doc["id"] for doc in documents} == {"travel", "training"}
+    for doc in documents:
+        assert doc["filename"] in {"travel-policy-chat.pdf", "training.pdf"}
+        assert doc["url"].startswith(f"/documents/{doc['id']}/")
+        assert client.get(doc["url"]).status_code == 200
+
+
 def test_scope_must_be_explicit_and_unique(client):
     for fields in [{}, {"scope": ""}, {"scope": "training.pdf"}, {"scope": "unknown"},
                    {"scope": ["travel", "training"]}, {"scope": "all", "document_id": "travel"}]:
