@@ -1041,7 +1041,6 @@
       questionInput.value = text;
       questionInput.focus();
       questionInput.setSelectionRange(text.length, text.length);
-      updateSendState();
       if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
     }
 
@@ -1070,7 +1069,7 @@
     }
 
     function updateSendState() {
-      sendBtn.disabled = activeRequests > 0;
+      sendBtn.disabled = activeRequests > 0 || questionInput.value.trim().length === 0;
     }
 
     function beginRequest() {
