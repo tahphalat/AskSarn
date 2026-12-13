@@ -67,7 +67,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 24px;
       padding: 12px 24px;
       background: var(--card);
       border-bottom: 1px solid var(--line);
@@ -183,7 +183,7 @@
     .doc-card[aria-checked="true"] {
       padding: 15px;
       border: 2px solid var(--ink);
-      background: #FCFBF8;
+      background: var(--card);
     }
     .doc-card-head {
       display: flex;
@@ -207,12 +207,14 @@
     }
     .doc-icon svg { width: 20px; height: 20px; }
     .doc-name {
+      display: block;
       margin: 0;
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
     }
     .doc-desc {
+      display: block;
       margin: 2px 0 0;
       color: var(--muted);
       font-size: 13px;
@@ -229,6 +231,9 @@
     }
     .doc-status { color: var(--muted); }
     .doc-card[aria-checked="true"] .doc-status {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--soft);
       color: var(--ink);
       font-weight: 600;
     }
@@ -275,6 +280,7 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+      min-height: 44px;
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
@@ -287,6 +293,7 @@
     .mob-doc[aria-checked="true"] {
       padding: 7px 9px;
       border: 2px solid var(--ink);
+      font-weight: 600;
     }
     .mob-doc svg {
       flex: 0 0 auto;
@@ -319,6 +326,7 @@
       max-width: 768px;
       margin: 0 auto;
     }
+    .thread-inner:has(.empty-state) { min-height: 100%; }
     .empty-state {
       display: flex;
       flex-direction: column;
@@ -345,6 +353,7 @@
       color: var(--ink);
     }
     .empty-text {
+      max-width: 65ch;
       margin: 0;
       color: var(--muted);
       font-size: 15px;
@@ -386,10 +395,29 @@
       border-radius: var(--radius);
       background: var(--card);
     }
+    .answer-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .section-label {
       color: var(--muted);
       font-size: 13px;
       font-weight: 500;
+    }
+    .turn-document { display: block; margin-bottom: 4px; font-size: 12px; }
+
+    .mode-badge {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
     }
     .answer-text {
       margin: 0;
@@ -402,14 +430,8 @@
     .evidence {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       min-width: 0;
-    }
-    .evidence-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
     }
     .evidence-title {
       margin: 0;
@@ -417,42 +439,34 @@
       font-weight: 600;
       line-height: 1.4;
     }
-    .evidence-count {
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    .evidence-list {
+    .evidence-links {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-    .source-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--card);
-    }
-    .source-accent {
-      height: 4px;
-      background: var(--note);
-    }
-    .source-body {
-      display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: flex-start;
       gap: 8px;
-      padding: 16px;
     }
-    .source-head {
-      display: flex;
+    .source-link {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      max-width: 100%;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .source-link:hover { border-color: var(--ink); }
+    .source-link[hidden], .source-excerpts[hidden] { display: none; }
+    .source-link > svg {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
     }
     .source-doc {
       min-width: 0;
-      color: var(--muted);
       font-size: 13px;
       font-weight: 500;
       overflow-wrap: anywhere;
@@ -462,37 +476,58 @@
       align-items: center;
       gap: 4px;
       flex: 0 0 auto;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 3px 7px;
+      border-radius: 4px;
       background: var(--note);
       color: var(--ink);
       font-size: 12px;
       font-weight: 600;
-      text-decoration: none;
       white-space: nowrap;
     }
-    .page-badge:hover { filter: brightness(.97); }
     .page-badge svg { width: 13px; height: 13px; }
+    .source-excerpts {
+      display: grid;
+      gap: 8px;
+    }
     .source-excerpt {
       margin: 0;
-      font-size: 15px;
-      line-height: 1.65;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-inline-start: 3px solid var(--note);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      font-size: 14px;
+      line-height: 1.55;
       overflow-wrap: anywhere;
-      white-space: pre-line;
     }
-    .source-card.is-extra { display: none; }
-    .source-card.is-extra.is-shown { display: block; }
+    .source-excerpt figcaption {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .source-excerpt blockquote { margin: 0; white-space: pre-line; }
     .more-sources {
+      display: inline-flex;
+      align-items: center;
       align-self: flex-start;
-      padding: 6px 12px;
+      min-height: 40px;
+      gap: 4px;
+      padding: 5px 10px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       background: var(--card);
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
     }
     .more-sources:hover { background: #FCFBF8; border-color: var(--ink); }
+    .more-sources svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 200ms cubic-bezier(.2, 0, 0, 1);
+    }
+    .more-sources.is-open svg { transform: rotate(180deg); }
     .warning-list {
       display: flex;
       flex-direction: column;
@@ -514,6 +549,7 @@
       border-radius: var(--radius);
       background: var(--card);
     }
+    .status-card.loading, .status-card.insufficient { align-self: flex-start; align-items: center; }
     .status-card.loading { color: var(--muted); }
     .status-card.insufficient { color: var(--ink); }
     .status-card.error {
@@ -570,7 +606,7 @@
       flex: 0 0 auto;
       padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
       background: var(--paper);
-      border-top: 1px solid var(--line);
+      padding-top: 0;
     }
     .composer-inner {
       display: flex;
@@ -579,6 +615,27 @@
       width: 100%;
       max-width: 768px;
       margin: 0 auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .mode-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .mode-notice[hidden] { display: none; }
+    .mode-notice strong {
+      flex: 0 0 auto;
+      color: var(--ink);
+      font-weight: 600;
     }
     .suggestions {
       display: flex;
@@ -592,6 +649,7 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
+      min-height: 28px;
       padding: 2px 0;
       border: 0;
       background: none;
@@ -702,7 +760,7 @@
       outline: none;
       background: transparent;
       color: var(--ink);
-      font-size: 15px;
+      font-size: 16px;
     }
     .question-input::placeholder { color: var(--focus); }
     .send-btn {
@@ -711,6 +769,7 @@
       justify-content: center;
       gap: 6px;
       flex: 0 0 auto;
+      min-height: 44px;
       padding: 8px 14px;
       border: 0;
       border-radius: var(--radius-sm);
@@ -735,19 +794,24 @@
       .thread { padding: 12px 16px 10px; }
       .thread-inner { gap: 14px; }
       .empty-state { padding: 18px; }
-      .composer-region { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
-      .composer-inner { gap: 8px; }
+      .composer-region { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
+      .composer-inner { gap: 8px; padding-top: 8px; }
+      .mode-notice { padding: 6px 8px; font-size: 11px; }
       .composer-meta .pdf-link { display: none; }
       .active-doc { max-width: 65vw; }
       .send-btn { padding: 8px 12px; }
+      .evidence-links { flex-direction: column; align-items: stretch; }
+      .source-link { min-height: 44px; }
+      .source-doc { flex: 1; }
+      .status-card.insufficient { align-self: stretch; }
+      .empty-title { font-size: 16px; }
+      .empty-text { font-size: 14px; }
     }
 
     @media (max-height: 680px) {
       .thread { padding-top: 10px; }
       .empty-state { padding: 16px; }
-      .composer-region { padding-top: 6px; }
       .answer-card { padding: 16px; }
-      .source-body { padding: 14px; }
     }
   </style>
 </head>
@@ -768,7 +832,7 @@
           <span class="brand-sub">ถาม-ตอบจากเอกสาร PDF ตัวอย่าง</span>
         </div>
       </div>
-      <span class="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
+      <span class="topbar-note" id="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
       <a class="mobile-pdf-link" id="mobile-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
         เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span>
       </a>
@@ -851,15 +915,18 @@
                   <path d="M8 13h8"></path>
                   <path d="M8 17h5"></path>
                 </svg>
-                ถามคำถามจากเอกสารตัวอย่าง
+                พร้อมค้นหาคำตอบจากเอกสาร
               </h1>
-              <p class="empty-text">เลือกเอกสาร แล้วพิมพ์คำถามหรือเลือกคำถามแนะนำ ระบบจะแสดงคำตอบพร้อมหลักฐานจากเอกสารให้ตรวจต่อได้ทันที</p>
+              <p class="empty-text">เลือกคำถามแนะนำเพื่อเติมลงในช่องพิมพ์ หรือพิมพ์คำถามของคุณเอง คำตอบจะแสดงพร้อมหลักฐานและลิงก์ไปยังหน้าที่อ้างอิง</p>
             </div>
           </div>
         </section>
 
         <section class="composer-region" aria-label="ช่องถามคำถาม">
           <div class="composer-inner">
+            <p class="mode-notice" id="mode-notice" role="note" hidden>
+              <strong>โหมด AI (Gemini):</strong> คำถามและข้อความจาก PDF ตัวอย่างที่เกี่ยวข้องจะถูกส่งไปยัง Google กรุณาอย่ากรอกข้อมูลส่วนบุคคล
+            </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
                 <span>คำถามแนะนำ</span>
@@ -890,7 +957,7 @@
               </div>
               <div class="composer-row">
                 <label for="question" class="sr-only">พิมพ์คำถามเกี่ยวกับเอกสาร</label>
-                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="พิมพ์คำถามเกี่ยวกับเอกสาร…" enterkeyhint="send" required>
+                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="ถามเกี่ยวกับเอกสารที่เลือก…" enterkeyhint="send" required>
                 <button class="send-btn" id="send-btn" type="submit">
                   ส่งคำถาม
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -940,13 +1007,15 @@
     const mobilePdfLink = document.getElementById("mobile-pdf-link");
     const suggestions = document.getElementById("suggestions");
     const suggestionsToggle = document.getElementById("suggestions-toggle");
-    const suggestionsChevron = document.getElementById("suggestions-chevron");
     const suggestionList = document.getElementById("suggestion-list");
+    const modeNotice = document.getElementById("mode-notice");
+    const topbarNote = document.getElementById("topbar-note");
 
     let currentDoc = "travel";
     let documentRoutes = {};
     let activeRequests = 0;
     let suggestionsOpen = true;
+    let publicGemini = false;
 
     function isCompact() {
       return window.matchMedia("(max-width: 899px)").matches;
@@ -1005,18 +1074,17 @@
       activeDocName.textContent = DOC_INFO[docId].name;
       updatePdfLinks();
       renderSuggestions();
+      updateSendState();
     }
 
     function setSuggestionsOpen(open) {
       suggestionsOpen = open;
       suggestions.classList.toggle("is-collapsed", !open);
       suggestionsToggle.setAttribute("aria-expanded", String(open));
-      suggestionsChevron.textContent = open ? "▾" : "▸";
     }
 
     function suggestionsShouldStartClosed() {
-      const height = viewportHeight();
-      return (isCompact() && height <= 720) || height <= 560;
+      return viewportHeight() <= 560;
     }
 
     function collapseSuggestionsIfTight() {
@@ -1041,7 +1109,8 @@
       questionInput.value = text;
       questionInput.focus();
       questionInput.setSelectionRange(text.length, text.length);
-      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+      updateSendState();
+      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
     }
 
     async function loadDocumentRoutes() {
@@ -1069,7 +1138,7 @@
     }
 
     function updateSendState() {
-      sendBtn.disabled = activeRequests > 0 || questionInput.value.trim().length === 0;
+      sendBtn.disabled = activeRequests > 0 || !currentDoc || !questionInput.value.trim();
     }
 
     function beginRequest() {
@@ -1099,7 +1168,7 @@
       return svg;
     }
 
-    function renderLoading(responseEl) {
+    function renderLoading(responseEl, message) {
       const card = document.createElement("div");
       card.className = "status-card loading";
       card.setAttribute("role", "status");
@@ -1109,7 +1178,7 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const text = document.createElement("p");
-      text.textContent = "กำลังค้นหาในเอกสารที่เลือก…";
+      text.textContent = message || "กำลังค้นหาในเอกสารที่เลือก…";
       copy.append(text);
       card.append(spinner, copy);
       responseEl.replaceChildren(card);
@@ -1130,16 +1199,14 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = "ไม่พบหลักฐานเพียงพอ";
-      const text = document.createElement("p");
-      text.textContent = "ไม่พบข้อความในเอกสารที่เลือกที่ใช้ตอบคำถามนี้ ลองเปลี่ยนคำถามหรือเลือกเอกสารอื่น";
-      copy.append(heading, text);
+      heading.textContent = "ไม่พบคำตอบในเอกสารที่เลือก";
+      copy.append(heading);
       card.append(icon, copy);
       responseEl.replaceChildren(card);
       appendWarnings(responseEl, warnings);
     }
 
-    function renderError(responseEl, retry) {
+    function renderError(responseEl, retry, message) {
       const card = document.createElement("div");
       card.className = "status-card error";
       card.setAttribute("role", "alert");
@@ -1153,9 +1220,9 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = "เกิดข้อผิดพลาดในการค้นหา";
+      heading.textContent = message ? "ยังตอบไม่ได้ในขณะนี้" : "เกิดข้อผิดพลาดในการค้นหา";
       const text = document.createElement("p");
-      text.textContent = "กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
+      text.textContent = message || "กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง";
       copy.append(heading, text);
       const button = document.createElement("button");
       button.type = "button";
@@ -1225,86 +1292,100 @@
       return best;
     }
 
-    function makeSourceCard(result, isExtra) {
-      const card = document.createElement("article");
-      card.className = "source-card" + (isExtra ? " is-extra" : "");
-      const accent = document.createElement("div");
-      accent.className = "source-accent";
-      accent.setAttribute("aria-hidden", "true");
-      const body = document.createElement("div");
-      body.className = "source-body";
-      const head = document.createElement("div");
-      head.className = "source-head";
+    function makeSourceLink(result) {
+      const link = document.createElement("a");
+      link.className = "source-link";
+      link.href = result.url || (result.pdf + "#page=" + result.page);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const icon = makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]);
       const docName = document.createElement("span");
       docName.className = "source-doc";
-      docName.textContent = DOC_INFO[result.document_id]?.fullName || result.filename;
-      docName.title = result.filename;
-      const badge = document.createElement("a");
+      docName.textContent = DOC_INFO[result.document_id]?.name || result.filename;
+      const badge = document.createElement("span");
       badge.className = "page-badge";
-      badge.href = result.url || (result.pdf + "#page=" + result.page);
-      badge.target = "_blank";
-      badge.rel = "noopener noreferrer";
-      badge.setAttribute("aria-label", "เปิดเอกสาร " + (DOC_INFO[result.document_id]?.name || result.filename) + " หน้า " + result.page);
-      badge.append(document.createTextNode("หน้า " + result.page + " "));
+      badge.append(document.createTextNode("หน้า " + result.page));
       badge.append(makeIcon(["M7 17 17 7", "M7 7h10v10"]));
-      const excerpt = document.createElement("p");
-      excerpt.className = "source-excerpt";
-      excerpt.textContent = result.excerpt;
-      head.append(docName, badge);
-      body.append(head, excerpt);
-      card.append(accent, body);
-      return card;
+      link.append(icon, docName, badge);
+      return link;
     }
 
-    function renderAnswer(responseEl, answerText, results, warnings) {
-      responseEl.replaceChildren();
-      const answerCard = document.createElement("article");
-      answerCard.className = "answer-card";
-      const label = document.createElement("span");
-      label.className = "section-label";
-      label.textContent = "คำตอบ";
-      const answer = document.createElement("p");
-      answer.className = "answer-text";
-      answer.textContent = answerText;
-      answerCard.append(label, answer);
-
+    function renderEvidence(results) {
       const evidence = document.createElement("section");
       evidence.className = "evidence";
-      const head = document.createElement("div");
-      head.className = "evidence-head";
       const title = document.createElement("h2");
       title.className = "evidence-title";
       title.textContent = "หลักฐานจากเอกสาร";
-      const count = document.createElement("span");
-      count.className = "evidence-count";
-      count.textContent = results.length + " หน้า";
-      head.append(title, count);
 
-      const list = document.createElement("div");
-      list.className = "evidence-list";
-      results.forEach((result, index) => {
-        list.append(makeSourceCard(result, index > 0));
-      });
+      const links = document.createElement("div");
+      links.className = "evidence-links";
+      const pages = new Map();
+      for (const result of results) {
+        const key = result.document_id + ":" + result.page;
+        if (!pages.has(key)) pages.set(key, result);
+      }
+      const sources = Array.from(pages.values(), makeSourceLink);
+      const extraLinks = sources.slice(1);
+      for (const link of extraLinks) link.hidden = true;
+      links.append(...sources);
 
-      evidence.append(head, list);
-      if (results.length > 1) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "more-sources";
-        more.textContent = "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")";
-        more.addEventListener("click", () => {
-          const extras = list.querySelectorAll(".is-extra");
-          if (!extras.length) return;
-          const showing = extras[0].classList.contains("is-shown");
-          extras.forEach(item => item.classList.toggle("is-shown", !showing));
-          more.textContent = showing
-            ? "ดูหลักฐานเพิ่มเติม (" + (results.length - 1) + ")"
-            : "ย่อหลักฐาน";
-        });
-        evidence.append(more);
+      const excerpts = document.createElement("div");
+      excerpts.className = "source-excerpts";
+      excerpts.hidden = true;
+      for (const result of results) {
+        const item = document.createElement("figure");
+        item.className = "source-excerpt";
+        const caption = document.createElement("figcaption");
+        caption.textContent = (DOC_INFO[result.document_id]?.name || result.filename) + " · หน้า " + result.page;
+        const quote = document.createElement("blockquote");
+        quote.textContent = result.excerpt;
+        item.append(caption, quote);
+        excerpts.append(item);
       }
 
-      responseEl.append(answerCard, evidence);
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "more-sources";
+      more.setAttribute("aria-expanded", "false");
+      const label = document.createElement("span");
+      label.textContent = "ดูหลักฐานเพิ่มเติม";
+      more.append(label, makeIcon(["m6 9 6 6 6-6"]));
+      more.addEventListener("click", () => {
+        const open = excerpts.hidden;
+        excerpts.hidden = !open;
+        for (const link of extraLinks) link.hidden = !open;
+        more.classList.toggle("is-open", open);
+        more.setAttribute("aria-expanded", String(open));
+        label.textContent = open ? "ซ่อนหลักฐานเพิ่มเติม" : "ดูหลักฐานเพิ่มเติม";
+      });
+      links.append(more);
+      evidence.append(title, links, excerpts);
+      return evidence;
+    }
+
+    function renderAnswer(responseEl, answerText, results, warnings, mode) {
+      responseEl.replaceChildren();
+      const answerCard = document.createElement("article");
+      answerCard.className = "answer-card";
+      const labelRow = document.createElement("div");
+      labelRow.className = "answer-label-row";
+      const label = document.createElement("span");
+      label.className = "section-label";
+      label.textContent = "คำตอบ";
+      labelRow.append(label);
+      if (mode === "gemini") {
+        const badge = document.createElement("span");
+        badge.className = "mode-badge";
+        badge.textContent = "AI · Gemini";
+        labelRow.append(badge);
+      }
+      const answer = document.createElement("p");
+      answer.className = "answer-text";
+      answer.textContent = answerText;
+      answerCard.append(labelRow, answer);
+
+      responseEl.append(answerCard);
+      if (results.length) responseEl.append(renderEvidence(results));
       appendWarnings(responseEl, warnings);
     }
 
@@ -1314,37 +1395,67 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) throw new Error(String(response.status));
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const body = await response.json();
+          if (typeof body.detail === "string") detail = body.detail;
+        } catch {
+          detail = "";
+        }
+        const error = new Error(detail || "เซิร์ฟเวอร์ตอบกลับผิดพลาด");
+        error.status = response.status;
+        throw error;
+      }
       return response.json();
     }
 
-    async function runQuery(question, scope, responseEl, turnEl) {
+    async function runQuery(question, scope, responseEl) {
+      if (activeRequests > 0) return;
       beginRequest();
-      renderLoading(responseEl);
+      renderLoading(
+        responseEl,
+        publicGemini ? "กำลังให้ AI อ่านเอกสารที่เลือก…" : "กำลังค้นหาในเอกสารที่เลือก…"
+      );
       scrollThreadToBottom();
       try {
+        if (publicGemini) {
+          const answer = await postJSON("/ask", { question, scope });
+          if (answer.mode !== "gemini") {
+            renderError(responseEl, () => window.location.reload(), "โหมด AI เปลี่ยนสถานะ กรุณาโหลดหน้าใหม่");
+            return "error";
+          }
+          if (answer.status !== "answered" || !(answer.answer || answer.quote)) {
+            renderInsufficient(responseEl, answer.warnings || []);
+            return "no_evidence";
+          }
+          renderAnswer(responseEl, answer.answer || answer.quote, answer.evidence || [], [], "gemini");
+          scrollToResponse(responseEl);
+          return "answered";
+        }
+
         const search = await postJSON("/search", { question, scope });
         if (!search.results || search.results.length === 0) {
           renderInsufficient(responseEl, search.warnings);
-          return;
+          return "no_evidence";
         }
 
-        let answerText;
         if (scope === "travel") {
           const answer = await postJSON("/ask", { question });
           if (answer.status !== "answered" || !answer.quote) {
             renderInsufficient(responseEl, search.warnings);
-            return;
+            return "no_evidence";
           }
-          answerText = answer.quote;
+          renderAnswer(responseEl, answer.quote, search.results, search.warnings, "rules");
         } else {
-          answerText = extractAnswer(search.results[0].excerpt, question);
+          renderAnswer(responseEl, extractAnswer(search.results[0].excerpt, question), search.results, search.warnings, "rules");
         }
-
-        renderAnswer(responseEl, answerText, search.results, search.warnings);
         scrollToResponse(responseEl);
-      } catch {
-        renderError(responseEl, () => runQuery(question, scope, responseEl, turnEl));
+        return "answered";
+      } catch (error) {
+        const message = error && error.status ? error.message : "";
+        renderError(responseEl, () => runQuery(question, scope, responseEl), message);
+        return "error";
       } finally {
         endRequest();
       }
@@ -1358,6 +1469,10 @@
       const bubble = document.createElement("div");
       bubble.className = "question-bubble";
       bubble.textContent = question;
+      const documentLabel = document.createElement("small");
+      documentLabel.className = "turn-document";
+      documentLabel.textContent = DOC_INFO[scope].name;
+      bubble.prepend(documentLabel);
       questionRow.append(bubble);
       const response = document.createElement("div");
       response.className = "response";
@@ -1366,19 +1481,39 @@
     }
 
     async function submitQuestion(question) {
-      if (!question) return;
+      if (!question || activeRequests > 0) return;
       const scope = currentDoc;
       if (emptyState && emptyState.isConnected) emptyState.remove();
       const { turn, response } = createTurn(question, scope);
+      turn.dataset.scope = scope;
       threadInner.append(turn);
-      questionInput.value = "";
-      updateSendState();
+      const draft = questionInput.value;
       collapseSuggestionsIfTight();
-      await runQuery(question, scope, response, turn);
+      const outcome = await runQuery(question, scope, response);
+      if (outcome !== "error" && questionInput.value === draft) questionInput.value = "";
+      updateSendState();
+    }
+
+    async function loadConfig() {
+      try {
+        const response = await fetch("/config", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(String(response.status));
+        const config = await response.json();
+        publicGemini = config.public_gemini === true;
+      } catch {
+        publicGemini = false;
+      }
+      modeNotice.hidden = !publicGemini;
+      if (topbarNote) {
+        topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ · 2 เอกสาร";
+      }
+      collapseSuggestionsIfTight();
+      updateSendState();
     }
 
     form.addEventListener("submit", event => {
       event.preventDefault();
+      if (activeRequests > 0) return;
       const question = questionInput.value.trim();
       if (!question) {
         questionInput.focus();
@@ -1389,7 +1524,7 @@
 
     questionInput.addEventListener("input", updateSendState);
     questionInput.addEventListener("focus", () => {
-      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
+      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
       setTimeout(setAppHeight, 250);
     });
 
@@ -1423,6 +1558,7 @@
     setSuggestionsOpen(!suggestionsShouldStartClosed());
     updateSendState();
     loadDocumentRoutes();
+    loadConfig();
   </script>
 </body>
 </html>
