@@ -45,4 +45,13 @@ if __name__ == "__main__":
             days = "15 วัน" if h["document_id"] == "training" else "30 วัน"
             assert days in h["excerpt"] and h["page"] == 2
             assert get(h["pdf"]).startswith(b"%PDF")
+    documents = json.loads(get("/documents"))
+    assert [doc["id"] for doc in documents] == [
+        "japanese-cookbook", "coffee-machine-manual", "annual-financial-report",
+        "travel", "training",
+    ]
+    for doc in documents[:3]:
+        hits = json.loads(get("/search", scope=doc["id"], question=doc["suggestions"][0]))["results"]
+        assert hits and all(hit["document_id"] == doc["id"] and hit["pdf"] == doc["url"] for hit in hits)
+        assert get(doc["url"]).startswith(b"%PDF")
     print("Release smoke passed")

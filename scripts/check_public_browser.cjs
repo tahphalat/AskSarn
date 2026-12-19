@@ -41,6 +41,8 @@ async function check(browser, width, height) {
   const conversation = await page.locator(".thread").boundingBox();
   assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12);
   await visibleSend();
+  await page.locator('[data-doc="japanese-cookbook"][aria-checked="true"]:visible').waitFor();
+  await travel.click();
   await submit("ยื่นคำขอเบิกภายในกี่วัน");
   const firstResponse = page.locator(".turn").first().locator(".response");
   assert.match(await firstResponse.innerText(), /30 วัน[\s\S]*หลักฐานจากเอกสาร/);
@@ -114,6 +116,18 @@ async function check(browser, width, height) {
   assert(await thread.evaluate(element => element.scrollHeight > element.clientHeight));
   await thread.evaluate(element => { element.scrollTop = 0; });
   await visibleSend();
+  for (const scope of ["japanese-cookbook", "coffee-machine-manual", "annual-financial-report"]) {
+    await page.locator(`[data-doc="${scope}"]:visible`).click();
+    await pdfLink(original, scope, 1);
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+    const suggestion = await page.locator(".suggestion-chip").first().innerText();
+    await submit(suggestion);
+    const links = page.locator(".turn").last().locator('.response a[href*="#page="]');
+    assert(await links.count());
+    for (const link of await links.all()) {
+      assert.match(await link.getAttribute("href"), new RegExp(`^/documents/${scope}/[0-9a-f]{64}#page=[0-9]+$`));
+    }
+  }
   await page.close();
   console.log(`${width}×${height}: passed`);
 }
