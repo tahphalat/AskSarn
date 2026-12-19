@@ -202,3 +202,55 @@ their source before publishing a refreshed cache.
 
 For a local public Gemini session, set `ASKSARN_PUBLIC_CONTEXT_PAGES=7` when
 using the expanded context. Public cloud flags remain off by default.
+
+
+### Restricted public PDF upload beta
+
+The upload beta is disabled by default. The existing loopback-only private
+routes remain separate. Beta sessions are memory-only, limited to one PDF,
+5 MiB, 50 pages and 15 minutes of inactivity. Delete the document to replace
+it. A restart clears all sessions. Downloads use attachment disposition.
+Questions and selected excerpts are sent to Google only after explicit
+per-question consent. Deleting a document cannot delete data already sent.
+
+For a local synthetic test, set `ASKSARN_UPLOAD_BETA=1` and supply
+`ASKSARN_UPLOAD_CODE` from a secret store. Enable
+`ASKSARN_ALLOW_CLOUD=1` and `ASKSARN_PUBLIC_GEMINI=1` with a configured
+`GEMINI_API_KEY` for answers. Set `ASKSARN_PUBLIC_CONTEXT_PAGES=7`.
+Run one Uvicorn worker and open `/upload-beta`. Disable upload and Gemini
+independently by setting their respective flags to 0.
+
+Hosted beta additionally requires `ASKSARN_UPLOAD_ORIGIN` equal to the
+exact HTTPS origin. Hosted cookies use Secure, HttpOnly and SameSite=Strict.
+The Linux parser must successfully enter a network namespace using
+`unshare --net`; the existing worker enforces memory, page and timeout
+limits. Hosting may deny namespace creation. The endpoint then rejects
+uploads. This is a restricted beta and the worker provides resource limits
+and network isolation. Review host filesystem/process isolation and abuse
+controls before enabling uploads for external users. Keep the beta disabled
+if the hosting environment cannot provide adequate isolation.
+
+### Release candidate
+
+Use the existing `asksarn-demo` service. Configure secrets in the Render
+dashboard. Recommended sample mode uses `ASKSARN_ALLOW_CLOUD=1`,
+`ASKSARN_PUBLIC_GEMINI=1`, `ASKSARN_PUBLIC_CONTEXT_PAGES=7`,
+`ASKSARN_PUBLIC_GEMINI_RPM=6`, `ASKSARN_PUBLIC_GEMINI_CONCURRENCY=2` and
+`ASKSARN_PUBLIC_GEMINI_MAX_CALLS=200`. Set `GEMINI_API_KEY` as a secret.
+Keep `ASKSARN_UPLOAD_BETA=0` until hosted isolation and HTTPS origin have
+been verified. For an authorized beta set the flag to 1, configure the
+secret `ASKSARN_UPLOAD_CODE` and `ASKSARN_UPLOAD_ORIGIN`, and verify the
+host supports the parser namespace. Set `ASKSARN_UPLOAD_SANDBOX_READY=1` only after verifying external filesystem/process isolation and abuse controls. Keep `ASKSARN_PRIVATE=0`.
+Provider limits are per process and reset on restart.
+
+Review the feature branch and passing Actions checks before opening the
+release PR to main. Verify the current main/develop relationship and release
+approval before merging. After an authorized merge, verify the existing
+service health revision and smoke checks using
+`python scripts/check_release.py https://asksarn-demo.onrender.com`.
+The beta requires a separate authorized hosted upload check.
+
+The known live JC-04 answer omitted the pudding's four-hour chilling
+requirement. This remains a release review limitation. The upload beta
+was tested locally with synthetic PDFs. Hosted parser isolation and
+production resource limits require verification on the existing service.

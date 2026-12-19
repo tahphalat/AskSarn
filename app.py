@@ -16,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 import private_upload as private
 import public_gemini
+import upload_beta
 from answer import answer_question
 from catalog import load, search
 
@@ -127,6 +128,8 @@ async def lifespan(app: FastAPI):
     app.state.discovery = {key: verified_discovery(key, app.state.registry[key], doc, cache)
                            for key, doc in docs.items()}
     app.state.records = docs["travel"].records
+    app.state.beta = upload_beta.BetaStore()
+    beta_sweep = asyncio.create_task(app.state.beta.sweep())
     app.state.private = private.Store()
     app.state.public_limiter = public_gemini.PublicLimiter()
     sweep = asyncio.create_task(app.state.private.sweep())
@@ -138,6 +141,9 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        beta_sweep.cancel()
+        await asyncio.gather(beta_sweep, return_exceptions=True)
+        app.state.beta.sessions.clear()
         sweep.cancel()
         await asyncio.gather(sweep, return_exceptions=True)
         app.state.private.sessions.clear()
@@ -148,6 +154,23 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 
 
 app.include_router(private.router)
+app.include_router(upload_beta.router)
+
+
+@app.middleware("http")
+async def beta_boundary(request, call_next):
+    if not request.url.path.startswith("/upload-beta"):
+        return await call_next(request)
+    store = request.app.state.beta
+    if store.inflight >= 12:
+        return Response(status_code=429)
+    store.inflight += 1
+    try:
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    finally:
+        store.inflight -= 1
 
 
 @app.middleware("http")
@@ -182,6 +205,9 @@ def home(request: Request):
         html = (ROOT / "index.html").read_text(encoding="utf8")
         return Response(html.replace("</header>", '<p><a href="/private">เปิดพื้นที่ PDF ส่วนตัวในเครื่อง</a></p></header>'),
                         media_type="text/html", headers={"Cache-Control": "no-store"})
+    if upload_beta.enabled():
+        html = (ROOT / "index.html").read_text(encoding="utf8")
+        return Response(html.replace("</header>", '<p><a href="/upload-beta">อัปโหลด PDF ชั่วคราว</a></p></header>'), media_type="text/html")
     return FileResponse(ROOT / "index.html", media_type="text/html; charset=utf-8")
 
 

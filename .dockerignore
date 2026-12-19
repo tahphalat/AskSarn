@@ -16,3 +16,5 @@ new_documents/*
 !new_documents/annual-financial-report.pdf
 
 !discovery_cache.json
+
+!upload_beta.html
