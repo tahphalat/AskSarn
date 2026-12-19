@@ -180,3 +180,6 @@ $env:ASKSARN_PUBLIC_GEMINI = "0"
 
 The Gemini smoke check uses a mock by default. Browser checks use the existing
 `scripts/check_public_browser.cjs` with a local server and Playwright.
+
+
+For Phase 2.1 public RAG evidence coverage, citation normalization, opt-in context expansion and offline evaluation commands, see [RAG reliability handoff](evaluation/RAG_RELIABILITY.md).
