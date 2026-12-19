@@ -1,12 +1,14 @@
 """Local AskSarn demo with scoped search and a travel-only answer demo."""
 
 import asyncio
+import json
 import logging
 import os
+import re
 from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
@@ -15,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 import private_upload as private
 import public_gemini
+import upload_beta
 from answer import answer_question
 from catalog import load, search
 
@@ -23,6 +26,122 @@ ROOT = Path(__file__).resolve().parent
 DEMO_PDF = ROOT / "fixtures" / "travel-policy-chat.pdf"
 TRAINING_PDF = ROOT / "fixtures" / "training.pdf"
 PDF_URL = "/demo/travel-policy-chat.pdf"
+DISCOVERY_CACHE = ROOT / "discovery_cache.json"
+
+
+def document_registry():
+    """Ordered public metadata and paths, shared by ingestion and the API."""
+    return {
+        "japanese-cookbook": {
+            "primary": True,
+            "path": ROOT / "new_documents" / "japanese-cookbook.pdf",
+            "name": "ตำราอาหารญี่ปุ่น",
+            "description": "สูตรอาหารและวิธีเตรียมวัตถุดิบ",
+            "suggestions": ["ข้าวแกงกะหรี่ญี่ปุ่น Japanese Curry Rice แกงกะหรี่ข้นรสอ่อน เหมาะกับข้าวญี่ปุ่นร้อน",
+                            "ราเม็งโชยุ Shoyu Ramen ราเม็งน้ำใสกลิ่นโชยุ ใช้โครงรสจากน้ำซุปไก่และเห็ดหอม"],
+        },
+        "coffee-machine-manual": {
+            "primary": True,
+            "path": ROOT / "new_documents" / "coffee-machine-manual.pdf",
+            "name": "คู่มือเครื่องชงกาแฟ",
+            "description": "การใช้งานและการบำรุงรักษาเครื่องชงกาแฟ",
+            "suggestions": ["ข้อมูลจำเพาะและส่วนประกอบ เครื่องชงเอสเปรสโซ MVE-241 ไฟฟ้าและกำลังไฟ แรงดันชงที่ตั้งจากโรงงาน",
+                            "เริ่มใช้งานครั้งแรก เตรียมภาชนะรองน้ำ ล้างถังน้ำกับถาดรองก่อนเสียบปลั๊ก"],
+        },
+        "annual-financial-report": {
+            "primary": True,
+            "path": ROOT / "new_documents" / "annual-financial-report.pdf",
+            "name": "รายงานการเงินประจำปี",
+            "description": "ผลประกอบการและข้อมูลทางการเงิน",
+            "suggestions": ["บริษัท ธารวัตต์ โซลูชันส์ จำกัด รายงานการเงินประจำปี 2568 พร้อมข้อมูลเปรียบเทียบปี 2567 รายได้ กำไรสุทธิ", "โครงสร้างรายได้ รายได้จากการขายสินค้าและบริการทั้งหมดจำแนกได้ทั้งตามส่วนงานและที่ตั้งของลูกค้า"],
+        },
+        "travel": {
+            "path": DEMO_PDF,
+            "name": "นโยบายการเดินทาง",
+            "description": "การอนุมัติก่อนเดินทางและกำหนดเบิกค่าเดินทางเพื่อปฏิบัติงาน",
+            "suggestions": ["ต้องขออนุมัติก่อนเดินทางหรือไม่", "ต้องยื่นเบิกภายในกี่วัน",
+                            "ยื่นคำขอเบิกนับจากวันไหน"],
+        },
+        "training": {
+            "path": TRAINING_PDF,
+            "name": "นโยบายการอบรม",
+            "description": "การอนุมัติ กำหนดเบิก และเอกสารประกอบการเดินทางไปอบรม",
+            "suggestions": ["ต้องขออนุมัติก่อนเดินทางไปอบรมหรือไม่", "ต้องยื่นเบิกค่าอบรมภายในกี่วัน",
+                            "ต้องแนบหนังสือรับรองการเข้าอบรมหรือไม่"],
+        },
+    }
+
+
+def load_discovery_cache():
+    try:
+        cache = json.loads(DISCOVERY_CACHE.read_text(encoding="utf8"))
+        return cache if isinstance(cache, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def verified_discovery(scope, metadata, doc, cache):
+    """Expose only cached, revision-bound questions with original page evidence."""
+    entry = cache.get(scope)
+    if not metadata.get("primary") or not isinstance(entry, dict) or entry.get("revision") != doc.revision:
+        return []
+    items = entry.get("items")
+    if not isinstance(items, list):
+        return []
+    pages = {record.page.page_number: record.page.text for record in doc.records}
+    suggestions = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        question, page, quote = item.get("question"), item.get("page"), item.get("quote")
+        if (not isinstance(question, str) or not question.strip() or len(question) > 300
+                or type(page) is not int or not isinstance(quote, str) or not quote.strip()
+                or quote not in pages.get(page, "")):
+            continue
+        if any(suggestion["question"] == question for suggestion in suggestions):
+            continue
+        url = f"/documents/{scope}/{doc.revision}#page={page}"
+        suggestions.append(dict(question=question, page=page, quote=quote,
+                                document_id=scope, revision=doc.revision, url=url))
+        if len(suggestions) == 5:
+            break
+    return suggestions
+
+
+# Match the entire generic request. A domain-specific subject must stay in RAG.
+DISCOVERY_INTENT = re.compile(
+    r"(?:เอกสารนี้|จากเอกสารนี้|ในเอกสารนี้|คุณ|ระบบนี้)?"
+    r"(?:ทำ(?:อะไร|ไร)ได้บ้าง|ถาม(?:อะไร|ไร|เรื่องอะไร)ได้บ้าง|"
+    r"มีคำถามอะไรแนะนำบ้าง|แนะนำคำถาม(?:หน่อย|ได้ไหม)?)"
+    r"(?:ครับ|ค่ะ|คะ|นะ)?"
+)
+
+
+def discovery_answer(question, scope, request):
+    registry = request.app.state.registry
+    if scope not in registry or not registry[scope].get("primary"):
+        return None
+    normalized = re.sub(r"\s+", "", question).rstrip("?？!！")
+    if not DISCOVERY_INTENT.fullmatch(normalized):
+        return None
+
+    suggestions = request.app.state.discovery[scope]
+    if not suggestions:
+        return dict(status="no_evidence", mode="discovery", answer="", suggestions=[], evidence=[])
+
+    doc = request.app.state.docs[scope]
+    answer = "ลองถามจากเอกสารนี้ได้ เช่น\n" + "\n".join(
+        f"{index}. {item['question']} (หน้า {item['page']})"
+        for index, item in enumerate(suggestions, 1)
+    )
+    evidence = [
+        dict(document_id=scope, revision=doc.revision, filename=doc.filename,
+             page=item["page"], excerpt=item["quote"], url=item["url"],
+             pdf=item["url"].split("#", 1)[0], citation=item["url"])
+        for item in suggestions
+    ]
+    return dict(status="answered", mode="discovery", answer=answer,
+                suggestions=suggestions, evidence=evidence)
 
 
 @asynccontextmanager
@@ -31,7 +150,9 @@ async def lifespan(app: FastAPI):
     revision = os.getenv("RENDER_GIT_COMMIT", "local")
     docs = {}
     app.state.ready = False
-    for key, path in (("travel", DEMO_PDF), ("training", TRAINING_PDF)):
+    app.state.registry = document_registry()
+    for key, metadata in app.state.registry.items():
+        path = metadata["path"]
         try:
             docs[key] = load(path)
         except Exception as exc:
@@ -40,7 +161,12 @@ async def lifespan(app: FastAPI):
             error = FileNotFoundError if isinstance(exc, FileNotFoundError) else RuntimeError
             raise error(f'{message} error={type(exc).__name__}') from None
     app.state.docs = docs
+    cache = load_discovery_cache()
+    app.state.discovery = {key: verified_discovery(key, app.state.registry[key], doc, cache)
+                           for key, doc in docs.items()}
     app.state.records = docs["travel"].records
+    app.state.beta = upload_beta.BetaStore()
+    beta_sweep = asyncio.create_task(app.state.beta.sweep())
     app.state.private = private.Store()
     app.state.public_limiter = public_gemini.PublicLimiter()
     sweep = asyncio.create_task(app.state.private.sweep())
@@ -52,6 +178,9 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        beta_sweep.cancel()
+        await asyncio.gather(beta_sweep, return_exceptions=True)
+        app.state.beta.sessions.clear()
         sweep.cancel()
         await asyncio.gather(sweep, return_exceptions=True)
         app.state.private.sessions.clear()
@@ -62,6 +191,23 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 
 
 app.include_router(private.router)
+app.include_router(upload_beta.router)
+
+
+@app.middleware("http")
+async def beta_boundary(request, call_next):
+    if not request.url.path.startswith("/upload-beta"):
+        return await call_next(request)
+    store = request.app.state.beta
+    if store.inflight >= 12:
+        return Response(status_code=429)
+    store.inflight += 1
+    try:
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    finally:
+        store.inflight -= 1
 
 
 @app.middleware("http")
@@ -87,7 +233,7 @@ class Question(BaseModel, extra='forbid'):
 
 
 class AskRequest(Question):
-    scope: Literal["travel", "training"] | None = None
+    scope: str | None = None
 
 
 @app.get("/", include_in_schema=False)
@@ -96,6 +242,9 @@ def home(request: Request):
         html = (ROOT / "index.html").read_text(encoding="utf8")
         return Response(html.replace("</header>", '<p><a href="/private">เปิดพื้นที่ PDF ส่วนตัวในเครื่อง</a></p></header>'),
                         media_type="text/html", headers={"Cache-Control": "no-store"})
+    if upload_beta.enabled():
+        html = (ROOT / "index.html").read_text(encoding="utf8")
+        return Response(html.replace("</header>", '<p><a href="/upload-beta">อัปโหลด PDF ชั่วคราว</a></p></header>'), media_type="text/html")
     return FileResponse(ROOT / "index.html", media_type="text/html; charset=utf-8")
 
 
@@ -120,10 +269,16 @@ async def ask(request: Request):
 
 def answer_sample(payload: AskRequest, request: Request):
     scope = payload.scope
+    docs = request.app.state.docs
+    if scope is not None and scope not in docs:
+        raise HTTPException(422, "Choose one document ID")
+    discovery = discovery_answer(payload.question, scope, request)
+    if discovery is not None:
+        return discovery
     if scope is not None and public_gemini.public_enabled():
         if not public_gemini.ready():
             raise HTTPException(503, "โหมด AI ไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่")
-        doc = request.app.state.docs[scope]
+        doc = docs[scope]
         try:
             return public_gemini.answer(
                 payload.question, doc, scope, request.app.state.public_limiter,
@@ -138,6 +293,8 @@ def answer_sample(payload: AskRequest, request: Request):
             raise HTTPException(503, "โหมด AI ไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่") from None
     if scope == "training":
         raise HTTPException(422, "โหมดกฎเดิมรองรับเฉพาะเอกสารการเดินทาง")
+    if scope is not None and scope != "travel":
+        return search(payload.question, {scope: docs[scope]})
     return answer_question(payload.question, request.app.state.records)
 
 
@@ -160,6 +317,9 @@ def find(payload: SearchRequest, request: Request):
         selected = {payload.scope: docs[payload.scope]}
     else:
         raise HTTPException(422, "Choose one document ID or explicitly select all")
+    discovery = discovery_answer(payload.question, payload.scope, request)
+    if discovery is not None:
+        return discovery
     return search(payload.question, selected)
 
 
@@ -167,7 +327,9 @@ def find(payload: SearchRequest, request: Request):
 def documents(request: Request):
     return [
         {"id": key, "filename": doc.filename,
-         "url": f"/documents/{key}/{doc.revision}"}
+         **{k: v for k, v in request.app.state.registry[key].items() if k != "path"},
+         "url": f"/documents/{key}/{doc.revision}",
+         "discovery": request.app.state.discovery[key]}
         for key, doc in request.app.state.docs.items()
     ]
 

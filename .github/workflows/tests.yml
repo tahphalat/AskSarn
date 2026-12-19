@@ -17,9 +17,11 @@ jobs:
       - run: python -m pip install -r requirements-test.txt
       - run: python -B -m pytest -p no:cacheprovider -q
       - run: python -B -m scripts.check_demo
+      - run: python -B -m scripts.check_public_gemini
       - name: Check clean production image on a non-default port
         run: |
           docker build -t asksarn-check .
+          docker run --rm asksarn-check python -c "from pathlib import Path; assert Path('upload_beta.html').is_file(); import upload_beta"
           docker run -d --name demo -e PORT=18081 -p 127.0.0.1:18081:18081 asksarn-check
           trap 'docker logs demo; docker rm -f demo' EXIT
           python scripts/check_release.py http://127.0.0.1:18081

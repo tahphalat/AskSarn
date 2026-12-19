@@ -41,6 +41,8 @@ async function check(browser, width, height) {
   const conversation = await page.locator(".thread").boundingBox();
   assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12);
   await visibleSend();
+  await page.locator('[data-doc="japanese-cookbook"][aria-checked="true"]:visible').waitFor();
+  await travel.click();
   await submit("ยื่นคำขอเบิกภายในกี่วัน");
   const firstResponse = page.locator(".turn").first().locator(".response");
   assert.match(await firstResponse.innerText(), /30 วัน[\s\S]*หลักฐานจากเอกสาร/);
@@ -114,6 +116,43 @@ async function check(browser, width, height) {
   assert(await thread.evaluate(element => element.scrollHeight > element.clientHeight));
   await thread.evaluate(element => { element.scrollTop = 0; });
   await visibleSend();
+  for (const scope of ["japanese-cookbook", "coffee-machine-manual", "annual-financial-report"]) {
+    await page.locator(`[data-doc="${scope}"]:visible`).click();
+    await pdfLink(original, scope, 1);
+    const catalog = await (await page.request.get(base + "/documents")).json();
+    const doc = catalog.find(item => item.id === scope);
+    await submit("เอกสารนี้ถามอะไรได้บ้าง");
+    const discovery = page.locator(".turn").last().locator(".response");
+    assert.equal(await discovery.locator(".section-label").innerText(), "คำถามแนะนำ");
+    for (const item of doc.discovery) {
+      assert((await discovery.locator(".answer-text").innerText()).includes(item.question));
+      await pdfLink(discovery.locator(`a[href$="#page=${item.page}"]`).first(), scope, item.page);
+    }
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+    const suggestion = await page.locator(".suggestion-chip").first().innerText();
+    await submit(suggestion);
+    const links = page.locator(".turn").last().locator('.response a[href*="#page="]');
+    assert(await links.count());
+    for (const link of await links.all()) {
+      assert.match(await link.getAttribute("href"), new RegExp(`^/documents/${scope}/[0-9a-f]{64}#page=[0-9]+$`));
+    }
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+    const discovered = page.locator(".discovery-item").first();
+    if (await discovered.count()) {
+      const source = discovered.locator(".discovery-source");
+      const href = await source.getAttribute("href");
+      assert(await source.getAttribute("title"));
+      await pdfLink(source, scope, Number(href.split("#page=")[1]));
+      const suggested = discovered.locator(".suggestion-chip");
+      const text = await suggested.innerText();
+      await suggested.click();
+      assert.equal(await question.inputValue(), text);
+      const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/search"));
+      await send.click();
+      assert.deepEqual((await request).postDataJSON(), {question: text, scope});
+      await page.locator(".turn").last().locator(".answer-card, .insufficient").waitFor();
+    }
+  }
   await page.close();
   console.log(`${width}×${height}: passed`);
 }

@@ -203,3 +203,48 @@ def test_public_legacy_travel_route_stays_rule_based_when_flag_off(monkeypatch):
         assert test_client.post("/ask", json={"question": "ยื่นคำขอเบิกภายในกี่วัน"}).json() == asdict(
             answer_question("ยื่นคำขอเบิกภายในกี่วัน", TRAVEL.records)
         )
+
+# Use the original frozen questions without modifying their answer key.
+MULTIDOMAIN = json.loads(
+    (app.ROOT / "evaluation/multidomain_mini_v1/eval_cases.json").read_text(encoding="utf8")
+)
+
+
+@pytest.mark.parametrize("case", MULTIDOMAIN, ids=lambda case: case["id"])
+def test_multidomain_candidates_and_citations(transport, client, case):
+    scope = case["document_id"]
+    doc = app.app.state.docs[scope]
+    expected_texts = {record.page.text[:4000] for record in doc.records}
+    other_texts = {
+        record.page.text[:4000]
+        for key, other in app.app.state.docs.items() if key != scope
+        for record in other.records
+    }
+
+    def reply(body, **kwargs):
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        candidates = data["candidates"]
+        assert candidates
+        assert all(item["text"] in expected_texts - other_texts for item in candidates)
+        if case["category"] == "direct":
+            quote = case["evidence"][0]["quote"]
+            item = next(candidate for candidate in candidates if quote in candidate["text"])
+            return envelope(dict(status="answered", answer=case["expected_answer"],
+                                 evidence=[dict(candidate_id=item["candidate_id"], quote=quote)]))
+        return envelope(dict(status="no_evidence", answer="", evidence=[]))
+
+    transport.side_effect = reply
+    response = client.post("/ask", json={"question": case["question"], "scope": scope})
+    assert response.status_code == 200
+    result = response.json()
+    transport.assert_called_once()
+    if case["category"] == "direct":
+        assert result["status"] == "answered"
+        citation = result["evidence"][0]
+        assert citation["document_id"] == scope
+        assert citation["revision"] == doc.revision
+        assert citation["page"] == case["pages"][0]
+        assert citation["citation"] == f"/documents/{scope}/{doc.revision}#page={citation['page']}"
+        assert client.get(citation["pdf"]).content == doc.data
+    else:
+        assert result["status"] == "no_evidence"

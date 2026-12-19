@@ -2,7 +2,7 @@
 
 AskSarn ทดลองแก้ปัญหาการถามเอกสารภาษาไทยแล้วตรวจคำตอบกลับถึงหน้าต้นฉบับได้ ผู้ใช้เห็นข้อความอ้างอิงและเลขหน้าเมื่อระบบมีหลักฐาน และเห็นสถานะงดตอบเมื่อระบบหาข้อความรองรับไม่เจอ
 
-**[ลองเดโมบน Render](https://asksarn-demo.onrender.com/)** เดโมสาธารณะใช้ PDF ตัวอย่างสองไฟล์ ค่าเริ่มต้นตอบด้วยกฎสำหรับคำถามเรื่องอนุมัติก่อนเดินทางและกำหนดเบิก ไม่มีช่องอัปโหลด และไม่เรียก LLM เว้นแต่ผู้ดูแลเปิดโหมด AI สำหรับเอกสารตัวอย่างเพิ่มเติมเป็นรายระบบ
+**[ลองเดโมบน Render](https://asksarn-demo.onrender.com/)** เดโม Phase 1 ใช้ PDF สังเคราะห์สามฉบับเป็นเอกสารหลัก ได้แก่ ตำราอาหารญี่ปุ่น คู่มือเครื่องชงกาแฟ และรายงานการเงินประจำปี พร้อมเอกสารเดินทางและอบรมเดิม ค่าเริ่มต้นแสดงข้อความที่เกี่ยวข้องจากเอกสารที่เลือก และคงกฎเดิมสำหรับการเดินทาง ไม่มีช่องอัปโหลด และไม่เรียก LLM เว้นแต่ผู้ดูแลเปิดโหมด AI สำหรับเอกสารตัวอย่างเพิ่มเติมเป็นรายระบบ
 
 | ลองถาม | ผลที่คาด |
 |---|---|
@@ -17,9 +17,9 @@ AskSarn ทดลองแก้ปัญหาการถามเอกสา
 
 เลือกโหมดตอบเพื่อใช้ `POST /ask` กับเอกสารเดินทางฉบับเดิมเท่านั้น เว็บแสดงผลค้นของฉบับนี้แยกไว้แม้งดตอบหรือ API ตอบล้มเหลว หากต้องการเทียบฉบับให้เลือกโหมดค้น ซึ่งไม่มีการสรุปหรือตัดสินว่านโยบายใดใช้กับคุณ
 
-ส่ง `POST /search` เช่น `{"question":"การเบิกค่าเดินทาง","scope":"training"}` ต้องระบุ ID เดียว (`travel` หรือ `training`) หรือเลือก `all` เอง ขอบเขตหายหรือไม่ชัดได้ HTTP 422 ไม่มีการเดาจากคำถาม ตรวจขอบเขตที่เลือกเสมอ
+ส่ง `POST /search` เช่น `{"question":"การเบิกค่าเดินทาง","scope":"training"}` ต้องระบุ ID เดียวจาก `GET /documents` (`japanese-cookbook`, `coffee-machine-manual`, `annual-financial-report`, `travel`, `training`) หรือเลือก `all` เอง ขอบเขตหายหรือไม่ชัดได้ HTTP 422 ไม่มีการเดาจากคำถาม ตรวจขอบเขตที่เลือกเสมอ
 
-[catalog.py](catalog.py) อ่าน PDF สังเคราะห์จาก fixtures เมื่อเริ่มแอป ฉบับอบรมมาจากเอกสารตัวอย่าง training.pdf ของโครงการ ตรวจสิทธิ์เผยแพร่ก่อนเปิดสาธารณะ เก็บ bytes และ SHA-256 คู่กับหน้าเพื่อให้ลิงก์เปิดรุ่นเดียวกับที่ค้น แม้ชื่อซ้ำกัน เปลี่ยนไฟล์แล้วต้องเริ่มแอปใหม่ รุ่นเก่าไม่มีคลังย้อนหลัง
+[catalog.py](catalog.py) อ่าน PDF สังเคราะห์จาก `new_documents/` และ `fixtures/` ตาม registry ใน `app.py` เมื่อเริ่มแอป ฉบับอบรมมาจากเอกสารตัวอย่าง training.pdf ของโครงการ ตรวจสิทธิ์เผยแพร่ก่อนเปิดสาธารณะ เก็บ bytes และ SHA-256 คู่กับหน้าเพื่อให้ลิงก์เปิดรุ่นเดียวกับที่ค้น แม้ชื่อซ้ำกัน เปลี่ยนไฟล์แล้วต้องเริ่มแอปใหม่ รุ่นเก่าไม่มีคลังย้อนหลัง
 
 ค้นเฉพาะฉบับที่เลือกด้วยคะแนนเดิมซึ่งคำนวณทีละหน้าได้อิสระ รวมอันดับสูงสุด 3 หน้า (`related`) หรือคืน `no_match` หน้าตัวอย่างสั้นจึงแสดงข้อความทั้งหน้าตามที่อ่านได้เพื่อรักษาเงื่อนไขรอบคำที่พบ ข้ามและแจ้งหน้าว่างหรือหน้าที่พบอักขระผิดปกติ ถ้าไม่มีหน้าอ่านได้เลยจะเริ่มแอปไม่ได้ วิธีนี้ตรวจข้อความตกหล่นหรือเพี้ยนทุกแบบไม่ได้
 
@@ -43,7 +43,7 @@ AskSarn ทดลองแก้ปัญหาการถามเอกสา
 
 ## โหมด AI สำหรับเอกสารตัวอย่าง (เลือกเปิด)
 
-ค่าเริ่มต้นปิด (`ASKSARN_PUBLIC_GEMINI=0`) เดโมจึงทำงานด้วยกฎเดิมและไม่มีการส่งข้อมูลออก หากผู้ดูแลตั้งใจเปิด ระบบจะใช้ Gemini เฉพาะ PDF ตัวอย่างที่ฝังในแอป (`travel` และ `training`) ผ่าน `POST /ask` ที่ระบุ `scope` เท่านั้น ไม่มีอัปโหลด ไม่รับ path จากผู้ใช้ และไม่ใช้กับ `/private` ผู้ใช้เห็นข้อความแจ้งก่อนถามว่าคำถามและข้อความ PDF ที่เกี่ยวข้องจะถูกส่งไปยัง Google
+ค่าเริ่มต้นปิด (`ASKSARN_PUBLIC_GEMINI=0`) เดโมจึงค้นข้อความที่เกี่ยวข้องในเอกสารที่เลือก คงกฎเดิมสำหรับการเดินทาง และไม่มีการส่งข้อมูลออก หากผู้ดูแลตั้งใจเปิด ระบบจะใช้ Gemini เฉพาะ PDF ตัวอย่างที่ฝังในแอป (ทั้งห้า ID จาก `GET /documents`) ผ่าน `POST /ask` ที่ระบุ `scope` เท่านั้น ไม่มีอัปโหลด ไม่รับ path จากผู้ใช้ และไม่ใช้กับ `/private` ผู้ใช้เห็นข้อความแจ้งก่อนถามว่าคำถามและข้อความ PDF ที่เกี่ยวข้องจะถูกส่งไปยัง Google
 
 เปิดใน process ของเซิร์ฟเวอร์ (ไม่ใช่ `.env` เพราะเว็บเซิร์ฟเวอร์ไม่อ่านไฟล์นี้):
 
@@ -156,3 +156,101 @@ See [PR4 baseline, reproduction commands and review protocol](evaluation/README.
 ## Experimental private answer selection
 
 The default remains the original travel rules. See [PR4.7 local setup, comparison and review protocol](evaluation/selection_results/README.md) for the optional extractive strategy.
+
+
+### Phase 1 multi-domain local verification
+
+The three primary PDFs are the original synthetic documents under `new_documents/`.
+Their SHA-256 hashes match the frozen evaluation manifest; the 15-question answer
+key and offline baseline under `evaluation/multidomain_mini_v1/` are preserved.
+The catalog provides document names, descriptions, suggestions and revision URLs.
+In offline mode, scoped `/ask` for a primary document returns the same related
+evidence as `/search`. The existing unscoped travel answer and legacy training
+behavior are preserved. Public Gemini remains opt-in. The unchanged offline score threshold can return no match for short questions on these longer PDFs; the suggested search phrases provide concrete starting points.
+
+Run from the repository root with Python 3.12:
+
+```powershell
+$env:ASKSARN_ALLOW_CLOUD = "0"
+$env:ASKSARN_PUBLIC_GEMINI = "0"
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 -m scripts.check_demo
+.\.venv\Scripts\python.exe -X utf8 -m scripts.check_public_gemini
+```
+
+The Gemini smoke check uses a mock by default. Browser checks use the existing
+`scripts/check_public_browser.cjs` with a local server and Playwright.
+
+
+For Phase 2.1 public RAG evidence coverage, citation normalization, opt-in context expansion and offline evaluation commands, see [RAG reliability handoff](evaluation/RAG_RELIABILITY.md).
+
+
+### Document discovery
+
+The public document selector includes “ถามอะไรได้บ้าง” with questions generated
+from the three synthetic PDFs. The checked-in `discovery_cache.json` associates
+each question with the PDF revision, page and verified original quotation.
+Startup checks the revision and exact source substring. A missing, stale or
+invalid cache falls back to the existing document suggestions; opening the page
+does not call Gemini. Offline mode also retains the searchable phrases.
+
+A future explicitly authorized local refresh can use existing Gemini settings
+and `python -X utf8 -m scripts.generate_discovery --max-requests 3`. It skips
+already-valid revisions, attempts at most three provider requests, and stops
+on authentication or quota HTTP errors. Review generated questions against
+their source before publishing a refreshed cache.
+
+For a local public Gemini session, set `ASKSARN_PUBLIC_CONTEXT_PAGES=7` when
+using the expanded context. Public cloud flags remain off by default.
+
+
+### Restricted public PDF upload beta
+
+The upload beta is disabled by default. The existing loopback-only private
+routes remain separate. Beta sessions are memory-only, limited to one PDF,
+5 MiB, 50 pages and 15 minutes of inactivity. Delete the document to replace
+it. A restart clears all sessions. Downloads use attachment disposition.
+Questions and selected excerpts are sent to Google only after explicit
+per-question consent. Deleting a document cannot delete data already sent.
+
+For a local synthetic test, set `ASKSARN_UPLOAD_BETA=1` and supply
+`ASKSARN_UPLOAD_CODE` from a secret store. Enable
+`ASKSARN_ALLOW_CLOUD=1` and `ASKSARN_PUBLIC_GEMINI=1` with a configured
+`GEMINI_API_KEY` for answers. Set `ASKSARN_PUBLIC_CONTEXT_PAGES=7`.
+Run one Uvicorn worker and open `/upload-beta`. Disable upload and Gemini
+independently by setting their respective flags to 0.
+
+Hosted beta additionally requires `ASKSARN_UPLOAD_ORIGIN` equal to the
+exact HTTPS origin. Hosted cookies use Secure, HttpOnly and SameSite=Strict.
+The Linux parser must successfully enter a network namespace using
+`unshare --net`; the existing worker enforces memory, page and timeout
+limits. Hosting may deny namespace creation. The endpoint then rejects
+uploads. This is a restricted beta and the worker provides resource limits
+and network isolation. Review host filesystem/process isolation and abuse
+controls before enabling uploads for external users. Keep the beta disabled
+if the hosting environment cannot provide adequate isolation.
+
+### Release candidate
+
+Use the existing `asksarn-demo` service. Configure secrets in the Render
+dashboard. Recommended sample mode uses `ASKSARN_ALLOW_CLOUD=1`,
+`ASKSARN_PUBLIC_GEMINI=1`, `ASKSARN_PUBLIC_CONTEXT_PAGES=7`,
+`ASKSARN_PUBLIC_GEMINI_RPM=6`, `ASKSARN_PUBLIC_GEMINI_CONCURRENCY=2` and
+`ASKSARN_PUBLIC_GEMINI_MAX_CALLS=200`. Set `GEMINI_API_KEY` as a secret.
+Keep `ASKSARN_UPLOAD_BETA=0` until hosted isolation and HTTPS origin have
+been verified. For an authorized beta set the flag to 1, configure the
+secret `ASKSARN_UPLOAD_CODE` and `ASKSARN_UPLOAD_ORIGIN`, and verify the
+host supports the parser namespace. Set `ASKSARN_UPLOAD_SANDBOX_READY=1` only after verifying external filesystem/process isolation and abuse controls. Keep `ASKSARN_PRIVATE=0`.
+Provider limits are per process and reset on restart.
+
+Review the feature branch and passing Actions checks before opening the
+release PR to main. Verify the current main/develop relationship and release
+approval before merging. After an authorized merge, verify the existing
+service health revision and smoke checks using
+`python scripts/check_release.py https://asksarn-demo.onrender.com`.
+The beta requires a separate authorized hosted upload check.
+
+The known live JC-04 answer omitted the pudding's four-hour chilling
+requirement. This remains a release review limitation. The upload beta
+was tested locally with synthetic PDFs. Hosted parser isolation and
+production resource limits require verification on the existing service.

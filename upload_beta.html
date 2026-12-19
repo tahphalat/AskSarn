@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AskSarn · PDF ชั่วคราว</title>
+<style>
+* { box-sizing:border-box } body { margin:0; background:#f6f4ee; color:#25342e; font:16px/1.55 system-ui,sans-serif }
+main { max-width:720px; margin:auto; padding:20px } section,form { background:white; border:1px solid #d7d9d0; border-radius:12px; padding:16px; margin:14px 0 }
+input,button { font:inherit; max-width:100%; padding:10px; border:1px solid #aab4ab; border-radius:8px } button { cursor:pointer; background:#254b38; color:white } a { color:#28553c } label { display:block; margin:8px 0 } [hidden] { display:none!important } #output { white-space:pre-wrap; overflow-wrap:anywhere }
+</style>
+</head>
+<body><main>
+<a href="/">← เอกสารตัวอย่าง</a>
+<h1>PDF ชั่วคราว</h1>
+<p>สำหรับผู้ได้รับรหัส beta เท่านั้น เก็บไฟล์ในหน่วยความจำ เซสชันหมดอายุเมื่อไม่มีการใช้งาน 15 นาที</p>
+<form id="login"><label>รหัสเข้าใช้งาน <input id="code" type="password" required autocomplete="off"></label><button>เข้าสู่ระบบ</button></form>
+<section id="workspace" hidden>
+<form id="upload"><label>เลือก PDF ที่มีข้อความ (ไม่เกิน 5 MiB / 50 หน้า) <input id="file" type="file" accept="application/pdf,.pdf" required></label><button>อัปโหลดและอ่านไฟล์</button></form>
+<section id="document" hidden>
+<p id="metadata"></p><a id="download">ดาวน์โหลด PDF ต้นฉบับ</a>
+<button id="remove" type="button">ลบเอกสาร</button>
+<form id="ask">
+<label>คำถามภาษาไทย <input id="question" required maxlength="300"></label>
+<label><input id="consent" type="checkbox" required> ยินยอมให้ Google ประมวลผลคำถามและข้อความที่เลือกจากเอกสาร การลบไฟล์จะไม่ลบข้อมูลที่ส่งไปแล้ว</label>
+<button>ถาม Gemini</button>
+</form></section></section>
+<p id="status" role="status" aria-live="polite">กรอกรหัสเพื่อเริ่มเซสชัน</p>
+<section id="output" hidden></section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let doc = null, busy = false, expiry;
+function state(message) { el('status').textContent = message; }
+function expire() {
+  clearTimeout(expiry);
+  doc = null;
+  el('workspace').hidden = true;
+  el('login').hidden = false;
+  el('document').hidden = true;
+  el('output').hidden = true;
+  el('output').replaceChildren();
+  el('download').removeAttribute('href');
+  el('metadata').textContent = '';
+  el('question').value = '';
+  el('consent').checked = false;
+}
+async function api(path, options = {}) {
+  const response = await fetch('/upload-beta' + path, {
+    ...options, headers: {'X-AskSarn':'beta', ...options.headers}, cache:'no-store'
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) expire();
+  if (response.ok && path !== '/session') {
+    clearTimeout(expiry);
+    expiry = setTimeout(() => { expire(); state('เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง'); }, 900000);
+  }
+  if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'บริการไม่พร้อม');
+  return data;
+}
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  try { await action(); } catch (error) { state(error.message); }
+  finally { busy = false; }
+}
+async function refresh() {
+  const data = await api('/document');
+  doc = data.document;
+  el('workspace').hidden = false;
+  el('login').hidden = true;
+  el('document').hidden = !doc;
+  el('upload').hidden = !!doc;
+  if (doc) {
+    el('metadata').textContent = doc.name + ' · ' + doc.pages + ' หน้า · ' + Math.ceil(doc.size/1024) + ' KiB';
+    el('download').href = doc.download;
+  }
+  state(doc ? 'อ่านเอกสารสำเร็จ' : 'เซสชันพร้อมอัปโหลด');
+}
+el('login').onsubmit = event => { event.preventDefault(); run(async () => {
+  await api('/session', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:el('code').value})});
+  el('code').value = ''; await refresh();
+}); };
+el('upload').onsubmit = event => { event.preventDefault(); run(async () => {
+  const file = el('file').files[0];
+  if (!file || file.size > 5*1024*1024) throw Error('จำกัดไฟล์ PDF 5 MiB');
+  state('กำลังอ่านและจัดทำดัชนี…');
+  await api('/document', {method:'POST', headers:{'Content-Type':'application/pdf'}, body:file});
+  el('file').value = ''; await refresh();
+}); };
+el('remove').onclick = () => run(async () => {
+  if (!doc) return;
+  await api('/document/' + doc.id, {method:'DELETE'});
+  el('output').hidden = true; el('consent').checked = false; await refresh();
+});
+el('ask').onsubmit = event => { event.preventDefault(); run(async () => {
+  if (!doc || !el('consent').checked) return;
+  state('กำลังถาม Gemini…');
+  const result = await api('/ask/' + doc.id, {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question:el('question').value, cloud_consent:true})});
+  const output = el('output'); output.replaceChildren();
+  const answer = document.createElement('p');
+  answer.textContent = result.status === 'answered' ? result.answer : 'ไม่พบหลักฐานเพียงพอ';
+  output.append(answer);
+  for (const evidence of result.evidence) {
+    const p = document.createElement('p');
+    p.textContent = 'หน้า ' + evidence.page + ' · ' + evidence.quote;
+    const link = document.createElement('a');
+    link.href = evidence.download; link.textContent = 'ดาวน์โหลดเพื่อดูหน้า ' + evidence.page;
+    p.append(document.createElement('br'), link); output.append(p);
+  }
+  output.hidden = false; state('เสร็จแล้ว');
+}); };
+api('/document').then(data => { if (data) refresh(); }).catch(() => {});
+</script>
+</body></html>

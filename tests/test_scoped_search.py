@@ -1,5 +1,6 @@
 from hashlib import sha256
 from io import BytesIO
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -47,9 +48,10 @@ def test_deadlines_keep_original_sources(client):
 
 def test_document_metadata_lists_current_pdf_routes(client):
     documents = client.get("/documents").json()
-    assert {doc["id"] for doc in documents} == {"travel", "training"}
+    assert [doc["id"] for doc in documents] == ["japanese-cookbook", "coffee-machine-manual", "annual-financial-report", "travel", "training"]
     for doc in documents:
-        assert doc["filename"] in {"travel-policy-chat.pdf", "training.pdf"}
+        assert doc["filename"] == app.document_registry()[doc["id"]]["path"].name
+        assert doc["name"] and doc["description"] and doc["suggestions"]
         assert doc["url"].startswith(f"/documents/{doc['id']}/")
         assert client.get(doc["url"]).status_code == 200
 
@@ -105,3 +107,31 @@ def test_unreadable_pages_are_flagged(monkeypatch):
     pages.pop()
     with pytest.raises(ValueError, match="No readable"):
         catalog.load(app.DEMO_PDF)
+
+@pytest.mark.parametrize("case", json.loads(
+    (app.ROOT / "evaluation/multidomain_mini_v1/eval_cases.json").read_text(encoding="utf8")
+), ids=lambda case: case["id"])
+def test_multidomain_offline_scope_and_revision(client, monkeypatch, case):
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "0")
+    scope = case["document_id"]
+    question = case["question"]
+    expected = find(client, scope, question)
+    assert client.post("/ask", json={"scope": scope, "question": question}).json() == expected
+    suggested = find(client, scope, app.document_registry()[scope]["suggestions"][0])
+    assert suggested["results"]
+    for hit in expected["results"] + suggested["results"]:
+        assert hit["document_id"] == scope
+        assert hit["url"] == f"{hit['pdf']}#page={hit['page']}"
+        data = client.get(hit["pdf"]).content
+        assert sha256(data).hexdigest() == hit["revision"]
+        assert data == app.document_registry()[scope]["path"].read_bytes()
+        assert hit["excerpt"] in PdfReader(BytesIO(data)).pages[hit["page"] - 1].extract_text()
+        assert client.get(f"/documents/{scope}/stale").status_code == 404
+        for other in app.document_registry():
+            if other != scope:
+                assert client.get(f"/documents/{other}/{hit['revision']}").status_code == 404
+
+
+def test_ask_rejects_invalid_scopes(client):
+    for scope in ("all", "unknown", "", "japanese-cookbook.pdf", ["travel"]):
+        assert client.post("/ask", json={"question": "test", "scope": scope}).status_code == 422
