@@ -64,6 +64,20 @@ def check_demo(document: Path = DEMO_PDF, repetitions: int = 10) -> dict:
                 failed("request", "source_pdf", type(error).__name__)
             report["checks"]["source_pdf"] = pdf_ok
             report["checks"].update(dict.fromkeys(expected, True))
+            for doc in client.get("/documents").json()[:3]:
+                scope = doc["id"]
+                try:
+                    result = client.post("/search", json={"scope": scope, "question": doc["suggestions"][0]})
+                    hits = result.json()["results"]
+                    assert hits and all(hit["document_id"] == scope for hit in hits)
+                    for hit in hits:
+                        assert hit["pdf"] == doc["url"]
+                        assert hit["url"] == f"{doc['url']}#page={hit['page']}"
+                        assert client.get(hit["pdf"]).content.startswith(b"%PDF")
+                    report["checks"][scope] = True
+                except Exception as error:
+                    report["checks"][scope] = False
+                    failed("request", scope, type(error).__name__)
 
             for _ in range(repetitions):
                 for name, (question, status, body, outcome) in expected.items():

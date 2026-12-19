@@ -2,6 +2,7 @@
 import argparse
 from contextlib import ExitStack
 import json
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -27,6 +28,12 @@ CASES = [
      "ภายใน 15 วัน นับจากวันจบการอบรม ส่วนเพดานค่าแท็กซี่ไม่พบหลักฐาน"),
     ("no-answer", "travel", "รหัสไวไฟอะไร", None, "", ""),
 ]
+for case in json.loads((Path(__file__).resolve().parents[1] /
+                       "evaluation/multidomain_mini_v1/eval_cases.json").read_text(encoding="utf8")):
+    if case["category"] == "direct":
+        CASES.append((case["id"], case["document_id"], case["question"], case["pages"][0],
+                      case["evidence"][0]["quote"], case["expected_answer"]))
+
 ALIASES = {
     "ส่งเรื่องคืนเงิน": "ยื่นคำขอเบิก",
     "ไฟเขียว": "อนุมัติ",
@@ -36,7 +43,9 @@ ALIASES = {
 
 def mock_post(body, **kwargs):
     data = json.loads(body["contents"][0]["parts"][0]["text"])
-    _, _, _, _, quote, answer = next(case for case in CASES if case[2] == data["question"])
+    _, scope, _, _, quote, answer = next(case for case in CASES if case[2] == data["question"])
+    permitted = {record.page.text[:4000] for record in app.state.docs[scope].records}
+    assert all(item["text"] in permitted for item in data["candidates"])
     span = next((item for item in data["candidates"] if quote and quote in item["text"]), None)
     result = dict(status="no_evidence", answer="", evidence=[])
     if span:
@@ -86,7 +95,7 @@ def main():
             if args.live and status == "answered":
                 row.update(answer=data["answer"], evidence=data["evidence"], expected_quote=quote)
             print(json.dumps(row, ensure_ascii=False))
-            if args.live and verdict != "manual_semantic_review":
+            if (args.live and verdict != "manual_semantic_review") or verdict == "answer_failure":
                 return 1
     return 0
 

@@ -272,7 +272,7 @@
     }
     .doc-strip-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .mob-doc {
@@ -672,6 +672,8 @@
       flex-wrap: wrap;
       gap: 8px;
       min-width: 0;
+      max-height: 144px;
+      overflow-y: auto;
     }
     .suggestions.is-collapsed .suggestion-list { display: none; }
     .suggestion-chip {
@@ -686,6 +688,8 @@
       cursor: pointer;
       transition: border-color 120ms ease, background 120ms ease;
     }
+    .discovery-item { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
+    .discovery-source { font-size: 12px; white-space: nowrap; color: var(--muted); }
     .suggestion-chip:hover { border-color: var(--ink); background: #FCFBF8; }
 
     .composer {
@@ -832,7 +836,7 @@
           <span class="brand-sub">ถาม-ตอบจากเอกสาร PDF ตัวอย่าง</span>
         </div>
       </div>
-      <span class="topbar-note" id="topbar-note">ตัวอย่างสาธารณะ · 2 เอกสาร</span>
+      <span class="topbar-note" id="topbar-note">ตัวอย่างสาธารณะ</span>
       <a class="mobile-pdf-link" id="mobile-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
         เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span>
       </a>
@@ -842,45 +846,9 @@
       <aside class="sidebar" aria-label="เลือกเอกสาร">
         <div>
           <h2 class="sidebar-title">เลือกเอกสาร</h2>
-          <p class="sidebar-text">เลือกนโยบายที่ต้องการถาม ระบบจะค้นและอ้างอิงเฉพาะฉบับที่เลือก</p>
+          <p class="sidebar-text">เลือกเอกสารที่ต้องการถาม ระบบจะค้นและอ้างอิงเฉพาะฉบับที่เลือก</p>
         </div>
         <div class="doc-list" role="radiogroup" aria-label="เลือกเอกสาร">
-          <div class="doc-card" data-doc="travel" role="radio" aria-checked="true" tabindex="0">
-            <span class="doc-card-head">
-              <span class="doc-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <path d="M14 2v6h6"></path>
-                </svg>
-              </span>
-              <span>
-                <span class="doc-name">นโยบายการเดินทาง</span>
-                <span class="doc-desc">การอนุมัติก่อนเดินทางและกำหนดเบิกค่าเดินทางเพื่อปฏิบัติงาน</span>
-              </span>
-            </span>
-            <span class="doc-card-foot">
-              <span class="doc-status">กำลังใช้งาน</span>
-              <a class="doc-open" data-doc-link="travel" href="#" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span></a>
-            </span>
-          </div>
-          <div class="doc-card" data-doc="training" role="radio" aria-checked="false" tabindex="0">
-            <span class="doc-card-head">
-              <span class="doc-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <path d="M14 2v6h6"></path>
-                </svg>
-              </span>
-              <span>
-                <span class="doc-name">นโยบายการอบรม</span>
-                <span class="doc-desc">การอนุมัติ กำหนดเบิก และเอกสารประกอบการเดินทางไปอบรม</span>
-              </span>
-            </span>
-            <span class="doc-card-foot">
-              <span class="doc-status">เลือกเอกสารนี้</span>
-              <a class="doc-open" data-doc-link="training" href="#" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span></a>
-            </span>
-          </div>
         </div>
       </aside>
 
@@ -888,20 +856,6 @@
         <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
           <span class="doc-strip-label">เลือกเอกสาร</span>
           <div class="doc-strip-row" role="radiogroup" aria-label="เลือกเอกสาร">
-            <button type="button" class="mob-doc" data-doc="travel" role="radio" aria-checked="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <path d="M14 2v6h6"></path>
-              </svg>
-              <span>นโยบายการเดินทาง</span>
-            </button>
-            <button type="button" class="mob-doc" data-doc="training" role="radio" aria-checked="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <path d="M14 2v6h6"></path>
-              </svg>
-              <span>นโยบายการอบรม</span>
-            </button>
           </div>
         </section>
 
@@ -929,7 +883,7 @@
             </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
-                <span>คำถามแนะนำ</span>
+                <span>ถามอะไรได้บ้าง</span>
                 <span class="suggestions-chevron" id="suggestions-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="suggestion-list" id="suggestion-list"></div>
@@ -944,7 +898,7 @@
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                       <path d="M14 2v6h6"></path>
                     </svg>
-                    <span id="active-doc-name">นโยบายการเดินทาง</span>
+                    <span id="active-doc-name">กำลังโหลดเอกสาร</span>
                   </span>
                 </span>
                 <a class="pdf-link" id="composer-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
@@ -974,26 +928,7 @@
   </div>
 
   <script>
-    const DOC_INFO = {
-      travel: {
-        name: "นโยบายการเดินทาง",
-        fullName: "นโยบายการเดินทางเพื่อปฏิบัติงาน",
-        suggestions: [
-          "ต้องขออนุมัติก่อนเดินทางหรือไม่",
-          "ต้องยื่นเบิกภายในกี่วัน",
-          "ยื่นคำขอเบิกนับจากวันไหน"
-        ]
-      },
-      training: {
-        name: "นโยบายการอบรม",
-        fullName: "นโยบายการเดินทางไปอบรม",
-        suggestions: [
-          "ต้องขออนุมัติก่อนเดินทางไปอบรมหรือไม่",
-          "ต้องยื่นเบิกค่าอบรมภายในกี่วัน",
-          "ต้องแนบหนังสือรับรองการเข้าอบรมหรือไม่"
-        ]
-      }
-    };
+    const DOC_INFO = {};
 
     const app = document.getElementById("app");
     const thread = document.getElementById("thread");
@@ -1011,7 +946,7 @@
     const modeNotice = document.getElementById("mode-notice");
     const topbarNote = document.getElementById("topbar-note");
 
-    let currentDoc = "travel";
+    let currentDoc = null;
     let documentRoutes = {};
     let activeRequests = 0;
     let suggestionsOpen = true;
@@ -1094,13 +1029,28 @@
     }
 
     function renderSuggestions() {
-      const items = DOC_INFO[currentDoc].suggestions.map(text => {
+      const doc = DOC_INFO[currentDoc];
+      const discovery = doc.discovery || [];
+      const fallback = doc.suggestions.map(question => ({ question }));
+      const entries = publicGemini && discovery.length ? discovery : [...fallback, ...discovery];
+      const items = entries.map(item => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "suggestion-chip";
-        button.textContent = text;
-        button.addEventListener("click", () => fillQuestion(text));
-        return button;
+        button.textContent = item.question;
+        button.addEventListener("click", () => fillQuestion(item.question));
+        if (!item.url) return button;
+        const row = document.createElement("span");
+        row.className = "discovery-item";
+        const link = document.createElement("a");
+        link.className = "discovery-source";
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "หน้า " + item.page;
+        link.title = item.quote;
+        row.append(button, link);
+        return row;
       });
       suggestionList.replaceChildren(...items);
     }
@@ -1119,8 +1069,38 @@
         if (!response.ok) throw new Error(String(response.status));
         const documents = await response.json();
         documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));
+        for (const doc of documents) {
+          DOC_INFO[doc.id] = doc;
+          const card = document.createElement("div");
+          card.className = "doc-card";
+          card.dataset.doc = doc.id;
+          card.setAttribute("role", "radio");
+          card.tabIndex = 0;
+          card.innerHTML = '<span class="doc-card-head"><span class="doc-icon" aria-hidden="true">PDF</span><span><span class="doc-name"></span><span class="doc-desc"></span></span></span><span class="doc-card-foot"><span class="doc-status"></span><a class="doc-open" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ ↗</a></span>';
+          card.querySelector(".doc-name").textContent = doc.name;
+          card.querySelector(".doc-desc").textContent = doc.description;
+          card.querySelector(".doc-open").dataset.docLink = doc.id;
+          card.addEventListener("click", () => selectDoc(doc.id));
+          card.addEventListener("keydown", event => {
+            if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              selectDoc(doc.id);
+            }
+          });
+          document.querySelector(".doc-list").append(card);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "mob-doc";
+          button.dataset.doc = doc.id;
+          button.setAttribute("role", "radio");
+          button.textContent = doc.name;
+          button.addEventListener("click", () => selectDoc(doc.id));
+          document.querySelector(".doc-strip-row").append(button);
+        }
+        selectDoc(documents[0].id);
       } catch {
         documentRoutes = {};
+        activeDocName.textContent = "โหลดเอกสารไม่สำเร็จ";
       }
       updatePdfLinks();
     }
@@ -1371,7 +1351,7 @@
       labelRow.className = "answer-label-row";
       const label = document.createElement("span");
       label.className = "section-label";
-      label.textContent = "คำตอบ";
+      label.textContent = mode === "related" ? "ข้อความที่เกี่ยวข้อง" : "คำตอบ";
       labelRow.append(label);
       if (mode === "gemini") {
         const badge = document.createElement("span");
@@ -1447,8 +1427,10 @@
             return "no_evidence";
           }
           renderAnswer(responseEl, answer.quote, search.results, search.warnings, "rules");
-        } else {
+        } else if (scope === "training") {
           renderAnswer(responseEl, extractAnswer(search.results[0].excerpt, question), search.results, search.warnings, "rules");
+        } else {
+          renderAnswer(responseEl, search.results[0].excerpt, search.results, search.warnings, "related");
         }
         scrollToResponse(responseEl);
         return "answered";
@@ -1504,8 +1486,9 @@
         publicGemini = false;
       }
       modeNotice.hidden = !publicGemini;
+      if (currentDoc) renderSuggestions();
       if (topbarNote) {
-        topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ · 2 เอกสาร";
+        topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ";
       }
       collapseSuggestionsIfTight();
       updateSendState();
@@ -1532,18 +1515,6 @@
       setSuggestionsOpen(!suggestionsOpen);
     });
 
-    for (const button of document.querySelectorAll("[data-doc]")) {
-      button.addEventListener("click", () => selectDoc(button.dataset.doc));
-    }
-    for (const card of document.querySelectorAll(".doc-card")) {
-      card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectDoc(card.dataset.doc);
-        }
-      });
-    }
-
     window.addEventListener("resize", handleViewportChange);
     window.addEventListener("orientationchange", () => {
       setTimeout(handleViewportChange, 250);
@@ -1554,7 +1525,6 @@
     }
 
     setAppHeight();
-    selectDoc("travel");
     setSuggestionsOpen(!suggestionsShouldStartClosed());
     updateSendState();
     loadDocumentRoutes();

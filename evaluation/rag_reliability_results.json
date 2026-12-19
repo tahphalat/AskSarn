@@ -1,0 +1,1564 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "python": "3.12.8",
+  "pypdf": "7.3.1",
+  "phase1_base": "fd7bb2bcf65573282048fd5cf0e0d35adca4d2f8",
+  "engine_sha256": "08be07cfa9c80da3b3b678a54fa71ef661bbccdf6131351ea8386f5849323ef3",
+  "manifest_sha256": "6e9ab47952edb052de8e64d4863d7a796e8b30529e158d1e52f320d5b055dd29",
+  "variants": {
+    "3": {
+      "summary": {
+        "cases": 15,
+        "answerable": 12,
+        "top1": 9,
+        "hit_at_3": 12,
+        "all_required": 9,
+        "all_in_context": 9,
+        "recall_at_3_macro": 0.8889,
+        "quotes_in_context": 15,
+        "required_quotes": 19,
+        "scope_passes": 15,
+        "context_empty": 0,
+        "truncated_contexts": 0,
+        "retrieval_ms": {
+          "n": 15,
+          "p50": 1.9388,
+          "p95": 2.3868
+        },
+        "preparation_ms": {
+          "n": 15,
+          "p50": 2.6634,
+          "p95": 5.3724
+        },
+        "context_chars": 36409,
+        "mocked_calls": 15,
+        "live_calls": 0
+      },
+      "cases": [
+        {
+          "id": "JC-01",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.7816,
+          "preparation_ms": 5.3724,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "4": 943
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-02",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.7763,
+          "preparation_ms": 2.4151,
+          "context_chars_by_page": {
+            "9": 706,
+            "2": 653,
+            "1": 512
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-03",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.997,
+          "preparation_ms": 2.6888,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-04",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.8621,
+          "preparation_ms": 2.61,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "12": 788
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 3,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": false
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": false,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-05",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 2.3868,
+          "preparation_ms": 3.0244,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-01",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.9261,
+          "preparation_ms": 2.5925,
+          "context_chars_by_page": {
+            "2": 885,
+            "4": 892,
+            "3": 861
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 2,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-02",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.7646,
+          "preparation_ms": 2.4936,
+          "context_chars_by_page": {
+            "6": 887,
+            "3": 861,
+            "9": 1052
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-03",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 2.2303,
+          "preparation_ms": 2.8615,
+          "context_chars_by_page": {
+            "4": 892,
+            "9": 1052,
+            "3": 861
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-04",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 2.1873,
+          "preparation_ms": 2.828,
+          "context_chars_by_page": {
+            "6": 887,
+            "8": 926,
+            "9": 1052
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 7,
+              "in_top3": false,
+              "in_context": false
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 0.6666666666666666,
+          "all_required": false,
+          "all_in_context": false,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-05",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.8806,
+          "preparation_ms": 2.7038,
+          "context_chars_by_page": {
+            "8": 926,
+            "4": 892,
+            "10": 964
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-01",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9988,
+          "preparation_ms": 3.023,
+          "context_chars_by_page": {
+            "9": 1093,
+            "1": 639,
+            "2": 891
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-02",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9388,
+          "preparation_ms": 2.6634,
+          "context_chars_by_page": {
+            "10": 1178,
+            "3": 1034,
+            "4": 822
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 10,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-03",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9127,
+          "preparation_ms": 2.5406,
+          "context_chars_by_page": {
+            "4": 822,
+            "1": 639,
+            "6": 707
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-04",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9627,
+          "preparation_ms": 2.5878,
+          "context_chars_by_page": {
+            "9": 1093,
+            "7": 680,
+            "11": 896
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": false
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": false
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": false,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-05",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9845,
+          "preparation_ms": 2.6156,
+          "context_chars_by_page": {
+            "4": 822,
+            "5": 726,
+            "1": 639
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        }
+      ]
+    },
+    "5": {
+      "summary": {
+        "cases": 15,
+        "answerable": 12,
+        "top1": 9,
+        "hit_at_3": 12,
+        "all_required": 9,
+        "all_in_context": 11,
+        "recall_at_3_macro": 0.8889,
+        "quotes_in_context": 18,
+        "required_quotes": 19,
+        "scope_passes": 15,
+        "context_empty": 0,
+        "truncated_contexts": 0,
+        "retrieval_ms": {
+          "n": 15,
+          "p50": 2.0167,
+          "p95": 2.7927
+        },
+        "preparation_ms": {
+          "n": 15,
+          "p50": 2.905,
+          "p95": 3.4628
+        },
+        "context_chars": 63999,
+        "mocked_calls": 15,
+        "live_calls": 0
+      },
+      "cases": [
+        {
+          "id": "JC-01",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.9317,
+          "preparation_ms": 2.7957,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "4": 943,
+            "5": 789,
+            "10": 843
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-02",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 2.1701,
+          "preparation_ms": 2.9195,
+          "context_chars_by_page": {
+            "9": 706,
+            "2": 653,
+            "1": 512,
+            "6": 839,
+            "8": 956
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-03",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 2.0167,
+          "preparation_ms": 2.8384,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653,
+            "8": 956,
+            "4": 943
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-04",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 2.0499,
+          "preparation_ms": 2.982,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "12": 788,
+            "3": 907,
+            "4": 943
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 3,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": true,
+          "gained_spans": [
+            1
+          ],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-05",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 2.0913,
+          "preparation_ms": 2.905,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653,
+            "10": 843,
+            "6": 839
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-01",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.8233,
+          "preparation_ms": 2.9614,
+          "context_chars_by_page": {
+            "2": 885,
+            "4": 892,
+            "3": 861,
+            "7": 1126,
+            "9": 1052
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 2,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-02",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.9277,
+          "preparation_ms": 2.7233,
+          "context_chars_by_page": {
+            "6": 887,
+            "3": 861,
+            "9": 1052,
+            "5": 1039,
+            "4": 892
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-03",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.7335,
+          "preparation_ms": 2.3862,
+          "context_chars_by_page": {
+            "4": 892,
+            "9": 1052,
+            "3": 861,
+            "5": 1039,
+            "1": 662
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-04",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.7545,
+          "preparation_ms": 2.5011,
+          "context_chars_by_page": {
+            "6": 887,
+            "8": 926,
+            "9": 1052,
+            "5": 1039,
+            "10": 964
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 7,
+              "in_top3": false,
+              "in_context": false
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 0.6666666666666666,
+          "all_required": false,
+          "all_in_context": false,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-05",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.8012,
+          "preparation_ms": 2.5818,
+          "context_chars_by_page": {
+            "8": 926,
+            "4": 892,
+            "10": 964,
+            "3": 861,
+            "6": 887
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-01",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9581,
+          "preparation_ms": 2.718,
+          "context_chars_by_page": {
+            "9": 1093,
+            "1": 639,
+            "2": 891,
+            "11": 896,
+            "12": 1107
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-02",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.2591,
+          "preparation_ms": 3.0721,
+          "context_chars_by_page": {
+            "10": 1178,
+            "3": 1034,
+            "4": 822,
+            "12": 1107,
+            "7": 680
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 10,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-03",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.5601,
+          "preparation_ms": 3.2413,
+          "context_chars_by_page": {
+            "4": 822,
+            "1": 639,
+            "6": 707,
+            "3": 1034,
+            "2": 891
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-04",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.7927,
+          "preparation_ms": 3.4628,
+          "context_chars_by_page": {
+            "9": 1093,
+            "7": 680,
+            "11": 896,
+            "8": 773,
+            "12": 1107
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": true,
+          "gained_spans": [
+            3,
+            4
+          ],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-05",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.4755,
+          "preparation_ms": 3.1388,
+          "context_chars_by_page": {
+            "4": 822,
+            "5": 726,
+            "1": 639,
+            "7": 680,
+            "11": 896
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        }
+      ]
+    },
+    "7": {
+      "summary": {
+        "cases": 15,
+        "answerable": 12,
+        "top1": 9,
+        "hit_at_3": 12,
+        "all_required": 9,
+        "all_in_context": 12,
+        "recall_at_3_macro": 0.8889,
+        "quotes_in_context": 19,
+        "required_quotes": 19,
+        "scope_passes": 15,
+        "context_empty": 0,
+        "truncated_contexts": 0,
+        "retrieval_ms": {
+          "n": 15,
+          "p50": 1.9685,
+          "p95": 2.4615
+        },
+        "preparation_ms": {
+          "n": 15,
+          "p50": 2.7753,
+          "p95": 3.341
+        },
+        "context_chars": 89764,
+        "mocked_calls": 15,
+        "live_calls": 0
+      },
+      "cases": [
+        {
+          "id": "JC-01",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.9523,
+          "preparation_ms": 2.7733,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "4": 943,
+            "5": 789,
+            "10": 843,
+            "7": 778,
+            "12": 788
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-02",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.7671,
+          "preparation_ms": 2.8771,
+          "context_chars_by_page": {
+            "9": 706,
+            "2": 653,
+            "1": 512,
+            "6": 839,
+            "8": 956,
+            "12": 788,
+            "10": 843
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-03",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.7714,
+          "preparation_ms": 2.4465,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653,
+            "8": 956,
+            "4": 943,
+            "9": 706,
+            "6": 839
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-04",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.8042,
+          "preparation_ms": 2.4631,
+          "context_chars_by_page": {
+            "1": 512,
+            "2": 653,
+            "12": 788,
+            "3": 907,
+            "4": 943,
+            "9": 706,
+            "7": 778
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 3,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 12,
+              "rank": 3,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": true,
+          "gained_spans": [
+            1
+          ],
+          "lost_spans": []
+        },
+        {
+          "id": "JC-05",
+          "document_id": "japanese-cookbook",
+          "scope_ok": true,
+          "retrieval_ms": 1.7952,
+          "preparation_ms": 2.4729,
+          "context_chars_by_page": {
+            "12": 788,
+            "1": 512,
+            "2": 653,
+            "10": 843,
+            "6": 839,
+            "7": 778,
+            "4": 943
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-01",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.7033,
+          "preparation_ms": 2.3685,
+          "context_chars_by_page": {
+            "2": 885,
+            "4": 892,
+            "3": 861,
+            "7": 1126,
+            "9": 1052,
+            "5": 1039,
+            "8": 926
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 2,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-02",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 2.0961,
+          "preparation_ms": 2.776,
+          "context_chars_by_page": {
+            "6": 887,
+            "3": 861,
+            "9": 1052,
+            "5": 1039,
+            "4": 892,
+            "2": 885,
+            "7": 1126
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-03",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 2.1105,
+          "preparation_ms": 2.7883,
+          "context_chars_by_page": {
+            "4": 892,
+            "9": 1052,
+            "3": 861,
+            "5": 1039,
+            "1": 662,
+            "8": 926,
+            "6": 887
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-04",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.9685,
+          "preparation_ms": 3.0304,
+          "context_chars_by_page": {
+            "6": 887,
+            "8": 926,
+            "9": 1052,
+            "5": 1039,
+            "10": 964,
+            "1": 662,
+            "7": 1126
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 7,
+              "in_top3": false,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 0.6666666666666666,
+          "all_required": false,
+          "all_in_context": true,
+          "gained_spans": [
+            3
+          ],
+          "lost_spans": []
+        },
+        {
+          "id": "CM-05",
+          "document_id": "coffee-machine-manual",
+          "scope_ok": true,
+          "retrieval_ms": 1.7236,
+          "preparation_ms": 2.4798,
+          "context_chars_by_page": {
+            "8": 926,
+            "4": 892,
+            "10": 964,
+            "3": 861,
+            "6": 887,
+            "7": 1126,
+            "2": 885
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-01",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.4615,
+          "preparation_ms": 3.341,
+          "context_chars_by_page": {
+            "9": 1093,
+            "1": 639,
+            "2": 891,
+            "11": 896,
+            "12": 1107,
+            "5": 726,
+            "3": 1034
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-02",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 1.9951,
+          "preparation_ms": 2.9134,
+          "context_chars_by_page": {
+            "10": 1178,
+            "3": 1034,
+            "4": 822,
+            "12": 1107,
+            "7": 680,
+            "6": 707,
+            "1": 639
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 10,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-03",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.0002,
+          "preparation_ms": 2.6996,
+          "context_chars_by_page": {
+            "4": 822,
+            "1": 639,
+            "6": 707,
+            "3": 1034,
+            "2": 891,
+            "5": 726,
+            "11": 896
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 4,
+              "rank": 1,
+              "in_top3": true,
+              "in_context": true
+            }
+          ],
+          "top1": true,
+          "hit_at_3": true,
+          "recall_at_3": 1.0,
+          "all_required": true,
+          "all_in_context": true,
+          "gained_spans": [],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-04",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.095,
+          "preparation_ms": 2.8013,
+          "context_chars_by_page": {
+            "9": 1093,
+            "7": 680,
+            "11": 896,
+            "8": 773,
+            "12": 1107,
+            "2": 891,
+            "5": 726
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "evidence": [
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 7,
+              "rank": 2,
+              "in_top3": true,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            },
+            {
+              "page": 8,
+              "rank": 4,
+              "in_top3": false,
+              "in_context": true
+            }
+          ],
+          "top1": false,
+          "hit_at_3": true,
+          "recall_at_3": 0.5,
+          "all_required": false,
+          "all_in_context": true,
+          "gained_spans": [
+            3,
+            4
+          ],
+          "lost_spans": []
+        },
+        {
+          "id": "FR-05",
+          "document_id": "annual-financial-report",
+          "scope_ok": true,
+          "retrieval_ms": 2.0756,
+          "preparation_ms": 2.7753,
+          "context_chars_by_page": {
+            "4": 822,
+            "5": 726,
+            "1": 639,
+            "7": 680,
+            "11": 896,
+            "10": 1178,
+            "6": 707
+          },
+          "chars_removed": 0,
+          "mocked_calls": 1,
+          "live_calls": 0,
+          "gained_spans": [],
+          "lost_spans": []
+        }
+      ]
+    }
+  }
+}
