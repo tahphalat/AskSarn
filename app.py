@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -105,6 +106,42 @@ def verified_discovery(scope, metadata, doc, cache):
         if len(suggestions) == 5:
             break
     return suggestions
+
+
+# Match the entire generic request. A domain-specific subject must stay in RAG.
+DISCOVERY_INTENT = re.compile(
+    r"(?:เอกสารนี้|จากเอกสารนี้|ในเอกสารนี้|คุณ|ระบบนี้)?"
+    r"(?:ทำ(?:อะไร|ไร)ได้บ้าง|ถาม(?:อะไร|ไร|เรื่องอะไร)ได้บ้าง|"
+    r"มีคำถามอะไรแนะนำบ้าง|แนะนำคำถาม(?:หน่อย|ได้ไหม)?)"
+    r"(?:ครับ|ค่ะ|คะ|นะ)?"
+)
+
+
+def discovery_answer(question, scope, request):
+    registry = request.app.state.registry
+    if scope not in registry or not registry[scope].get("primary"):
+        return None
+    normalized = re.sub(r"\s+", "", question).rstrip("?？!！")
+    if not DISCOVERY_INTENT.fullmatch(normalized):
+        return None
+
+    suggestions = request.app.state.discovery[scope]
+    if not suggestions:
+        return dict(status="no_evidence", mode="discovery", answer="", suggestions=[], evidence=[])
+
+    doc = request.app.state.docs[scope]
+    answer = "ลองถามจากเอกสารนี้ได้ เช่น\n" + "\n".join(
+        f"{index}. {item['question']} (หน้า {item['page']})"
+        for index, item in enumerate(suggestions, 1)
+    )
+    evidence = [
+        dict(document_id=scope, revision=doc.revision, filename=doc.filename,
+             page=item["page"], excerpt=item["quote"], url=item["url"],
+             pdf=item["url"].split("#", 1)[0], citation=item["url"])
+        for item in suggestions
+    ]
+    return dict(status="answered", mode="discovery", answer=answer,
+                suggestions=suggestions, evidence=evidence)
 
 
 @asynccontextmanager
@@ -235,6 +272,9 @@ def answer_sample(payload: AskRequest, request: Request):
     docs = request.app.state.docs
     if scope is not None and scope not in docs:
         raise HTTPException(422, "Choose one document ID")
+    discovery = discovery_answer(payload.question, scope, request)
+    if discovery is not None:
+        return discovery
     if scope is not None and public_gemini.public_enabled():
         if not public_gemini.ready():
             raise HTTPException(503, "โหมด AI ไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่")
@@ -277,6 +317,9 @@ def find(payload: SearchRequest, request: Request):
         selected = {payload.scope: docs[payload.scope]}
     else:
         raise HTTPException(422, "Choose one document ID or explicitly select all")
+    discovery = discovery_answer(payload.question, payload.scope, request)
+    if discovery is not None:
+        return discovery
     return search(payload.question, selected)
 
 

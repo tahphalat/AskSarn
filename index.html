@@ -1351,7 +1351,7 @@
       labelRow.className = "answer-label-row";
       const label = document.createElement("span");
       label.className = "section-label";
-      label.textContent = mode === "related" ? "ข้อความที่เกี่ยวข้อง" : "คำตอบ";
+      label.textContent = mode === "discovery" ? "คำถามแนะนำ" : mode === "related" ? "ข้อความที่เกี่ยวข้อง" : "คำตอบ";
       labelRow.append(label);
       if (mode === "gemini") {
         const badge = document.createElement("span");
@@ -1390,6 +1390,16 @@
       return response.json();
     }
 
+    function renderDiscovery(responseEl, result) {
+      if (result.status !== "answered") {
+        renderInsufficient(responseEl, []);
+        return "no_evidence";
+      }
+      renderAnswer(responseEl, result.answer, result.evidence, [], "discovery");
+      scrollToResponse(responseEl);
+      return "answered";
+    }
+
     async function runQuery(question, scope, responseEl) {
       if (activeRequests > 0) return;
       beginRequest();
@@ -1401,6 +1411,7 @@
       try {
         if (publicGemini) {
           const answer = await postJSON("/ask", { question, scope });
+          if (answer.mode === "discovery") return renderDiscovery(responseEl, answer);
           if (answer.mode !== "gemini") {
             renderError(responseEl, () => window.location.reload(), "โหมด AI เปลี่ยนสถานะ กรุณาโหลดหน้าใหม่");
             return "error";
@@ -1415,6 +1426,7 @@
         }
 
         const search = await postJSON("/search", { question, scope });
+        if (search.mode === "discovery") return renderDiscovery(responseEl, search);
         if (!search.results || search.results.length === 0) {
           renderInsufficient(responseEl, search.warnings);
           return "no_evidence";
