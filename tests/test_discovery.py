@@ -1,4 +1,10 @@
 import json
+from unittest.mock import Mock
+
+import pytest
+
+import gemini
+import public_gemini
 
 from fastapi.testclient import TestClient
 
@@ -84,3 +90,73 @@ def test_generator_uses_source_pages_and_rejects_fabricated_quote(monkeypatch):
     status, items = generate_discovery.generate("sample", {"primary": True}, doc)
     assert status == 200
     assert items == [{"question": "Valid?", "page": 1, "quote": "source   facts"}]
+
+
+@pytest.mark.parametrize("enabled", ["0", "1"])
+def test_generic_discovery_routes_before_retrieval_and_provider(monkeypatch, enabled):
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", enabled)
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "0")
+    retrieval = Mock(side_effect=AssertionError("Discovery must not retrieve"))
+    provider = Mock(side_effect=AssertionError("Discovery must not call Gemini"))
+    monkeypatch.setattr(app, "search", retrieval)
+    monkeypatch.setattr(gemini, "post", provider)
+    with TestClient(app.app) as client:
+        for doc in client.get("/documents").json()[:3]:
+            for question in ("ทำไรได้บ้าง", "ทำอะไรได้บ้าง", "เอกสารนี้ถามอะไรได้บ้าง",
+                             "ถามอะไรได้บ้างคะ?", " จากเอกสารนี้ ถามเรื่องอะไรได้บ้างครับ "):
+                payload = {"question": question, "scope": doc["id"]}
+                result = client.post("/ask", json=payload)
+                assert result.status_code == 200
+                answer = result.json()
+                assert answer["status"] == "answered" and answer["mode"] == "discovery"
+                assert answer["suggestions"] == doc["discovery"]
+                assert len(answer["evidence"]) == len(doc["discovery"])
+                for item, evidence in zip(doc["discovery"], answer["evidence"]):
+                    assert item["question"] in answer["answer"]
+                    assert evidence["document_id"] == doc["id"]
+                    assert evidence["citation"] == item["url"]
+                    assert evidence["excerpt"] == item["quote"]
+                    assert client.get(evidence["pdf"]).status_code == 200
+                assert client.post("/search", json=payload).json() == answer
+        assert client.post("/ask", json={"question": "ทำไรได้บ้าง", "scope": "unknown"}).status_code == 422
+        assert app.app.state.public_limiter.total == 0
+    retrieval.assert_not_called()
+    provider.assert_not_called()
+
+
+@pytest.mark.parametrize("enabled", ["0", "1"])
+def test_content_specific_questions_keep_normal_routing(monkeypatch, enabled):
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", enabled)
+    monkeypatch.setattr(public_gemini, "ready", lambda: True)
+    provider = Mock(return_value={"mode": "gemini", "status": "answered"})
+    retrieval = Mock(return_value={"status": "related", "results": []})
+    monkeypatch.setattr(public_gemini, "answer", provider)
+    monkeypatch.setattr(app, "search", retrieval)
+    questions = {
+        "japanese-cookbook": "ข้าวแกงกะหรี่ทำอะไรได้บ้าง",
+        "coffee-machine-manual": "เครื่องชงกาแฟทำอะไรได้บ้าง",
+        "annual-financial-report": "บริษัทมีรายได้จากอะไรบ้าง",
+    }
+    with TestClient(app.app) as client:
+        for scope, question in questions.items():
+            response = client.post("/ask", json={"scope": scope, "question": question})
+            assert response.status_code == 200
+            if enabled == "1":
+                assert response.json()["mode"] == "gemini"
+                assert provider.call_args.args[:3] == (question, app.app.state.docs[scope], scope)
+            else:
+                assert response.json()["status"] == "related"
+                assert retrieval.call_args.args == (question, {scope: app.app.state.docs[scope]})
+    assert provider.call_count == (3 if enabled == "1" else 0)
+    assert retrieval.call_count == (0 if enabled == "1" else 3)
+
+
+def test_discovery_missing_cache_does_not_fall_through(monkeypatch):
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setattr(app, "load_discovery_cache", lambda: {})
+    monkeypatch.setattr(public_gemini, "answer", Mock(side_effect=AssertionError("No Gemini call")))
+    with TestClient(app.app) as client:
+        response = client.post("/ask", json={"scope": "japanese-cookbook", "question": "ทำไรได้บ้าง"})
+        assert response.status_code == 200
+        assert response.json() == {"status": "no_evidence", "mode": "discovery",
+                                   "answer": "", "suggestions": [], "evidence": []}

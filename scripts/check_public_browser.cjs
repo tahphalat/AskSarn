@@ -119,6 +119,15 @@ async function check(browser, width, height) {
   for (const scope of ["japanese-cookbook", "coffee-machine-manual", "annual-financial-report"]) {
     await page.locator(`[data-doc="${scope}"]:visible`).click();
     await pdfLink(original, scope, 1);
+    const catalog = await (await page.request.get(base + "/documents")).json();
+    const doc = catalog.find(item => item.id === scope);
+    await submit("เอกสารนี้ถามอะไรได้บ้าง");
+    const discovery = page.locator(".turn").last().locator(".response");
+    assert.equal(await discovery.locator(".section-label").innerText(), "คำถามแนะนำ");
+    for (const item of doc.discovery) {
+      assert((await discovery.locator(".answer-text").innerText()).includes(item.question));
+      await pdfLink(discovery.locator(`a[href$="#page=${item.page}"]`).first(), scope, item.page);
+    }
     if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
     const suggestion = await page.locator(".suggestion-chip").first().innerText();
     await submit(suggestion);
