@@ -1,6 +1,7 @@
 """Local AskSarn demo with scoped search and a travel-only answer demo."""
 
 import asyncio
+import json
 import logging
 import os
 from time import perf_counter
@@ -23,12 +24,14 @@ ROOT = Path(__file__).resolve().parent
 DEMO_PDF = ROOT / "fixtures" / "travel-policy-chat.pdf"
 TRAINING_PDF = ROOT / "fixtures" / "training.pdf"
 PDF_URL = "/demo/travel-policy-chat.pdf"
+DISCOVERY_CACHE = ROOT / "discovery_cache.json"
 
 
 def document_registry():
     """Ordered public metadata and paths, shared by ingestion and the API."""
     return {
         "japanese-cookbook": {
+            "primary": True,
             "path": ROOT / "new_documents" / "japanese-cookbook.pdf",
             "name": "ตำราอาหารญี่ปุ่น",
             "description": "สูตรอาหารและวิธีเตรียมวัตถุดิบ",
@@ -36,6 +39,7 @@ def document_registry():
                             "ราเม็งโชยุ Shoyu Ramen ราเม็งน้ำใสกลิ่นโชยุ ใช้โครงรสจากน้ำซุปไก่และเห็ดหอม"],
         },
         "coffee-machine-manual": {
+            "primary": True,
             "path": ROOT / "new_documents" / "coffee-machine-manual.pdf",
             "name": "คู่มือเครื่องชงกาแฟ",
             "description": "การใช้งานและการบำรุงรักษาเครื่องชงกาแฟ",
@@ -43,6 +47,7 @@ def document_registry():
                             "เริ่มใช้งานครั้งแรก เตรียมภาชนะรองน้ำ ล้างถังน้ำกับถาดรองก่อนเสียบปลั๊ก"],
         },
         "annual-financial-report": {
+            "primary": True,
             "path": ROOT / "new_documents" / "annual-financial-report.pdf",
             "name": "รายงานการเงินประจำปี",
             "description": "ผลประกอบการและข้อมูลทางการเงิน",
@@ -65,6 +70,42 @@ def document_registry():
     }
 
 
+def load_discovery_cache():
+    try:
+        cache = json.loads(DISCOVERY_CACHE.read_text(encoding="utf8"))
+        return cache if isinstance(cache, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def verified_discovery(scope, metadata, doc, cache):
+    """Expose only cached, revision-bound questions with original page evidence."""
+    entry = cache.get(scope)
+    if not metadata.get("primary") or not isinstance(entry, dict) or entry.get("revision") != doc.revision:
+        return []
+    items = entry.get("items")
+    if not isinstance(items, list):
+        return []
+    pages = {record.page.page_number: record.page.text for record in doc.records}
+    suggestions = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        question, page, quote = item.get("question"), item.get("page"), item.get("quote")
+        if (not isinstance(question, str) or not question.strip() or len(question) > 300
+                or type(page) is not int or not isinstance(quote, str) or not quote.strip()
+                or quote not in pages.get(page, "")):
+            continue
+        if any(suggestion["question"] == question for suggestion in suggestions):
+            continue
+        url = f"/documents/{scope}/{doc.revision}#page={page}"
+        suggestions.append(dict(question=question, page=page, quote=quote,
+                                document_id=scope, revision=doc.revision, url=url))
+        if len(suggestions) == 5:
+            break
+    return suggestions
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     start = perf_counter()
@@ -82,6 +123,9 @@ async def lifespan(app: FastAPI):
             error = FileNotFoundError if isinstance(exc, FileNotFoundError) else RuntimeError
             raise error(f'{message} error={type(exc).__name__}') from None
     app.state.docs = docs
+    cache = load_discovery_cache()
+    app.state.discovery = {key: verified_discovery(key, app.state.registry[key], doc, cache)
+                           for key, doc in docs.items()}
     app.state.records = docs["travel"].records
     app.state.private = private.Store()
     app.state.public_limiter = public_gemini.PublicLimiter()
@@ -215,7 +259,8 @@ def documents(request: Request):
     return [
         {"id": key, "filename": doc.filename,
          **{k: v for k, v in request.app.state.registry[key].items() if k != "path"},
-         "url": f"/documents/{key}/{doc.revision}"}
+         "url": f"/documents/{key}/{doc.revision}",
+         "discovery": request.app.state.discovery[key]}
         for key, doc in request.app.state.docs.items()
     ]
 

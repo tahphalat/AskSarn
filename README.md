@@ -183,3 +183,22 @@ The Gemini smoke check uses a mock by default. Browser checks use the existing
 
 
 For Phase 2.1 public RAG evidence coverage, citation normalization, opt-in context expansion and offline evaluation commands, see [RAG reliability handoff](evaluation/RAG_RELIABILITY.md).
+
+
+### Document discovery
+
+The public document selector includes “ถามอะไรได้บ้าง” with questions generated
+from the three synthetic PDFs. The checked-in `discovery_cache.json` associates
+each question with the PDF revision, page and verified original quotation.
+Startup checks the revision and exact source substring. A missing, stale or
+invalid cache falls back to the existing document suggestions; opening the page
+does not call Gemini. Offline mode also retains the searchable phrases.
+
+A future explicitly authorized local refresh can use existing Gemini settings
+and `python -X utf8 -m scripts.generate_discovery --max-requests 3`. It skips
+already-valid revisions, attempts at most three provider requests, and stops
+on authentication or quota HTTP errors. Review generated questions against
+their source before publishing a refreshed cache.
+
+For a local public Gemini session, set `ASKSARN_PUBLIC_CONTEXT_PAGES=7` when
+using the expanded context. Public cloud flags remain off by default.

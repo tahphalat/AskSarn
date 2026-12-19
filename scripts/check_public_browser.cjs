@@ -127,6 +127,22 @@ async function check(browser, width, height) {
     for (const link of await links.all()) {
       assert.match(await link.getAttribute("href"), new RegExp(`^/documents/${scope}/[0-9a-f]{64}#page=[0-9]+$`));
     }
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+    const discovered = page.locator(".discovery-item").first();
+    if (await discovered.count()) {
+      const source = discovered.locator(".discovery-source");
+      const href = await source.getAttribute("href");
+      assert(await source.getAttribute("title"));
+      await pdfLink(source, scope, Number(href.split("#page=")[1]));
+      const suggested = discovered.locator(".suggestion-chip");
+      const text = await suggested.innerText();
+      await suggested.click();
+      assert.equal(await question.inputValue(), text);
+      const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/search"));
+      await send.click();
+      assert.deepEqual((await request).postDataJSON(), {question: text, scope});
+      await page.locator(".turn").last().locator(".answer-card, .insufficient").waitFor();
+    }
   }
   await page.close();
   console.log(`${width}×${height}: passed`);

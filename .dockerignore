@@ -14,3 +14,5 @@ new_documents/*
 !new_documents/japanese-cookbook.pdf
 !new_documents/coffee-machine-manual.pdf
 !new_documents/annual-financial-report.pdf
+
+!discovery_cache.json

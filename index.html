@@ -672,6 +672,8 @@
       flex-wrap: wrap;
       gap: 8px;
       min-width: 0;
+      max-height: 144px;
+      overflow-y: auto;
     }
     .suggestions.is-collapsed .suggestion-list { display: none; }
     .suggestion-chip {
@@ -686,6 +688,8 @@
       cursor: pointer;
       transition: border-color 120ms ease, background 120ms ease;
     }
+    .discovery-item { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
+    .discovery-source { font-size: 12px; white-space: nowrap; color: var(--muted); }
     .suggestion-chip:hover { border-color: var(--ink); background: #FCFBF8; }
 
     .composer {
@@ -879,7 +883,7 @@
             </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
-                <span>คำถามแนะนำ</span>
+                <span>ถามอะไรได้บ้าง</span>
                 <span class="suggestions-chevron" id="suggestions-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="suggestion-list" id="suggestion-list"></div>
@@ -1025,13 +1029,28 @@
     }
 
     function renderSuggestions() {
-      const items = DOC_INFO[currentDoc].suggestions.map(text => {
+      const doc = DOC_INFO[currentDoc];
+      const discovery = doc.discovery || [];
+      const fallback = doc.suggestions.map(question => ({ question }));
+      const entries = publicGemini && discovery.length ? discovery : [...fallback, ...discovery];
+      const items = entries.map(item => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "suggestion-chip";
-        button.textContent = text;
-        button.addEventListener("click", () => fillQuestion(text));
-        return button;
+        button.textContent = item.question;
+        button.addEventListener("click", () => fillQuestion(item.question));
+        if (!item.url) return button;
+        const row = document.createElement("span");
+        row.className = "discovery-item";
+        const link = document.createElement("a");
+        link.className = "discovery-source";
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "หน้า " + item.page;
+        link.title = item.quote;
+        row.append(button, link);
+        return row;
       });
       suggestionList.replaceChildren(...items);
     }
@@ -1467,6 +1486,7 @@
         publicGemini = false;
       }
       modeNotice.hidden = !publicGemini;
+      if (currentDoc) renderSuggestions();
       if (topbarNote) {
         topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ";
       }

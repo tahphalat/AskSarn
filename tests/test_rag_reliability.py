@@ -92,3 +92,13 @@ def test_expansion_budget_and_legacy_prefix(public, monkeypatch, limit):
     assert sum(len(item["text"]) for item in texts) <= 12000
     assert all(len(item["text"]) <= 4000 for item in texts)
     assert all(hit.source_filename == doc.filename for hit in selected)
+
+
+def test_wrapped_table_quote_from_live_rejection():
+    source = ("C01 ถึงกำหนดขจัดตะกรันตามตัวนับ\n"
+              "ปริมาตร 45 ลิตร\n"
+              "ทำขั้นตอนหน้า 7 เครื่องยังชงได้ระหว่างที่แจ้งเตือน")
+    assert gemini.verified_quote(source, source.replace("\n", " ")) is None
+    assert gemini.verified_quote(source, source) == source
+    assert gemini.verified_quote(source, "ปริมาตร 45 ลิตร") == "ปริมาตร 45 ลิตร"
+    assert gemini.verified_quote(source, "ปริมาตร 54 ลิตร") is None

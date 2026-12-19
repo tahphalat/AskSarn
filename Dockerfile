@@ -2,7 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py answer.py gemini.py public_gemini.py extractive.py catalog.py ingest.py retrieve.py private_upload.py pdf_worker.py private.html index.html ./
+COPY app.py answer.py gemini.py public_gemini.py extractive.py catalog.py ingest.py retrieve.py private_upload.py pdf_worker.py private.html index.html discovery_cache.json ./
 COPY fixtures/training.pdf fixtures/travel-policy-chat.pdf ./fixtures/
 COPY new_documents/*.pdf ./new_documents/
 USER 10001
