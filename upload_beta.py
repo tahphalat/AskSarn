@@ -82,12 +82,14 @@ def isolated():
     if sys.platform != "linux" or not shutil.which("bwrap"):
         return False
     try:
-        return subprocess.run([*sandbox_command(), sys.executable, "-B", "-c",
-                               "import pypdf, ingest; import os; assert not os.path.exists('/app')"],
-                              timeout=3, stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
+        result = subprocess.run([*sandbox_command(), sys.executable, "-B", "-c",
+                                 "import pypdf, ingest; import os; assert not os.path.exists('/app')"],
+                                timeout=3, capture_output=True, text=True)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print("BWRAP_PROBE: exception", type(error).__name__, str(error), flush=True)
         return False
+    print("BWRAP_PROBE:", result.returncode, result.stderr.strip(), flush=True)
+    return result.returncode == 0
 
 
 def boundary(request):
