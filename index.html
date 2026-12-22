@@ -974,7 +974,10 @@
       title.textContent = doc.name;
       const pages = document.createElement("span");
       pages.className = "doc-pages";
-      pages.textContent = doc.pages + " หน้า";
+      const pageCount = [doc.page_count, doc.pages].find(
+        count => Number.isSafeInteger(count) && count > 0
+      );
+      pages.textContent = pageCount === undefined ? "PDF" : `PDF · ${pageCount} หน้า`;
       details.append(title, pages);
       const indicator = document.createElement("span");
       indicator.className = "doc-indicator";
@@ -991,7 +994,7 @@
 
     async function loadDocumentRoutes() {
       try {
-        const response = await fetch("/documents", { headers: { Accept: "application/json" } });
+        const response = await fetch("/documents", { cache: "no-store", headers: { Accept: "application/json" } });
         if (!response.ok) throw new Error(String(response.status));
         const documents = await response.json();
         documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));

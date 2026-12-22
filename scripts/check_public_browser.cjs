@@ -46,7 +46,7 @@ async function check(browser, width, height) {
   const catalogRows = await (await page.request.get(base + "/documents")).json();
   for (const doc of catalogRows) {
     const row = page.locator(`[data-doc="${doc.id}"]:visible`);
-    assert.equal(await row.locator(".doc-pages").innerText(), doc.pages + " หน้า");
+    assert.equal(await row.locator(".doc-pages").innerText(), "PDF · " + doc.page_count + " หน้า");
     assert(await row.locator(doc.id === "japanese-cookbook" ? ".doc-check" : ".doc-chevron").isVisible());
   }
   assert.equal(await page.locator(".sidebar-title").textContent(), "เลือกเอกสาร");
@@ -224,6 +224,32 @@ async function check(browser, width, height) {
   console.log(`${width}×${height}: passed`);
 }
 
+async function checkPageCountFallback(browser) {
+  const page = await browser.newPage({viewport: {width: 1280, height: 720}});
+  const base = process.env.ASKSARN_DEMO_URL || "http://127.0.0.1:19375";
+  const docs = await (await page.request.get(base + "/documents")).json();
+  const expected = docs.map((doc, index) => {
+    const count = doc.page_count;
+    if (index === 0) {
+      delete doc.page_count; // A server using the older pages field.
+      return `PDF · ${count} หน้า`;
+    }
+    delete doc.pages;
+    if (index === 1) delete doc.page_count;
+    if (index === 2) doc.page_count = null;
+    if (index === 3) doc.page_count = "unknown";
+    if (index === 4) doc.page_count = 0;
+    return "PDF";
+  });
+  await page.route("**/documents", route => route.fulfill({json: docs}));
+  await page.goto(base);
+  await page.locator(".doc-card").first().waitFor();
+  assert.deepEqual(await page.locator(".doc-card .doc-pages").allTextContents(), expected);
+  assert.deepEqual(await page.locator(".mob-doc .doc-pages").allTextContents(), expected);
+  await page.close();
+  console.log("Document page count fallback: passed");
+}
+
 async function checkGeminiIsolation(browser) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const base = process.env.ASKSARN_DEMO_URL || "http://127.0.0.1:19375";
@@ -295,6 +321,7 @@ async function checkGeminiIsolation(browser) {
     await check(browser, 1280, 720);
     await check(browser, 390, 667);
     await checkGeminiIsolation(browser);
+    await checkPageCountFallback(browser);
   } finally {
     await browser.close();
   }

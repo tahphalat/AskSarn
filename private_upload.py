@@ -116,7 +116,7 @@ async def screen(request: Request):
 
 @router.get("/files")
 async def files(request: Request):
-    return [dict(id=k, name=d.filename, size=len(d.data), pages=len(d.records)+len(d.warnings),
+    return [dict(id=k, name=d.filename, size=len(d.data), pages=d.page_count,
                  warnings=d.warnings, preview=d.records[0].page.text[:600],
                  page=d.records[0].page.page_number, pdf=f"/private/files/{k}/{d.revision}")
             for k, d in session(request).docs.items()]
