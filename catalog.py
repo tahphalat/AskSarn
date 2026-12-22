@@ -1,5 +1,6 @@
 """Small, explicit catalog. Keep the indexed bytes for version-consistent links."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from threading import Lock
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -15,6 +16,8 @@ class Document:
     revision: str
     records: list[PageRecord]
     warnings: list[str]
+    discovery: object = field(default=None, repr=False, compare=False)
+    discovery_lock: object = field(default_factory=Lock, repr=False, compare=False)
 
 
 def load(path: Path) -> Document:

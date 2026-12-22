@@ -62,8 +62,6 @@ def main():
     cache = app.load_discovery_cache()
     attempts = 0
     for scope, metadata in app.document_registry().items():
-        if not metadata.get("primary"):
-            continue
         doc = load(metadata["path"])
         if len(app.verified_discovery(scope, metadata, doc, cache)) >= 3:
             continue
