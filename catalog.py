@@ -16,6 +16,7 @@ class Document:
     revision: str
     records: list[PageRecord]
     warnings: list[str]
+    page_count: int
     discovery: object = field(default=None, repr=False, compare=False)
     discovery_lock: object = field(default_factory=Lock, repr=False, compare=False)
 
@@ -27,7 +28,9 @@ def load(path: Path) -> Document:
 
 def index(filename, data, pages):
     records, warnings = [], []
+    page_count = 0
     for page in pages:
+        page_count += 1
         text = page.text
         if not text.strip() or "\ufffd" in text or any(
             not (c.isprintable() or c.isspace()) for c in text
@@ -37,7 +40,7 @@ def index(filename, data, pages):
         records.append(PageRecord(filename, page))
     if not records:
         raise ValueError("No readable PDF pages")
-    return Document(filename, data, sha256(data).hexdigest(), records, warnings)
+    return Document(filename, data, sha256(data).hexdigest(), records, warnings, page_count)
 
 
 def search(question, selected, prefix="/documents", *, min_score=0.25):

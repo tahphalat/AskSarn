@@ -165,7 +165,7 @@ async def metadata(request: Request):
         return {"document": None, "expires_in": TTL}
     key = session.document_id
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
-                         "pages": len(doc.records)+len(doc.warnings), "size": len(doc.data),
+                         "pages": doc.page_count, "size": len(doc.data),
                          "download": f"/upload-beta/files/{key}/{doc.revision}"},
             "expires_in": TTL}
 
