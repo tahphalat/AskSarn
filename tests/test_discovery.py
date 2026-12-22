@@ -27,7 +27,7 @@ def test_discovery_cache_only_current_primary_document():
     result = app.verified_discovery("sample", {"primary": True}, doc, cache)
     assert result == [dict(valid, document_id="sample", revision=doc.revision,
                            url=f"/documents/sample/{doc.revision}#page=1")]
-    assert app.verified_discovery("sample", {}, doc, cache) == []
+    assert app.verified_discovery("sample", {}, doc, cache) == result
     assert app.verified_discovery("other", {"primary": True}, doc, cache) == []
     cache["sample"]["revision"] = "stale"
     assert app.verified_discovery("sample", {"primary": True}, doc, cache) == []
@@ -160,3 +160,65 @@ def test_discovery_missing_cache_does_not_fall_through(monkeypatch):
         assert response.status_code == 200
         assert response.json() == {"status": "no_evidence", "mode": "discovery",
                                    "answer": "", "suggestions": [], "evidence": []}
+
+def test_generated_discovery_for_unseen_document(monkeypatch):
+    import discovery
+    from io import BytesIO
+    from ingest import read_pdf
+    from tests.discovery_fixture import synthetic_pdf
+
+    data = synthetic_pdf()
+    doc = index("rooftop-pollinators.pdf", data, read_pdf(BytesIO(data)))
+    another = index("another-name.pdf", data, read_pdf(BytesIO(data)))
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    def post(body, **kwargs):
+        pages = json.loads(body["contents"][0]["parts"][0]["text"])
+        assert len(pages) <= 3
+        quote = "Water seedlings every Monday and Thursday."
+        claim = dict(text="การรดน้ำต้นกล้า", page=1, quote=quote)
+        proposal = dict(overview=claim, topics=[claim],
+                        questions=[dict(claim, text="ต้องรดน้ำวันใด")])
+        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
+    provider = Mock(side_effect=post)
+    monkeypatch.setattr(gemini, "post", provider)
+    proposal = discovery.get(doc, public=True, consent=True)
+    assert proposal is not None
+    for question in ("ทำไรได้บ้าง", "ถามอะไรได้บ้าง", "เอกสารนี้เกี่ยวกับอะไร"):
+        assert discovery.matches(question)
+        result = discovery.response(doc, "new-domain", discovery.get(doc, public=True, consent=True))
+        assert result["status"] == "answered"
+        assert result["evidence"][0]["excerpt"] in doc.records[0].page.text
+    assert not discovery.matches("สวนบนดาดฟ้าทำอะไรได้บ้าง")
+    assert provider.call_count == 1
+    assert discovery.get(another, public=True, consent=False) is None
+    assert discovery.get(another, public=True, consent=True) is not None
+    assert provider.call_count == 2
+
+
+def test_discovery_rejects_invalid_citation_and_does_not_cache(monkeypatch):
+    import discovery
+    doc = index("sample.pdf", b"sample", [Page(1, "source facts")])
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    claim = {"text": "คำถาม", "page": 2, "quote": "source facts"}
+    proposal = {"overview": claim, "topics": [claim], "questions": [claim]}
+    provider = Mock(return_value=(200, json.dumps({"candidates": [{"finishReason": "STOP",
+        "content": {"parts": [{"text": json.dumps(proposal)}]}}]}).encode()))
+    monkeypatch.setattr(gemini, "post", provider)
+    assert discovery.get(doc, public=True, consent=True) is None
+    assert doc.discovery is None
+    assert discovery.get(doc, public=True, consent=True) is None
+    assert provider.call_count == 2
+
+
+def test_representative_pages_are_bounded():
+    import discovery
+    doc = index("large.pdf", b"large", [Page(i, "x" * 5000) for i in range(1, 101)])
+    pages = discovery.sample_pages(doc)
+    assert list(pages) == [1, 50, 100]
+    assert sum(map(len, pages.values())) == 12000
