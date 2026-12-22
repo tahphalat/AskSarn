@@ -1,6 +1,7 @@
 """Loopback-only, single-process private library. Nothing is written to disk."""
 import asyncio
 import gemini
+import discovery
 import json
 import os
 import secrets
@@ -115,7 +116,7 @@ async def screen(request: Request):
 
 @router.get("/files")
 async def files(request: Request):
-    return [dict(id=k, name=d.filename, size=len(d.data), pages=len(d.records)+len(d.warnings),
+    return [dict(id=k, name=d.filename, size=len(d.data), pages=d.page_count,
                  warnings=d.warnings, preview=d.records[0].page.text[:600],
                  page=d.records[0].page.page_number, pdf=f"/private/files/{k}/{d.revision}")
             for k, d in session(request).docs.items()]
@@ -175,6 +176,20 @@ async def ask(key: str, request: Request):
     if not 1 <= len(question) <= 300:
         raise HTTPException(422, "ระบุคำถาม 1–300 ตัวอักษร")
     doc = owned(request, key)
+    if discovery.matches(question):
+        consent = payload.get("cloud_consent")
+        proposal = await run_in_threadpool(discovery.get, doc, public=False, consent=consent)
+        if owned(request, key) is not doc:
+            raise HTTPException(404)
+        result = discovery.response(doc, key, proposal, prefix="/private/files")
+        cloud = dict(status=result["status"], answer=result["answer"],
+                     evidence=[dict(page_number=e["page"], quote=e["excerpt"],
+                                    source_filename=doc.filename, citation=e["citation"])
+                               for e in result["evidence"]])
+        if consent is not True:
+            cloud.update(status="error", diagnostics={"error": "consent_required"})
+        return dict(answer={"status": cloud["status"]}, citation=None, cloud=cloud,
+                    related={"results": []}, mode="discovery")
     if gemini.strategy() == "gemini":
         result = await run_in_threadpool(gemini.ask, question, doc,
                                          consent=payload.get("cloud_consent"))

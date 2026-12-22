@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 import gemini
+import discovery
 import private_upload as private
 import public_gemini
 
@@ -164,7 +165,7 @@ async def metadata(request: Request):
         return {"document": None, "expires_in": TTL}
     key = session.document_id
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
-                         "pages": len(doc.records)+len(doc.warnings), "size": len(doc.data),
+                         "pages": doc.page_count, "size": len(doc.data),
                          "download": f"/upload-beta/files/{key}/{doc.revision}"},
             "expires_in": TTL}
 
@@ -249,6 +250,12 @@ async def ask(key: str, request: Request):
         raise HTTPException(422, "กรุณาระบุคำถาม") from None
     if not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
         raise HTTPException(422, "กรุณาระบุคำถามและยินยอมส่งข้อมูลไป Google")
+    store.clean()
+    if store.sessions.get(token) is not session or session.doc is not doc:
+        raise HTTPException(404, "Document or session expired")
+    is_discovery = discovery.matches(question)
+    if is_discovery and doc.discovery is not None:
+        return discovery_result(doc, key, doc.discovery)
     if not public_gemini.ready():
         raise HTTPException(503, "Gemini ยังไม่พร้อม")
     if store.requests >= MAX_REQUESTS or session.calls >= 10:
@@ -258,12 +265,17 @@ async def ask(key: str, request: Request):
     try:
         try:
             with request.app.state.public_limiter.generation(token):
-                result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True)
+                if is_discovery:
+                    proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True)
+                else:
+                    result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True)
         except public_gemini.LimitError as error:
             raise HTTPException(429, "ถึงขีดจำกัด Gemini", headers={"Retry-After": str(error.retry_after)}) from None
         store.clean()
         if store.sessions.get(token) is not session or session.doc is not doc:
             raise HTTPException(404, "เอกสารถูกลบหรือเซสชันหมดอายุ")
+        if is_discovery:
+            return discovery_result(doc, key, proposal)
         if result["status"] == "error":
             raise HTTPException(503, "Gemini ไม่พร้อมใช้งานชั่วคราว")
         url = f"/upload-beta/files/{key}/{doc.revision}"
@@ -272,3 +284,10 @@ async def ask(key: str, request: Request):
                               "download": url} for e in result["evidence"]]}
     finally:
         store.requests -= 1
+
+
+def discovery_result(doc, key, proposal):
+    result = discovery.response(doc, key, proposal, prefix="/upload-beta/files")
+    result["evidence"] = [dict(page=e["page"], quote=e["excerpt"], download=e["pdf"])
+                          for e in result["evidence"]]
+    return result

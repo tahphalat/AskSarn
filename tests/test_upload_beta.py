@@ -130,3 +130,37 @@ def test_session_and_storage_caps(client, monkeypatch):
     assert login(client).status_code == 429
     monkeypatch.setattr(beta, "MAX_BYTES", beta.private.LIMIT - 1)
     assert upload(client).status_code == 429
+
+
+def test_upload_discovery_cache_is_session_local_and_consent_gated(client, monkeypatch):
+    from tests.discovery_fixture import synthetic_pdf
+    from unittest.mock import Mock
+
+    assert login(client).status_code == 200
+    data = synthetic_pdf()
+    key = upload(client, data).json()["id"]
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    claim = dict(text="การรดน้ำต้นกล้า", page=1, quote="Water seedlings every Monday and Thursday.")
+    proposal = dict(overview=claim, topics=[claim], questions=[dict(claim, text="รดน้ำวันไหน")])
+    provider = Mock(return_value=(200, json.dumps({"candidates": [{"finishReason": "STOP",
+        "content": {"parts": [{"text": json.dumps(proposal)}]}}]}).encode()))
+    monkeypatch.setattr(gemini, "post", provider)
+    path = "/upload-beta/ask/" + key
+    payload = {"question": "เอกสารนี้เกี่ยวกับอะไร", "cloud_consent": True}
+    first = client.post(path, headers=HEADERS, json=payload)
+    assert first.json()["status"] == "answered"
+    assert client.post(path, headers=HEADERS, json=payload).json() == first.json()
+    assert provider.call_count == 1
+    assert client.post(path, headers=HEADERS, json=dict(payload, cloud_consent=False)).status_code == 422
+    other = TestClient(app.app)
+    assert login(other).status_code == 200
+    assert other.post(path, headers=HEADERS, json=payload).status_code == 404
+    second_key = upload(other, data).json()["id"]
+    second = other.post("/upload-beta/ask/" + second_key, headers=HEADERS, json=payload)
+    assert second.json()["status"] == "answered"
+    assert provider.call_count == 2
+    assert key in first.json()["evidence"][0]["download"]
+    assert second_key in second.json()["evidence"][0]["download"]
+    other.close()

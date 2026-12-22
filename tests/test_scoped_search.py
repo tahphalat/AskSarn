@@ -47,11 +47,14 @@ def test_deadlines_keep_original_sources(client):
 
 
 def test_document_metadata_lists_current_pdf_routes(client):
-    documents = client.get("/documents").json()
+    response = client.get("/documents")
+    assert response.headers["Cache-Control"] == "no-store"
+    documents = response.json()
     assert [doc["id"] for doc in documents] == ["japanese-cookbook", "coffee-machine-manual", "annual-financial-report", "travel", "training"]
     for doc in documents:
         assert doc["filename"] == app.document_registry()[doc["id"]]["path"].name
         assert doc["name"] and doc["description"] and doc["suggestions"]
+        assert doc["page_count"] == doc["pages"] == len(PdfReader(app.document_registry()[doc["id"]]["path"]).pages)
         assert doc["url"].startswith(f"/documents/{doc['id']}/")
         assert client.get(doc["url"]).status_code == 200
 
@@ -84,6 +87,8 @@ def test_duplicate_names_gap_limit_and_version(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "DEMO_PDF", first)
     monkeypatch.setattr(app, "TRAINING_PDF", second)
     with TestClient(app.app) as client:
+        original = next(doc for doc in client.get("/documents").json() if doc["id"] == "travel")
+        assert original["page_count"] == 5
         first.write_bytes(second.read_bytes())
         travel = find(client, "travel")
         assert "หน้า 1" in travel["warnings"][0]
@@ -96,6 +101,11 @@ def test_duplicate_names_gap_limit_and_version(tmp_path, monkeypatch):
         assert a["revision"] != b["revision"]
         assert client.get(a["pdf"]).content != client.get(b["pdf"]).content
         assert client.get(b["pdf"].replace("/training/", "/travel/")).status_code == 404
+        assert next(doc for doc in client.get("/documents").json() if doc["id"] == "travel") == original
+    with TestClient(app.app) as client:
+        updated = next(doc for doc in client.get("/documents").json() if doc["id"] == "travel")
+        assert updated["page_count"] == len(PdfReader(first).pages)
+        assert updated["url"] != original["url"]
 
 
 def test_unreadable_pages_are_flagged(monkeypatch):
@@ -103,6 +113,7 @@ def test_unreadable_pages_are_flagged(monkeypatch):
     monkeypatch.setattr(catalog, "read_pdf", lambda _: pages)
     doc = catalog.load(app.DEMO_PDF)
     assert len(doc.warnings) == 2
+    assert doc.page_count == 3
     assert doc.records[0].page.page_number == 3
     pages.pop()
     with pytest.raises(ValueError, match="No readable"):

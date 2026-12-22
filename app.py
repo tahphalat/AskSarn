@@ -4,7 +4,6 @@ import asyncio
 import json
 import logging
 import os
-import re
 from time import perf_counter
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +14,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints, ValidationError
 from starlette.concurrency import run_in_threadpool
 
+import discovery
 import private_upload as private
 import public_gemini
 import upload_beta
@@ -83,7 +83,7 @@ def load_discovery_cache():
 def verified_discovery(scope, metadata, doc, cache):
     """Expose only cached, revision-bound questions with original page evidence."""
     entry = cache.get(scope)
-    if not metadata.get("primary") or not isinstance(entry, dict) or entry.get("revision") != doc.revision:
+    if not isinstance(entry, dict) or entry.get("revision") != doc.revision:
         return []
     items = entry.get("items")
     if not isinstance(items, list):
@@ -108,40 +108,21 @@ def verified_discovery(scope, metadata, doc, cache):
     return suggestions
 
 
-# Match the entire generic request. A domain-specific subject must stay in RAG.
-DISCOVERY_INTENT = re.compile(
-    r"(?:เอกสารนี้|จากเอกสารนี้|ในเอกสารนี้|คุณ|ระบบนี้)?"
-    r"(?:ทำ(?:อะไร|ไร)ได้บ้าง|ถาม(?:อะไร|ไร|เรื่องอะไร)ได้บ้าง|"
-    r"มีคำถามอะไรแนะนำบ้าง|แนะนำคำถาม(?:หน่อย|ได้ไหม)?)"
-    r"(?:ครับ|ค่ะ|คะ|นะ)?"
-)
-
-
 def discovery_answer(question, scope, request):
-    registry = request.app.state.registry
-    if scope not in registry or not registry[scope].get("primary"):
+    if scope not in request.app.state.docs or not discovery.matches(question):
         return None
-    normalized = re.sub(r"\s+", "", question).rstrip("?？!！")
-    if not DISCOVERY_INTENT.fullmatch(normalized):
-        return None
-
-    suggestions = request.app.state.discovery[scope]
-    if not suggestions:
-        return dict(status="no_evidence", mode="discovery", answer="", suggestions=[], evidence=[])
-
     doc = request.app.state.docs[scope]
-    answer = "ลองถามจากเอกสารนี้ได้ เช่น\n" + "\n".join(
-        f"{index}. {item['question']} (หน้า {item['page']})"
-        for index, item in enumerate(suggestions, 1)
-    )
-    evidence = [
-        dict(document_id=scope, revision=doc.revision, filename=doc.filename,
-             page=item["page"], excerpt=item["quote"], url=item["url"],
-             pdf=item["url"].split("#", 1)[0], citation=item["url"])
-        for item in suggestions
-    ]
-    return dict(status="answered", mode="discovery", answer=answer,
-                suggestions=suggestions, evidence=evidence)
+    legacy = request.app.state.discovery[scope]
+    proposal = doc.discovery
+    if (not legacy or discovery.wants_overview(question)) and public_gemini.ready():
+        try:
+            proposal = discovery.get(doc, public=True, consent=True,
+                                     generation=request.app.state.public_limiter.generation(
+                                         public_gemini.client_key(request)))
+        except public_gemini.LimitError as error:
+            raise HTTPException(429, "โหมด AI ถึงขีดจำกัดชั่วคราว กรุณาลองใหม่ภายหลัง",
+                                headers={"Retry-After": str(error.retry_after)}) from None
+    return discovery.response(doc, scope, proposal, legacy=legacy)
 
 
 @asynccontextmanager
@@ -324,12 +305,16 @@ def find(payload: SearchRequest, request: Request):
 
 
 @app.get("/documents", include_in_schema=False)
-def documents(request: Request):
+def documents(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
     return [
         {"id": key, "filename": doc.filename,
          **{k: v for k, v in request.app.state.registry[key].items() if k != "path"},
          "url": f"/documents/{key}/{doc.revision}",
-         "discovery": request.app.state.discovery[key]}
+         "page_count": doc.page_count,
+         "pages": doc.page_count,
+         "discovery": discovery.response(doc, key, doc.discovery,
+                                         legacy=request.app.state.discovery[key])["suggestions"]}
         for key, doc in request.app.state.docs.items()
     ]
 

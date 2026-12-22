@@ -187,18 +187,29 @@ For Phase 2.1 public RAG evidence coverage, citation normalization, opt-in conte
 
 ### Document discovery
 
-The public document selector includes “ถามอะไรได้บ้าง” with questions generated
-from the three synthetic PDFs. The checked-in `discovery_cache.json` associates
-each question with the PDF revision, page and verified original quotation.
-Startup checks the revision and exact source substring. A missing, stale or
-invalid cache falls back to the existing document suggestions; opening the page
-does not call Gemini. Offline mode also retains the searchable phrases.
+Generic Thai requests such as “ทำไรได้บ้าง”, “ถามอะไรได้บ้าง”, and
+“เอกสารนี้เกี่ยวกับอะไร” work for any indexed, selected PDF. Normal
+content-specific questions retain their usual search or answer path.
 
-A future explicitly authorized local refresh can use existing Gemini settings
-and `python -X utf8 -m scripts.generate_discovery --max-requests 3`. It skips
-already-valid revisions, attempts at most three provider requests, and stops
-on authentication or quota HTTP errors. Review generated questions against
-their source before publishing a refreshed cache.
+The checked-in `discovery_cache.json` supplies revision-bound questions where
+available. Startup checks the original quotations and page numbers. On a miss,
+or when an overview is requested from a questions-only cache, enabled Gemini
+analyzes at most three evenly spaced readable pages (4,000 characters per page).
+It returns a Thai overview, topics and example questions. Every citation must
+match its submitted page using the same grounding check as Gemini answers.
+Failed or unverified responses are not cached. The overview describes sampled
+content; it may omit topics from other pages.
+
+Validated generated results are cached in memory with the indexed document
+revision. Upload caches belong to the owning document/session and expire with
+it. Public settings and limits apply, and uploads require explicit cloud
+consent. Opening the document list does not call Gemini. When cloud generation
+is unavailable, existing verified questions remain usable.
+
+The optional local cache refresh is
+`python -X utf8 -m scripts.generate_discovery --max-requests 3`.
+The targeted live smoke test is `python -X utf8 -m scripts.smoke_discovery`
+(maximum eight attempts per invocation, using bundled and synthetic PDFs only).
 
 For a local public Gemini session, set `ASKSARN_PUBLIC_CONTEXT_PAGES=7` when
 using the expanded context. Public cloud flags remain off by default.
