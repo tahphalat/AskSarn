@@ -46,3 +46,29 @@ The GitHub Actions workflow builds the production image and checks its
 release endpoints. Do not expose credentials in logs or PR descriptions.
 
 The known JC-04 live answer omitted the four-hour chilling requirement.
+
+## Integrated upload candidate (develop review)
+
+The main chat uses the same restricted beta session endpoints. Upload remains
+disabled by default. Use `ASKSARN_UPLOAD_BETA=0` for the initial deployment.
+
+Before enabling uploads on asksarn-demo:
+
+- Set the public Gemini and cloud flags, model and secret API key as above.
+- Set a strong secret `ASKSARN_UPLOAD_CODE` and the exact HTTPS
+  `ASKSARN_UPLOAD_ORIGIN`. Use a single worker and instance.
+- Require a verified Linux bubblewrap runner with network, mount, user and
+  PID namespaces, read-only runtime and worker mounts, bounded temporary
+  storage, process and memory quotas, and timeout enforcement.
+  The current production Dockerfile does not install bubblewrap. Render's
+  namespace and resource capabilities are unverified. Leave
+  `ASKSARN_UPLOAD_SANDBOX_READY` and `ASKSARN_UPLOAD_BETA` disabled.
+  A dedicated sandbox-capable single-instance container is the smallest
+  alternative if Render cannot provide these controls. Obtain approval first.
+- After an approved deployment, check /health and the public demo. Once
+  isolation is independently verified and beta is approved, enable the flags,
+  upload a synthetic PDF and test access code, consent, discovery, citations,
+  cross-session rejection, expiry and deletion. Confirm no private data in logs.
+- To roll back, set `ASKSARN_UPLOAD_BETA=0`, redeploy the last reviewed image
+  if required, and verify sample Q&A. Restart discards all memory-only uploads.
+  Deleting an upload cannot remove content already transmitted to Google.

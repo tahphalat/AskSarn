@@ -15,7 +15,6 @@ const { chromium } = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-
       const second = await other.newPage();
       for (const tab of [page, second]) {
         await tab.goto(base + "/upload-beta");
-        await tab.locator("#code").fill(process.env.ASKSARN_UPLOAD_TEST_CODE);
         await tab.locator("#login button").click();
         await tab.locator("#workspace").waitFor({state: "visible"});
       }
