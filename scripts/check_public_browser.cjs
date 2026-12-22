@@ -42,8 +42,18 @@ async function check(browser, width, height) {
   assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12);
   await visibleSend();
   await page.locator('[data-doc="japanese-cookbook"][aria-checked="true"]:visible').waitFor();
+  const toggle = page.locator("#suggestions-toggle");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert((await toggle.boundingBox()).height >= 44);
+  assert.equal(await page.locator(".suggestion-list").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.split(" ").length), width < 500 ? 1 : 2);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.locator('[data-doc="japanese-cookbook"]:visible').focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator('[data-doc="coffee-machine-manual"]:visible').getAttribute("aria-checked"), "true");
   await travel.click();
   await submit("ยื่นคำขอเบิกภายในกี่วัน");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
   const firstResponse = page.locator(".turn").first().locator(".response");
   assert.match(await firstResponse.innerText(), /30 วัน[\s\S]*หลักฐานจากเอกสาร/);
   await pdfLink(firstResponse.locator('a[href$="#page=2"]').first(), "travel", 2);
@@ -53,12 +63,17 @@ async function check(browser, width, height) {
   assert.equal(await page.locator(".turn").count(), 0);
   assert(await page.locator(".empty-state").isVisible());
   assert.equal(await question.inputValue(), "");
-  const original = page.locator("#composer-pdf-link:visible, #mobile-pdf-link:visible");
+  const original = page.locator("#chat-pdf-link");
   await pdfLink(original, "training", 1);
-  const toggle = page.locator("#suggestions-toggle");
-  if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await page.keyboard.press("Enter");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
   await page.locator(".suggestion-chip").first().click();
   assert((await question.inputValue()).length > 0);
+  assert(await question.evaluate(el => el === document.activeElement));
   assert.equal(posts.length, 1);
   const edited = "ต้องแนบเอกสารอะไรพร้อมคำขอเบิกค่าเดินทางไปอบรม";
   let release;
@@ -75,6 +90,8 @@ async function check(browser, width, height) {
   assert(await send.isDisabled());
   await question.press("Enter");
   await travel.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.click();
   assert.equal(await question.inputValue(), "travel draft");
   assert.equal(await page.locator(".turn").count(), 1);
   await question.fill("travel updated draft");
@@ -83,6 +100,7 @@ async function check(browser, width, height) {
   assert.equal(await question.inputValue(), "travel updated draft");
   assert.equal(await page.locator(".turn").count(), 1);
   await training.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
   assert.equal(await question.inputValue(), "");
   const secondResponse = page.locator(".turn").last().locator(".response");
   await secondResponse.locator(".answer-card").waitFor();
@@ -112,6 +130,7 @@ async function check(browser, width, height) {
   assert.equal(await sources.count(), 1);
   await page.unroute(scoped, delay);
   await travel.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
   assert.equal(await page.locator(".turn").count(), 1);
   assert.equal(await question.inputValue(), "travel updated draft");
 
@@ -178,6 +197,18 @@ async function check(browser, width, height) {
       assert.deepEqual((await request).postDataJSON(), {question: text, scope});
       await page.locator(".turn").last().locator(".answer-card, .insufficient").waitFor();
     }
+  }
+  if (width < 500) {
+    await page.setViewportSize({ width, height: 400 });
+    await page.route("**/config", route => route.fulfill({json: {public_gemini: true}}));
+    await page.reload();
+    await page.locator("#mode-notice").waitFor();
+    await toggle.waitFor();
+    await question.focus();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    const box = await send.boundingBox();
+    assert(box && box.y >= 0 && box.y + box.height <= 400);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
   await page.close();
   console.log(`${width}×${height}: passed`);

@@ -101,40 +101,10 @@
       line-height: 1.3;
       white-space: nowrap;
     }
-    .brand-sub {
-      overflow: hidden;
-      color: var(--muted);
-      font-size: 13px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .topbar-note {
-      flex: 0 0 auto;
-      padding: 4px 8px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      background: var(--soft);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .mobile-pdf-link {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 500;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .mobile-pdf-link:hover { text-decoration: underline; text-underline-offset: 2px; }
-
     .workspace {
       display: grid;
       flex: 1 1 auto;
-      grid-template-columns: 320px minmax(0, 1fr);
+      grid-template-columns: 264px minmax(0, 1fr);
       min-height: 0;
     }
 
@@ -145,7 +115,7 @@
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 24px;
+      padding: 20px 16px;
       background: var(--soft);
       border-right: 1px solid var(--line);
     }
@@ -155,98 +125,30 @@
       font-weight: 600;
       line-height: 1.4;
     }
-    .sidebar-text {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .doc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .doc-list { display: flex; flex-direction: column; gap: 6px; }
     .doc-card {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       width: 100%;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--card);
+      min-height: 50px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink);
       text-align: left;
       cursor: pointer;
-      transition: border-color 120ms ease, background 120ms ease;
     }
-    .doc-card:hover { border-color: var(--focus); }
+    .doc-card:hover { background: var(--card); border-color: var(--line); }
     .doc-card[aria-checked="true"] {
-      padding: 15px;
-      border: 2px solid var(--ink);
-      background: var(--card);
-    }
-    .doc-card-head {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      min-width: 0;
-    }
-    .doc-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      background: var(--soft);
-      color: var(--muted);
-    }
-    .doc-card[aria-checked="true"] .doc-icon {
+      border-color: var(--ink);
       background: #EAF1FF;
-      color: var(--ink);
     }
+    .doc-icon { display: flex; align-items: center; flex: 0 0 auto; color: var(--muted); }
     .doc-icon svg { width: 20px; height: 20px; }
-    .doc-name {
-      display: block;
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-    .doc-desc {
-      display: block;
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .doc-card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--line);
-      font-size: 12px;
-    }
-    .doc-status { color: var(--muted); }
-    .doc-card[aria-checked="true"] .doc-status {
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--soft);
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .doc-open {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      color: var(--ink);
-      font-weight: 500;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .doc-open:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .doc-name { font-size: 14px; line-height: 1.45; font-weight: 500; overflow-wrap: anywhere; }
+    .doc-card[aria-checked="true"] .doc-name { font-weight: 600; }
 
     .chat {
       display: flex;
@@ -293,6 +195,7 @@
     .mob-doc[aria-checked="true"] {
       padding: 7px 9px;
       border: 2px solid var(--ink);
+      background: #EAF1FF;
       font-weight: 600;
     }
     .mob-doc svg {
@@ -309,14 +212,18 @@
     }
 
     .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       flex: 0 0 auto;
-      padding: 8px 24px;
+      padding: 10px 24px;
       border-bottom: 1px solid var(--line);
-      font-size: 13px;
-      overflow-wrap: anywhere;
+      background: var(--card);
     }
-    .chat-header strong { font-weight: 600; }
-    .chat-pending { color: var(--muted); margin-left: 8px; }
+    .chat-header-copy { min-width: 0; overflow-wrap: anywhere; }
+    .chat-header strong { display: block; font-size: 18px; font-weight: 600; }
+    .chat-pending { display: block; color: var(--muted); font-size: 12px; }
     .thread {
       flex: 1 1 auto;
       min-height: 0;
@@ -415,7 +322,6 @@
       font-size: 13px;
       font-weight: 500;
     }
-    .turn-document { display: block; margin-bottom: 4px; font-size: 12px; }
 
     .mode-badge {
       flex: 0 0 auto;
@@ -641,11 +547,6 @@
       line-height: 1.5;
     }
     .mode-notice[hidden] { display: none; }
-    .mode-notice strong {
-      flex: 0 0 auto;
-      color: var(--ink);
-      font-weight: 600;
-    }
     .suggestions {
       display: flex;
       flex-direction: column;
@@ -658,35 +559,37 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
-      min-height: 28px;
-      padding: 2px 0;
+      min-height: 44px;
+      padding: 6px 0;
       border: 0;
       background: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
     }
     .suggestions-toggle:hover { color: var(--ink); }
     .suggestions-chevron {
-      font-size: 12px;
-      line-height: 1;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
       transform: rotate(0deg);
       transition: transform 120ms ease;
     }
     .suggestions.is-collapsed .suggestions-chevron { transform: rotate(-90deg); }
     .suggestion-list {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       min-width: 0;
-      max-height: 144px;
+      max-height: min(176px, 24vh);
       overflow-y: auto;
     }
     .suggestions.is-collapsed .suggestion-list { display: none; }
     .suggestion-chip {
-      padding: 6px 12px;
+      min-height: 44px;
+      padding: 8px 12px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       background: var(--card);
@@ -697,8 +600,11 @@
       cursor: pointer;
       transition: border-color 120ms ease, background 120ms ease;
     }
-    .discovery-item { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
-    .discovery-source { font-size: 12px; white-space: nowrap; color: var(--muted); }
+    .discovery-item { display: flex; align-items: stretch; gap: 0; min-width: 0;
+      border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); }
+    .discovery-item .suggestion-chip { flex: 1; min-width: 0; border: 0; background: transparent; }
+    .discovery-source { display: flex; align-items: center; padding: 0 10px; font-size: 12px;
+      min-height: 44px; white-space: nowrap; color: var(--muted); }
     .suggestion-chip:hover { border-color: var(--ink); background: #FCFBF8; }
 
     .composer {
@@ -715,48 +621,20 @@
       border-color: var(--focus);
       box-shadow: 0 0 0 2px rgba(129, 146, 169, .18);
     }
-    .composer-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-    .active-doc-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .active-doc {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      max-width: 55vw;
-      padding: 3px 8px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      background: var(--soft);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 500;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .active-doc svg { flex: 0 0 auto; width: 14px; height: 14px; }
     .pdf-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       color: var(--ink);
-      font-size: 12px;
-      font-weight: 500;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .pdf-link:hover { text-decoration: underline; text-underline-offset: 2px; }
     .pdf-link svg { width: 13px; height: 13px; }
@@ -768,7 +646,8 @@
     .question-input {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 6px 2px;
+      padding: 10px 4px;
+      min-height: 44px;
       border: 0;
       outline: none;
       background: transparent;
@@ -798,9 +677,6 @@
 
     @media (max-width: 899px) {
       .topbar { padding: 8px 16px; }
-      .brand-sub { display: none; }
-      .topbar-note { display: none; }
-      .mobile-pdf-link { display: inline-flex; }
       .workspace { grid-template-columns: minmax(0, 1fr); }
       .sidebar { display: none; }
       .doc-strip { display: flex; }
@@ -810,8 +686,9 @@
       .composer-region { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
       .composer-inner { gap: 8px; padding-top: 8px; }
       .mode-notice { padding: 6px 8px; font-size: 11px; }
-      .composer-meta .pdf-link { display: none; }
-      .active-doc { max-width: 65vw; }
+      .chat-header { padding: 6px 16px; }
+      .chat-header strong { font-size: 16px; }
+      .suggestion-list { grid-template-columns: minmax(0, 1fr); max-height: min(144px, 20vh); }
       .send-btn { padding: 8px 12px; }
       .evidence-links { flex-direction: column; align-items: stretch; }
       .source-link { min-height: 44px; }
@@ -819,6 +696,12 @@
       .status-card.insufficient { align-self: stretch; }
       .empty-title { font-size: 16px; }
       .empty-text { font-size: 14px; }
+      .app-shell.is-short .doc-strip-label { display: none; }
+      .app-shell.is-short .doc-strip-row { display: flex; overflow-x: auto; }
+      .app-shell.is-short .mob-doc { flex: 0 0 auto; }
+      .app-shell.is-short .suggestion-list { max-height: 56px; }
+      .app-shell.is-short .composer-inner { gap: 4px; padding-top: 4px; }
+      .app-shell.is-short .composer { padding: 4px 8px; }
     }
 
     @media (max-height: 680px) {
@@ -842,20 +725,14 @@
         </div>
         <div class="brand-copy">
           <span class="brand-title">AskSarn</span>
-          <span class="brand-sub">ถาม-ตอบจากเอกสาร PDF ตัวอย่าง</span>
         </div>
       </div>
-      <span class="topbar-note" id="topbar-note">ตัวอย่างสาธารณะ</span>
-      <a class="mobile-pdf-link" id="mobile-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
-        เปิด PDF ต้นฉบับ <span aria-hidden="true">↗</span>
-      </a>
     </header>
 
     <div class="workspace">
       <aside class="sidebar" aria-label="เลือกเอกสาร">
         <div>
-          <h2 class="sidebar-title">เลือกเอกสาร</h2>
-          <p class="sidebar-text">เลือกเอกสารที่ต้องการถาม ระบบจะค้นและอ้างอิงเฉพาะฉบับที่เลือก</p>
+          <h2 class="sidebar-title">เอกสาร</h2>
         </div>
         <div class="doc-list" role="radiogroup" aria-label="เลือกเอกสาร">
         </div>
@@ -863,14 +740,19 @@
 
       <main class="chat">
         <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
-          <span class="doc-strip-label">เลือกเอกสาร</span>
+          <span class="doc-strip-label">เอกสาร</span>
           <div class="doc-strip-row" role="radiogroup" aria-label="เลือกเอกสาร">
           </div>
         </section>
 
         <div class="chat-header">
-          <strong id="chat-document">กำลังโหลดเอกสาร</strong>
-          <span class="chat-pending" id="chat-pending" role="status"></span>
+          <div class="chat-header-copy">
+            <strong id="chat-document">กำลังโหลดเอกสาร</strong>
+            <span class="chat-pending" id="chat-pending" role="status"></span>
+          </div>
+          <a class="pdf-link" id="chat-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
+            เปิด PDF <span aria-hidden="true">↗</span>
+          </a>
         </div>
         <section class="thread" id="thread" aria-label="บทสนทนา">
           <div class="thread-inner" id="thread-inner">
@@ -892,39 +774,22 @@
         <section class="composer-region" aria-label="ช่องถามคำถาม">
           <div class="composer-inner">
             <p class="mode-notice" id="mode-notice" role="note" hidden>
-              <strong>โหมด AI (Gemini):</strong> คำถามและข้อความจาก PDF ตัวอย่างที่เกี่ยวข้องจะถูกส่งไปยัง Google กรุณาอย่ากรอกข้อมูลส่วนบุคคล
+              เมื่อใช้ Gemini คำถามและข้อความจาก PDF ที่เกี่ยวข้องจะถูกส่งไปยัง Google กรุณาอย่ากรอกข้อมูลส่วนบุคคล
             </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
-                <span>ถามอะไรได้บ้าง</span>
-                <span class="suggestions-chevron" id="suggestions-chevron" aria-hidden="true">▾</span>
+                <span>ถามอะไรได้บ้าง?</span>
+                <svg class="suggestions-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
               </button>
               <div class="suggestion-list" id="suggestion-list"></div>
             </div>
 
             <form class="composer" id="ask-form" autocomplete="off">
-              <div class="composer-meta">
-                <span class="active-doc-wrap">
-                  <span>เอกสารที่ใช้ตอบ:</span>
-                  <span class="active-doc" id="active-doc">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <path d="M14 2v6h6"></path>
-                    </svg>
-                    <span id="active-doc-name">กำลังโหลดเอกสาร</span>
-                  </span>
-                </span>
-                <a class="pdf-link" id="composer-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
-                  เปิด PDF ต้นฉบับ
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7"></path>
-                    <path d="M7 7h10v10"></path>
-                  </svg>
-                </a>
-              </div>
               <div class="composer-row">
                 <label for="question" class="sr-only">พิมพ์คำถามเกี่ยวกับเอกสาร</label>
-                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="ถามเกี่ยวกับเอกสารที่เลือก…" enterkeyhint="send" required>
+                <input id="question" class="question-input" name="question" type="text" maxlength="300" placeholder="พิมพ์คำถามของคุณ..." enterkeyhint="send" required>
                 <button class="send-btn" id="send-btn" type="submit">
                   ส่งคำถาม
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -950,14 +815,11 @@
     const form = document.getElementById("ask-form");
     const questionInput = document.getElementById("question");
     const sendBtn = document.getElementById("send-btn");
-    const activeDocName = document.getElementById("active-doc-name");
-    const composerPdfLink = document.getElementById("composer-pdf-link");
-    const mobilePdfLink = document.getElementById("mobile-pdf-link");
+    const chatPdfLink = document.getElementById("chat-pdf-link");
     const suggestions = document.getElementById("suggestions");
     const suggestionsToggle = document.getElementById("suggestions-toggle");
     const suggestionList = document.getElementById("suggestion-list");
     const modeNotice = document.getElementById("mode-notice");
-    const topbarNote = document.getElementById("topbar-note");
 
     const chatDocument = document.getElementById("chat-document");
     const chatPending = document.getElementById("chat-pending");
@@ -970,22 +832,20 @@
     let suggestionsOpen = true;
     let publicGemini = false;
 
-    function isCompact() {
-      return window.matchMedia("(max-width: 899px)").matches;
-    }
-
     function viewportHeight() {
       return window.visualViewport ? window.visualViewport.height : window.innerHeight;
     }
 
     function setAppHeight() {
       const height = viewportHeight();
-      if (height) app.style.setProperty("--app-height", Math.round(height) + "px");
+      if (height) {
+        app.style.setProperty("--app-height", Math.round(height) + "px");
+        app.classList.toggle("is-short", height <= 560);
+      }
     }
 
     function handleViewportChange() {
       setAppHeight();
-      if (suggestionsShouldStartClosed()) setSuggestionsOpen(false);
     }
 
     function pdfUrl(docId) {
@@ -997,21 +857,14 @@
     function updatePdfLinks() {
       const url = pdfUrl(currentDoc);
       const href = url ? url + "#page=1" : "#";
-      const links = [composerPdfLink, mobilePdfLink];
-      for (const link of links) {
-        link.href = href;
-        if (url) {
-          link.removeAttribute("aria-disabled");
-          link.removeAttribute("tabindex");
-        } else {
-          link.setAttribute("aria-disabled", "true");
-          link.setAttribute("tabindex", "-1");
-        }
+      chatPdfLink.href = href;
+      if (url) {
+        chatPdfLink.removeAttribute("aria-disabled");
+        chatPdfLink.removeAttribute("tabindex");
+      } else {
+        chatPdfLink.setAttribute("aria-disabled", "true");
+        chatPdfLink.setAttribute("tabindex", "-1");
       }
-      document.querySelectorAll("[data-doc-link]").forEach(link => {
-        const docUrl = pdfUrl(link.dataset.docLink);
-        link.href = docUrl ? docUrl + "#page=1" : "#";
-      });
     }
 
     function conversationFor(docId) {
@@ -1019,7 +872,7 @@
       const key = JSON.stringify([docId, doc.url]);
       if (!conversations.has(key)) {
         conversations.set(key, {
-          scope: docId, name: doc.name, turns: [], draft: "", draftRevision: 0, scrollTop: 0
+          scope: docId, name: doc.name, turns: [], draft: "", draftRevision: 0, scrollTop: 0, suggestionsOpen: true
         });
       }
       return conversations.get(key);
@@ -1041,13 +894,11 @@
         "เริ่มถามเกี่ยวกับ " + next.name + " เพื่อดูคำตอบพร้อมหลักฐานและลิงก์ไปยังหน้าที่อ้างอิง";
       threadInner.replaceChildren(...(next.turns.length ? next.turns : [emptyState]));
       document.querySelectorAll("[data-doc]").forEach(button => {
-        button.setAttribute("aria-checked", String(button.dataset.doc === docId));
+        const selected = button.dataset.doc === docId;
+        button.setAttribute("aria-checked", String(selected));
+        button.tabIndex = selected ? 0 : -1;
       });
-      document.querySelectorAll(".doc-card").forEach(card => {
-        const status = card.querySelector(".doc-status");
-        if (status) status.textContent = card.dataset.doc === docId ? "กำลังใช้งาน" : "เลือกเอกสารนี้";
-      });
-      activeDocName.textContent = DOC_INFO[docId].name;
+      setSuggestionsOpen(next.suggestionsOpen);
       updatePdfLinks();
       renderSuggestions();
       updateSendState();
@@ -1056,18 +907,9 @@
 
     function setSuggestionsOpen(open) {
       suggestionsOpen = open;
+      if (currentConversation) currentConversation.suggestionsOpen = open;
       suggestions.classList.toggle("is-collapsed", !open);
       suggestionsToggle.setAttribute("aria-expanded", String(open));
-    }
-
-    function suggestionsShouldStartClosed() {
-      return viewportHeight() <= 560;
-    }
-
-    function collapseSuggestionsIfTight() {
-      if (suggestionsShouldStartClosed() && suggestionsOpen) {
-        setSuggestionsOpen(false);
-      }
     }
 
     function renderSuggestions() {
@@ -1103,7 +945,6 @@
       questionInput.focus();
       questionInput.setSelectionRange(text.length, text.length);
       updateSendState();
-      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
     }
 
     async function loadDocumentRoutes() {
@@ -1114,22 +955,20 @@
         documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));
         for (const doc of documents) {
           DOC_INFO[doc.id] = doc;
-          const card = document.createElement("div");
+          const card = document.createElement("button");
+          card.type = "button";
           card.className = "doc-card";
           card.dataset.doc = doc.id;
           card.setAttribute("role", "radio");
-          card.tabIndex = 0;
-          card.innerHTML = '<span class="doc-card-head"><span class="doc-icon" aria-hidden="true">PDF</span><span><span class="doc-name"></span><span class="doc-desc"></span></span></span><span class="doc-card-foot"><span class="doc-status"></span><a class="doc-open" target="_blank" rel="noopener noreferrer">เปิด PDF ต้นฉบับ ↗</a></span>';
-          card.querySelector(".doc-name").textContent = doc.name;
-          card.querySelector(".doc-desc").textContent = doc.description;
-          card.querySelector(".doc-open").dataset.docLink = doc.id;
+          const icon = document.createElement("span");
+          icon.className = "doc-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.append(makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]));
+          const title = document.createElement("span");
+          title.className = "doc-name";
+          title.textContent = doc.name;
+          card.append(icon, title);
           card.addEventListener("click", () => selectDoc(doc.id));
-          card.addEventListener("keydown", event => {
-            if (event.target === card && (event.key === "Enter" || event.key === " ")) {
-              event.preventDefault();
-              selectDoc(doc.id);
-            }
-          });
           document.querySelector(".doc-list").append(card);
           const button = document.createElement("button");
           button.type = "button";
@@ -1143,7 +982,7 @@
         selectDoc(documents[0].id);
       } catch {
         documentRoutes = {};
-        activeDocName.textContent = "โหลดเอกสารไม่สำเร็จ";
+        chatDocument.textContent = "โหลดเอกสารไม่สำเร็จ";
       }
       updatePdfLinks();
     }
@@ -1508,7 +1347,7 @@
       }
     }
 
-    function createTurn(question, scope) {
+    function createTurn(question) {
       const turn = document.createElement("div");
       turn.className = "turn";
       const questionRow = document.createElement("div");
@@ -1516,10 +1355,6 @@
       const bubble = document.createElement("div");
       bubble.className = "question-bubble";
       bubble.textContent = question;
-      const documentLabel = document.createElement("small");
-      documentLabel.className = "turn-document";
-      documentLabel.textContent = DOC_INFO[scope].name;
-      bubble.prepend(documentLabel);
       questionRow.append(bubble);
       const response = document.createElement("div");
       response.className = "response";
@@ -1532,14 +1367,15 @@
       const conversation = currentConversation;
       if (!conversation) return;
       if (emptyState.isConnected) emptyState.remove();
-      const { turn, response } = createTurn(question, conversation.scope);
+      const firstQuestion = conversation.turns.length === 0;
+      const { turn, response } = createTurn(question);
       turn.dataset.scope = conversation.scope;
       conversation.turns.push(turn);
       threadInner.append(turn);
       const draft = questionInput.value;
       conversation.draft = draft;
       const revision = conversation.draftRevision;
-      collapseSuggestionsIfTight();
+      if (firstQuestion) setSuggestionsOpen(false);
       const outcome = await runQuery(question, conversation, response);
       if (outcome !== "error" && conversation.draftRevision === revision && conversation.draft === draft) {
         conversation.draft = "";
@@ -1559,10 +1395,6 @@
       }
       modeNotice.hidden = !publicGemini;
       if (currentDoc) renderSuggestions();
-      if (topbarNote) {
-        topbarNote.textContent = publicGemini ? "AI · ตัวอย่างสาธารณะ" : "ตัวอย่างสาธารณะ";
-      }
-      collapseSuggestionsIfTight();
       updateSendState();
     }
 
@@ -1587,8 +1419,21 @@
 
     questionInput.addEventListener("input", rememberDraft);
     questionInput.addEventListener("focus", () => {
-      if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
       setTimeout(setAppHeight, 250);
+    });
+
+    document.querySelectorAll('[role="radiogroup"]').forEach(group => {
+      group.addEventListener("keydown", event => {
+        const directions = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (!(event.key in directions)) return;
+        const rows = [...group.querySelectorAll("[data-doc]")];
+        const index = rows.indexOf(document.activeElement);
+        if (index < 0) return;
+        event.preventDefault();
+        const next = rows[(index + directions[event.key] + rows.length) % rows.length];
+        selectDoc(next.dataset.doc);
+        next.focus();
+      });
     });
 
     suggestionsToggle.addEventListener("click", () => {
@@ -1605,7 +1450,7 @@
     }
 
     setAppHeight();
-    setSuggestionsOpen(!suggestionsShouldStartClosed());
+    setSuggestionsOpen(true);
     updateSendState();
     loadDocumentRoutes();
     loadConfig();
