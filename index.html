@@ -308,6 +308,15 @@
       white-space: nowrap;
     }
 
+    .chat-header {
+      flex: 0 0 auto;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .chat-header strong { font-weight: 600; }
+    .chat-pending { color: var(--muted); margin-left: 8px; }
     .thread {
       flex: 1 1 auto;
       min-height: 0;
@@ -859,6 +868,10 @@
           </div>
         </section>
 
+        <div class="chat-header">
+          <strong id="chat-document">กำลังโหลดเอกสาร</strong>
+          <span class="chat-pending" id="chat-pending" role="status"></span>
+        </div>
         <section class="thread" id="thread" aria-label="บทสนทนา">
           <div class="thread-inner" id="thread-inner">
             <div class="empty-state" id="empty-state">
@@ -946,6 +959,11 @@
     const modeNotice = document.getElementById("mode-notice");
     const topbarNote = document.getElementById("topbar-note");
 
+    const chatDocument = document.getElementById("chat-document");
+    const chatPending = document.getElementById("chat-pending");
+    const conversations = new Map();
+    let currentConversation = null;
+    let pendingConversation = null;
     let currentDoc = null;
     let documentRoutes = {};
     let activeRequests = 0;
@@ -996,9 +1014,32 @@
       });
     }
 
+    function conversationFor(docId) {
+      const doc = DOC_INFO[docId];
+      const key = JSON.stringify([docId, doc.url]);
+      if (!conversations.has(key)) {
+        conversations.set(key, {
+          scope: docId, name: doc.name, turns: [], draft: "", draftRevision: 0, scrollTop: 0
+        });
+      }
+      return conversations.get(key);
+    }
+
     function selectDoc(docId) {
       if (!DOC_INFO[docId]) return;
+      const next = conversationFor(docId);
+      if (next === currentConversation) return;
+      if (currentConversation) {
+        currentConversation.draft = questionInput.value;
+        currentConversation.scrollTop = thread.scrollTop;
+      }
+      currentConversation = next;
       currentDoc = docId;
+      questionInput.value = next.draft;
+      chatDocument.textContent = next.name;
+      emptyState.querySelector(".empty-text").textContent =
+        "เริ่มถามเกี่ยวกับ " + next.name + " เพื่อดูคำตอบพร้อมหลักฐานและลิงก์ไปยังหน้าที่อ้างอิง";
+      threadInner.replaceChildren(...(next.turns.length ? next.turns : [emptyState]));
       document.querySelectorAll("[data-doc]").forEach(button => {
         button.setAttribute("aria-checked", String(button.dataset.doc === docId));
       });
@@ -1010,6 +1051,7 @@
       updatePdfLinks();
       renderSuggestions();
       updateSendState();
+      thread.scrollTop = next.scrollTop;
     }
 
     function setSuggestionsOpen(open) {
@@ -1057,6 +1099,7 @@
 
     function fillQuestion(text) {
       questionInput.value = text;
+      rememberDraft();
       questionInput.focus();
       questionInput.setSelectionRange(text.length, text.length);
       updateSendState();
@@ -1105,29 +1148,38 @@
       updatePdfLinks();
     }
 
-    function scrollThreadToBottom() {
+    function scrollThreadToBottom(conversation) {
       requestAnimationFrame(() => {
+        if (currentConversation !== conversation) return;
         thread.scrollTop = thread.scrollHeight;
       });
     }
 
     function scrollToResponse(responseEl) {
       requestAnimationFrame(() => {
-        responseEl.scrollIntoView({ block: "start", behavior: "auto" });
+        if (threadInner.contains(responseEl)) responseEl.scrollIntoView({ block: "start", behavior: "auto" });
       });
     }
 
     function updateSendState() {
       sendBtn.disabled = activeRequests > 0 || !currentDoc || !questionInput.value.trim();
+      threadInner.querySelectorAll(".retry-btn").forEach(button => {
+        button.disabled = activeRequests > 0;
+      });
+      chatPending.textContent = pendingConversation
+        ? "กำลังตอบคำถาม · " + pendingConversation.name
+        : "";
     }
 
-    function beginRequest() {
+    function beginRequest(conversation) {
+      pendingConversation = conversation;
       activeRequests += 1;
       updateSendState();
     }
 
     function endRequest() {
       activeRequests = Math.max(0, activeRequests - 1);
+      pendingConversation = null;
       updateSendState();
     }
 
@@ -1400,14 +1452,15 @@
       return "answered";
     }
 
-    async function runQuery(question, scope, responseEl) {
+    async function runQuery(question, conversation, responseEl) {
       if (activeRequests > 0) return;
-      beginRequest();
+      const scope = conversation.scope;
+      beginRequest(conversation);
       renderLoading(
         responseEl,
         publicGemini ? "กำลังให้ AI อ่านเอกสารที่เลือก…" : "กำลังค้นหาในเอกสารที่เลือก…"
       );
-      scrollThreadToBottom();
+      scrollThreadToBottom(conversation);
       try {
         if (publicGemini) {
           const answer = await postJSON("/ask", { question, scope });
@@ -1448,7 +1501,7 @@
         return "answered";
       } catch (error) {
         const message = error && error.status ? error.message : "";
-        renderError(responseEl, () => runQuery(question, scope, responseEl), message);
+        renderError(responseEl, () => runQuery(question, conversation, responseEl), message);
         return "error";
       } finally {
         endRequest();
@@ -1476,15 +1529,22 @@
 
     async function submitQuestion(question) {
       if (!question || activeRequests > 0) return;
-      const scope = currentDoc;
-      if (emptyState && emptyState.isConnected) emptyState.remove();
-      const { turn, response } = createTurn(question, scope);
-      turn.dataset.scope = scope;
+      const conversation = currentConversation;
+      if (!conversation) return;
+      if (emptyState.isConnected) emptyState.remove();
+      const { turn, response } = createTurn(question, conversation.scope);
+      turn.dataset.scope = conversation.scope;
+      conversation.turns.push(turn);
       threadInner.append(turn);
       const draft = questionInput.value;
+      conversation.draft = draft;
+      const revision = conversation.draftRevision;
       collapseSuggestionsIfTight();
-      const outcome = await runQuery(question, scope, response);
-      if (outcome !== "error" && questionInput.value === draft) questionInput.value = "";
+      const outcome = await runQuery(question, conversation, response);
+      if (outcome !== "error" && conversation.draftRevision === revision && conversation.draft === draft) {
+        conversation.draft = "";
+        if (currentConversation === conversation) questionInput.value = "";
+      }
       updateSendState();
     }
 
@@ -1517,7 +1577,15 @@
       submitQuestion(question);
     });
 
-    questionInput.addEventListener("input", updateSendState);
+    function rememberDraft() {
+      if (currentConversation) {
+        currentConversation.draft = questionInput.value;
+        currentConversation.draftRevision += 1;
+      }
+      updateSendState();
+    }
+
+    questionInput.addEventListener("input", rememberDraft);
     questionInput.addEventListener("focus", () => {
       if (isCompact() || suggestionsShouldStartClosed()) setSuggestionsOpen(false);
       setTimeout(setAppHeight, 250);
