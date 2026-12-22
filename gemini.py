@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from retrieve import retrieve
+from retrieve import Evidence, retrieve
 
 DEFAULT = "gemini-3.5-flash-lite"
 VERSION = "grounded-v1"
@@ -206,7 +206,7 @@ def http_error(status, raw):
     return "unavailable" if status >= 500 else "request_rejected"
 
 
-def ask(question, doc, *, consent, audit=None, public=False, generation=None):
+def ask(question, doc, *, consent, audit=None, public=False, generation=None, fallback_pages=False):
     started = perf_counter()
     diag = dict(provider="google",strategy="gemini",model=model(),prompt=VERSION,
                 requests=0,tokens={},error=None,provider_ms=None)
@@ -219,6 +219,13 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None):
     if problem or consent is not True:
         return finish("error",problem or "consent_required")
     hits = public_candidates(question, doc.records) if public else candidates(question, doc.records)
+    if not hits and fallback_pages and doc.records:
+        # Cross-language questions may have no shared trigrams. Sample at most
+        # three readable pages and let the same grounding validator decide.
+        count = min(3, len(doc.records))
+        indices = [i * (len(doc.records) - 1) // max(count - 1, 1) for i in range(count)]
+        hits = [Evidence(doc.filename, doc.records[i].page.page_number,
+                         doc.records[i].page.text[:4000], 0.0) for i in indices]
     pages = {str(i): h for i, h in enumerate(hits, 1)}
     if not pages:
         return finish("no_evidence")

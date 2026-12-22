@@ -50,7 +50,8 @@ async function check(browser, width, height) {
     assert(await row.locator(doc.id === "japanese-cookbook" ? ".doc-check" : ".doc-chevron").isVisible());
   }
   assert.equal(await page.locator(".sidebar-title").textContent(), "เลือกเอกสาร");
-  assert.equal(await page.getByText("เอกสารตัวอย่าง", {exact:true}).count(), 0);
+  assert.equal(await page.locator("[data-sample-label]:visible").count(), 0);
+  assert.equal(await page.locator("[data-upload-open]:visible").count(), 0);
   const toggle = page.locator("#suggestions-toggle");
   assert.equal(await toggle.getAttribute("aria-expanded"), "true");
   assert((await toggle.boundingBox()).height >= 44);

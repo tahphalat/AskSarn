@@ -13,8 +13,8 @@ input,button { font:inherit; max-width:100%; padding:10px; border:1px solid #aab
 <body><main>
 <a href="/">← เอกสารตัวอย่าง</a>
 <h1>PDF ชั่วคราว</h1>
-<p>สำหรับผู้ได้รับรหัส beta เท่านั้น เก็บไฟล์ในหน่วยความจำ เซสชันหมดอายุเมื่อไม่มีการใช้งาน 15 นาที</p>
-<form id="login"><label>รหัสเข้าใช้งาน <input id="code" type="password" required autocomplete="off"></label><button>เข้าสู่ระบบ</button></form>
+<p>สำหรับผู้ใช้งาน Upload Beta เก็บไฟล์ในหน่วยความจำ เซสชันหมดอายุเมื่อไม่มีการใช้งาน 15 นาที</p>
+<form id="login"><button>เริ่มอัปโหลด PDF</button></form>
 <section id="workspace" hidden>
 <form id="upload"><label>เลือก PDF ที่มีข้อความ (ไม่เกิน 5 MiB / 50 หน้า) <input id="file" type="file" accept="application/pdf,.pdf" required></label><button>อัปโหลดและอ่านไฟล์</button></form>
 <section id="document" hidden>
@@ -25,7 +25,7 @@ input,button { font:inherit; max-width:100%; padding:10px; border:1px solid #aab
 <label><input id="consent" type="checkbox" required> ยินยอมให้ Google ประมวลผลคำถามและข้อความที่เลือกจากเอกสาร การลบไฟล์จะไม่ลบข้อมูลที่ส่งไปแล้ว</label>
 <button>ถาม Gemini</button>
 </form></section></section>
-<p id="status" role="status" aria-live="polite">กรอกรหัสเพื่อเริ่มเซสชัน</p>
+<p id="status" role="status" aria-live="polite">เริ่มเซสชันเพื่ออัปโหลด</p>
 <section id="output" hidden></section>
 </main>
 <script>
@@ -78,8 +78,8 @@ async function refresh() {
   state(doc ? 'อ่านเอกสารสำเร็จ' : 'เซสชันพร้อมอัปโหลด');
 }
 el('login').onsubmit = event => { event.preventDefault(); run(async () => {
-  await api('/session', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:el('code').value})});
-  el('code').value = ''; await refresh();
+  await api('/session', {method:'POST'});
+  await refresh();
 }); };
 el('upload').onsubmit = event => { event.preventDefault(); run(async () => {
   const file = el('file').files[0];
