@@ -125,20 +125,51 @@
       font-weight: 600;
       line-height: 1.4;
     }
-    .upload-action { width: 100%; min-height: 44px; border: 1px solid var(--ink);
-      border-radius: var(--radius-sm); background: var(--ink); color: white; cursor: pointer; font-weight: 600; }
-    [data-upload-list][hidden], .upload-action[hidden], .upload-group[hidden], .upload-dialog form[hidden] { display: none; }
+    .upload-action {
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+      width: 100%; min-height: 44px; border: 1px solid var(--ink);
+      border-radius: var(--radius-sm); background: var(--ink); color: white; cursor: pointer; font-weight: 600;
+    }
+    .upload-action svg, .upload-icon-button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    [data-upload-list][hidden], .upload-action[hidden], .upload-group[hidden],
+    .upload-dialog [hidden] { display: none; }
     .upload-group { font-size: 12px; color: var(--muted); margin: 0; }
-    .upload-dialog { max-width: min(440px, 92vw); width: 100%; padding: 20px;
-      border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--card); }
-    .upload-dialog::backdrop { background: rgb(0 0 0 / 35%); }
-    .upload-dialog form { display: grid; gap: 10px; }
-    .upload-dialog input, .upload-dialog button { font: inherit; max-width: 100%; padding: 9px; }
-    .upload-drop { display: block; border: 1px dashed var(--muted); border-radius: 8px; padding: 14px; }
-    .upload-drop.dragging { background: var(--soft); }
-    .upload-dialog p { overflow-wrap: anywhere; }
-    .upload-remove { margin-left: auto; min-height: 44px; padding: 0 10px; background: var(--card); border: 1px solid var(--line);
-      border-radius: var(--radius-sm); color: var(--ink); cursor: pointer; }
+    .upload-dialog {
+      max-width: min(440px, calc(100vw - 32px)); width: 100%;
+      max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0;
+      border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--card);
+    }
+    .upload-dialog::backdrop { background: rgb(23 40 59 / 42%); }
+    .upload-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .upload-dialog-header h2 { margin: 0; font-size: 18px; }
+    .upload-dialog-body { padding: 20px; display: grid; gap: 14px; }
+    .upload-dialog form { display: grid; gap: 12px; }
+    .upload-dialog p { overflow-wrap: anywhere; margin: 0; }
+    .upload-notice, .upload-limit { color: var(--muted); font-size: 12px; }
+    .upload-dialog input, .upload-dialog button { font: inherit; max-width: 100%; }
+    .upload-dialog input[type="password"] { width: 100%; margin-top: 6px; padding: 10px; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    .upload-drop { display: grid; justify-items: center; text-align: center; gap: 8px; border: 1px dashed var(--focus); border-radius: 8px; padding: 24px 16px; background: var(--paper); }
+    .upload-drop.dragging { background: #EAF1FF; border-color: var(--ink); }
+    .upload-drop svg { width: 30px; height: 30px; color: var(--muted); }
+    .upload-pick { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; }
+    .upload-pick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .upload-file-meta { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+    .upload-file-meta span { color: var(--muted); font-size: 12px; }
+    .upload-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+    .upload-dialog .upload-primary, .upload-dialog .upload-secondary { min-height: 44px; padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+    .upload-primary { background: var(--ink); color: white; border: 1px solid var(--ink); }
+    .upload-primary:disabled, .upload-secondary:disabled, .upload-icon-button:disabled { opacity: .45; cursor: not-allowed; }
+    .upload-secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+    .upload-icon-button { display: inline-flex; justify-content: center; align-items: center; border: 0; background: transparent; color: var(--muted); width: 44px; height: 44px; border-radius: var(--radius-sm); cursor: pointer; flex: 0 0 auto; }
+    .upload-icon-button:hover { background: var(--soft); color: var(--ink); }
+    .upload-status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+    .upload-status[data-error="true"] { color: var(--error); }
+    .upload-row { position: relative; min-width: 0; }
+    .upload-row > [data-doc] { padding-right: 72px; }
+    .upload-row > .mob-doc { width: 100%; }
+    .upload-row > .upload-icon-button { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); }
+    .doc-strip-row[data-upload-list] { grid-template-columns: minmax(0, 1fr); }
+    .doc-strip-row[data-upload-list] .doc-indicator { right: 8px; }
     .doc-list { display: flex; flex-direction: column; gap: 6px; }
     .doc-card {
       display: flex;
@@ -705,6 +736,7 @@
       .sidebar { display: none; }
       .doc-strip { display: flex; }
       .doc-strip:has([data-upload-open]:not([hidden])) { max-height: 36dvh; overflow-y: auto; }
+      .doc-strip [data-upload-open] { position: sticky; top: 0; z-index: 1; flex-shrink: 0; }
       .thread { padding: 12px 16px 10px; }
       .thread-inner { gap: 14px; }
       .empty-state { padding: 18px; }
@@ -760,7 +792,7 @@
         <div>
           <h2 class="sidebar-title">เลือกเอกสาร</h2>
         </div>
-        <button class="upload-action" data-upload-open type="button" hidden>+ อัปโหลด PDF</button>
+        <button class="upload-action" data-upload-open type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> อัปโหลด PDF</button>
         <p class="upload-group" data-own-label hidden>เอกสารของคุณ</p>
         <div class="doc-list" data-upload-list hidden role="radiogroup" aria-label="เอกสารของคุณ"></div>
         <p class="upload-group" data-sample-label hidden>เอกสารตัวอย่าง</p>
@@ -771,7 +803,7 @@
       <main class="chat">
         <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
           <span class="doc-strip-label">เลือกเอกสาร</span>
-          <button class="upload-action" data-upload-open type="button" hidden>+ อัปโหลด PDF</button>
+          <button class="upload-action" data-upload-open type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> อัปโหลด PDF</button>
           <p class="upload-group" data-own-label hidden>เอกสารของคุณ</p>
           <div class="doc-strip-row" data-upload-list hidden role="radiogroup" aria-label="เอกสารของคุณ"></div>
           <p class="upload-group" data-sample-label hidden>เอกสารตัวอย่าง</p>
@@ -784,7 +816,6 @@
             <strong id="chat-document">กำลังโหลดเอกสาร</strong>
             <span class="chat-pending" id="chat-pending" role="status"></span>
           </div>
-          <button type="button" class="upload-remove" id="upload-remove" hidden>ลบ PDF</button>
           <a class="pdf-link" id="chat-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
             เปิด PDF <span aria-hidden="true">↗</span>
           </a>
@@ -840,21 +871,34 @@
     </div>
   </div>
 
-  <dialog class="upload-dialog" id="upload-dialog">
-    <h2>อัปโหลด PDF</h2>
-    <p>PDF ที่มีข้อความ · สูงสุด 5 MiB / 50 หน้า · หนึ่งไฟล์ต่อเซสชัน เก็บในหน่วยความจำ 15 นาทีเมื่อไม่มีการใช้งาน</p>
-    <form id="upload-login">
-      <label>รหัสเข้าใช้งาน <input id="upload-code" type="password" required autocomplete="off"></label>
-      <button type="submit">เข้าสู่ระบบ</button>
-    </form>
-    <form id="upload-form" hidden>
-      <label class="upload-drop" id="upload-drop">เลือกหรือลาก PDF มาที่นี่
-        <input id="upload-file" type="file" accept="application/pdf,.pdf">
-      </label>
-      <button type="submit">อัปโหลด PDF</button>
-    </form>
-    <p id="upload-status" role="status" aria-live="polite"></p>
-    <button type="button" id="upload-close">ปิด</button>
+  <dialog class="upload-dialog" id="upload-dialog" aria-labelledby="upload-title">
+    <div class="upload-dialog-header">
+      <h2 id="upload-title">อัปโหลด PDF</h2>
+      <button class="upload-icon-button" type="button" id="upload-close" aria-label="ปิด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="upload-dialog-body">
+      <form id="upload-login">
+        <label>รหัสเข้าใช้งาน <input id="upload-code" type="password" required autocomplete="off"></label>
+        <button class="upload-primary" type="submit">เข้าสู่ระบบ</button>
+      </form>
+      <form id="upload-form" hidden>
+        <div class="upload-drop" id="upload-drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"></path></svg>
+          <strong>ลากไฟล์ PDF มาที่นี่</strong>
+          <label class="upload-pick">เลือกไฟล์<input class="sr-only" id="upload-file" type="file" accept="application/pdf,.pdf"></label>
+          <span class="upload-limit">PDF ไม่เกิน 5 MiB · 50 หน้า</span>
+        </div>
+        <div class="upload-file-meta" id="upload-file-meta" hidden><strong id="upload-filename"></strong><span id="upload-filesize"></span></div>
+      </form>
+      <p class="upload-notice">ไฟล์เก็บชั่วคราวในหน่วยความจำ เซสชันหมดอายุหลังไม่มีการใช้งาน 15 นาที จำกัดหนึ่งไฟล์ต่อเซสชัน</p>
+      <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="upload-footer">
+      <button class="upload-secondary" type="button" id="upload-cancel">ยกเลิก</button>
+      <button class="upload-primary" type="submit" form="upload-form" id="upload-submit" disabled hidden>อัปโหลด</button>
+    </div>
   </dialog>
   <script>
     const DOC_INFO = {};
@@ -886,12 +930,71 @@
     let uploadExpiry = 0, uploadTimer;
     const uploadDialog = document.getElementById("upload-dialog");
     const uploadStatus = document.getElementById("upload-status");
+    const uploadSubmit = document.getElementById("upload-submit");
+    const uploadFileInput = document.getElementById("upload-file");
+    let selectedUploadFile = null;
+
+    function setUploadStatus(message, error = false) {
+      uploadStatus.textContent = message;
+      uploadStatus.dataset.error = String(error);
+    }
+
+    function updateUploadSubmit() {
+      uploadSubmit.hidden = !uploadSession || !!uploadDoc;
+      uploadSubmit.disabled = uploadBusy || !selectedUploadFile || !uploadSession || !!uploadDoc;
+      document.getElementById("upload-close").disabled = uploadBusy;
+      document.getElementById("upload-cancel").disabled = uploadBusy;
+    }
+
+    function resetUploadFile() {
+      selectedUploadFile = null;
+      uploadFileInput.value = "";
+      document.getElementById("upload-file-meta").hidden = true;
+      document.getElementById("upload-filename").textContent = "";
+      document.getElementById("upload-filesize").textContent = "";
+      updateUploadSubmit();
+    }
+
+    function selectUploadFile(file) {
+      resetUploadFile();
+      if (!file) { setUploadStatus(""); return; }
+      if (!file.name.toLowerCase().endsWith(".pdf") || (file.type && !["application/pdf", "application/octet-stream"].includes(file.type))) {
+        setUploadStatus("เลือกไฟล์ PDF เท่านั้น", true);
+        return;
+      }
+      if (!file.size || file.size > 5 * 1024 * 1024) {
+        setUploadStatus("ไฟล์ PDF ต้องมีขนาดมากกว่า 0 และไม่เกิน 5 MiB", true);
+        return;
+      }
+      selectedUploadFile = file;
+      document.getElementById("upload-filename").textContent = file.name;
+      document.getElementById("upload-filesize").textContent = file.size < 1024 * 1024
+        ? (file.size / 1024).toFixed(1) + " KiB" : (file.size / (1024 * 1024)).toFixed(2) + " MiB";
+      document.getElementById("upload-file-meta").hidden = false;
+      setUploadStatus("พร้อมอัปโหลด");
+      updateUploadSubmit();
+    }
+
+    function sendUploadBody(path, options) {
+      return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open(options.method, "/upload-beta" + path);
+        request.timeout = 50000;
+        request.setRequestHeader("X-AskSarn", "beta");
+        for (const [name, value] of Object.entries(options.headers)) request.setRequestHeader(name, value);
+        request.upload.onload = () => setUploadStatus("กำลังอ่านและจัดทำดัชนี PDF…");
+        request.onload = () => resolve(new Response(request.responseText, {status: request.status}));
+        request.onerror = () => reject(new Error("เชื่อมต่อบริการไม่ได้ กรุณาลองใหม่"));
+        request.ontimeout = () => reject(new Error("อัปโหลดเกินเวลาที่กำหนด กรุณาลองใหม่"));
+        request.send(options.body);
+      });
+    }
 
     function updateUploadUI() {
       document.querySelectorAll("[data-own-label], [data-sample-label]").forEach(el => el.hidden = !uploadDoc);
       document.getElementById("upload-login").hidden = uploadSession;
       document.getElementById("upload-form").hidden = !uploadSession || !!uploadDoc;
-      document.getElementById("upload-remove").hidden = !DOC_INFO[currentDoc]?.uploaded;
+      updateUploadSubmit();
       document.querySelectorAll("[data-upload-list]").forEach(el => el.hidden = !uploadDoc);
     }
 
@@ -917,11 +1020,13 @@
     }
 
     function expireUpload() {
+      const hadSession = uploadSession;
       clearTimeout(uploadTimer);
       uploadSession = false;
       uploadExpiry = 0;
+      resetUploadFile();
       clearUpload();
-      uploadStatus.textContent = "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง";
+      setUploadStatus(hadSession ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "กรอกรหัสเพื่อเริ่มเซสชัน", hadSession);
     }
 
     function checkUploadExpiry() {
@@ -932,7 +1037,7 @@
       checkUploadExpiry();
       const epoch = uploadEpoch;
       const started = Date.now();
-      const response = await fetch("/upload-beta" + path, {
+      const response = options.body instanceof File ? await sendUploadBody(path, options) : await fetch("/upload-beta" + path, {
         ...options, cache: "no-store", headers: {"X-AskSarn": "beta", ...options.headers}
       });
       const data = await response.json().catch(() => ({}));
@@ -962,7 +1067,17 @@
       DOC_INFO[id] = uploadDoc;
       documentRoutes[id] = doc.download;
       document.querySelectorAll("[data-upload-list]").forEach(el => {
-        el.append(documentButton(uploadDoc, el.classList.contains("doc-list") ? "doc-card" : "mob-doc"));
+        const row = document.createElement("div");
+        row.className = "upload-row";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "upload-icon-button";
+        remove.dataset.uploadDelete = "";
+        remove.setAttribute("aria-label", "ลบ PDF " + doc.name);
+        remove.append(makeIcon(["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13", "M10 11v5", "M14 11v5"]));
+        remove.onclick = deleteUpload;
+        row.append(documentButton(uploadDoc, el.classList.contains("doc-list") ? "doc-card" : "mob-doc"), remove);
+        el.append(row);
       });
       updateUploadUI();
       if (select) selectDoc(id);
@@ -971,21 +1086,39 @@
     async function uploadTask(action) {
       if (uploadBusy) return;
       uploadBusy = true;
+      updateUploadSubmit();
       uploadDialog.querySelectorAll("form button, form input").forEach(el => el.disabled = true);
-      try { await action(); } catch (error) { uploadStatus.textContent = error.message; }
+      try { await action(); } catch (error) { setUploadStatus(error.message, true); }
       finally {
         uploadBusy = false;
         uploadDialog.querySelectorAll("form button, form input").forEach(el => el.disabled = false);
+        updateUploadSubmit();
       }
     }
 
     document.querySelectorAll("[data-upload-open]").forEach(button => button.onclick = () => {
       checkUploadExpiry();
-      uploadDialog.showModal();
       updateUploadUI();
-      if (uploadDoc) uploadStatus.textContent = "มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน";
+      resetUploadFile();
+      if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
+      else if (uploadSession || !uploadStatus.textContent) setUploadStatus("");
+      uploadDialog.showModal();
+      if (!uploadSession) document.getElementById("upload-code").focus();
+      else {
+        uploadTask(async () => {
+          const data = await uploadAPI("/document");
+          installUpload(data.document);
+          if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
+          else requestAnimationFrame(() => { if (uploadDialog.open) uploadFileInput.focus(); });
+        });
+      }
     });
-    document.getElementById("upload-close").onclick = () => uploadDialog.close();
+    function closeUploadDialog() { if (!uploadBusy) uploadDialog.close(); }
+    document.getElementById("upload-close").onclick = closeUploadDialog;
+    document.getElementById("upload-cancel").onclick = closeUploadDialog;
+    uploadDialog.addEventListener("cancel", event => { if (uploadBusy) event.preventDefault(); });
+    uploadDialog.addEventListener("close", resetUploadFile);
+    uploadFileInput.addEventListener("change", () => selectUploadFile(uploadFileInput.files[0]));
     document.getElementById("upload-login").onsubmit = event => {
       event.preventDefault();
       uploadTask(async () => {
@@ -993,26 +1126,28 @@
         const payload = JSON.stringify({code: code.value});
         code.value = "";
         await uploadAPI("/session", {method: "POST", headers: {"Content-Type": "application/json"}, body: payload});
-        uploadStatus.textContent = "พร้อมอัปโหลด";
+        setUploadStatus("เลือกไฟล์ PDF เพื่อเริ่มอัปโหลด");
+        requestAnimationFrame(() => { if (uploadDialog.open && uploadSession) uploadFileInput.focus(); });
       });
     };
 
     async function sendUpload(file) {
-      if (!file || !file.name.toLowerCase().endsWith(".pdf") || file.size > 5 * 1024 * 1024)
-        throw new Error("เลือกไฟล์ PDF ไม่เกิน 5 MiB");
-      uploadStatus.textContent = "กำลังอัปโหลดและจัดทำดัชนี…";
+      if (uploadDoc || !file || !uploadSession) return;
+      setUploadStatus("กำลังอัปโหลด PDF…");
       await uploadAPI("/document", {method: "POST", headers: {
         "Content-Type": "application/pdf", "X-Filename": encodeURIComponent(file.name)}, body: file});
+      setUploadStatus("กำลังโหลดข้อมูลเอกสาร…");
       const data = await uploadAPI("/document");
+      if (!data.document) throw new Error("ไม่พบเอกสารที่อัปโหลด");
       installUpload(data.document, true);
-      document.getElementById("upload-file").value = "";
-      uploadStatus.textContent = "อ่านเอกสารสำเร็จ";
+      resetUploadFile();
+      setUploadStatus("อ่านเอกสารสำเร็จ");
       uploadDialog.close();
     }
 
     document.getElementById("upload-form").onsubmit = event => {
       event.preventDefault();
-      uploadTask(() => sendUpload(document.getElementById("upload-file").files[0]));
+      if (!uploadSubmit.disabled) uploadTask(() => sendUpload(selectedUploadFile));
     };
     const drop = document.getElementById("upload-drop");
     drop.ondragover = event => { event.preventDefault(); drop.classList.add("dragging"); };
@@ -1020,9 +1155,9 @@
     drop.ondrop = event => {
       event.preventDefault();
       drop.classList.remove("dragging");
-      uploadTask(() => sendUpload(event.dataTransfer.files[0]));
+      if (!uploadBusy) selectUploadFile(event.dataTransfer.files[0]);
     };
-    document.getElementById("upload-remove").onclick = async () => {
+    async function deleteUpload() {
       checkUploadExpiry();
       const doc = uploadDoc;
       if (!doc || !confirm("ลบ PDF และประวัติแชทในแอป? ข้อมูลที่ส่งไป Gemini แล้วจะไม่ถูกลบ")) return;
@@ -1031,10 +1166,10 @@
         if (uploadDoc === doc) clearUpload();
       } catch (error) {
         if (error.status === 404 && uploadDoc === doc) clearUpload();
-        uploadStatus.textContent = error.message;
+        setUploadStatus(error.message, true);
         if (!uploadDialog.open) uploadDialog.showModal();
       }
-    };
+    }
     document.addEventListener("visibilitychange", checkUploadExpiry);
 
 
@@ -1064,6 +1199,7 @@
       const url = pdfUrl(currentDoc);
       const href = url ? url + "#page=1" : "#";
       chatPdfLink.href = href;
+      chatPdfLink.firstChild.textContent = DOC_INFO[currentDoc]?.uploaded ? "ดาวน์โหลด PDF " : "เปิด PDF ";
       if (url) {
         chatPdfLink.removeAttribute("aria-disabled");
         chatPdfLink.removeAttribute("tabindex");
@@ -1124,7 +1260,21 @@
       const discovery = doc.discovery || [];
       const fallback = doc.suggestions.map(question => ({ question }));
       const entries = publicGemini && discovery.length ? discovery : [...fallback, ...discovery];
-      if (doc.uploaded && !entries.length) entries.push({question: "ถามอะไรได้บ้าง?"});
+      if (doc.uploaded && !entries.length) {
+        const discover = document.createElement("button");
+        discover.type = "button";
+        discover.className = "suggestion-chip";
+        discover.dataset.discoverUpload = "";
+        discover.textContent = "ค้นหาคำถามแนะนำจาก PDF";
+        discover.disabled = activeRequests > 0;
+        discover.onclick = () => {
+          if (activeRequests > 0 || DOC_INFO[currentDoc] !== doc) return;
+          fillQuestion("ถามอะไรได้บ้าง?");
+          submitQuestion("ถามอะไรได้บ้าง?");
+        };
+        suggestionList.replaceChildren(discover);
+        return;
+      }
       const items = entries.map(item => {
         const button = document.createElement("button");
         button.type = "button";
@@ -1229,6 +1379,7 @@
 
     function updateSendState() {
       sendBtn.disabled = activeRequests > 0 || !currentDoc || !questionInput.value.trim();
+      document.querySelectorAll("[data-discover-upload]").forEach(button => button.disabled = activeRequests > 0);
       threadInner.querySelectorAll(".retry-btn").forEach(button => {
         button.disabled = activeRequests > 0;
       });
