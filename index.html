@@ -125,6 +125,20 @@
       font-weight: 600;
       line-height: 1.4;
     }
+    .upload-action { width: 100%; min-height: 44px; border: 1px solid var(--ink);
+      border-radius: var(--radius-sm); background: var(--ink); color: white; cursor: pointer; font-weight: 600; }
+    [data-upload-list][hidden], .upload-action[hidden], .upload-group[hidden], .upload-dialog form[hidden] { display: none; }
+    .upload-group { font-size: 12px; color: var(--muted); margin: 0; }
+    .upload-dialog { max-width: min(440px, 92vw); width: 100%; padding: 20px;
+      border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--card); }
+    .upload-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+    .upload-dialog form { display: grid; gap: 10px; }
+    .upload-dialog input, .upload-dialog button { font: inherit; max-width: 100%; padding: 9px; }
+    .upload-drop { display: block; border: 1px dashed var(--muted); border-radius: 8px; padding: 14px; }
+    .upload-drop.dragging { background: var(--soft); }
+    .upload-dialog p { overflow-wrap: anywhere; }
+    .upload-remove { margin-left: auto; min-height: 44px; padding: 0 10px; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); color: var(--ink); cursor: pointer; }
     .doc-list { display: flex; flex-direction: column; gap: 6px; }
     .doc-card {
       display: flex;
@@ -690,6 +704,7 @@
       .workspace { grid-template-columns: minmax(0, 1fr); }
       .sidebar { display: none; }
       .doc-strip { display: flex; }
+      .doc-strip:has([data-upload-open]:not([hidden])) { max-height: 36dvh; overflow-y: auto; }
       .thread { padding: 12px 16px 10px; }
       .thread-inner { gap: 14px; }
       .empty-state { padding: 18px; }
@@ -707,6 +722,7 @@
       .empty-title { font-size: 16px; }
       .empty-text { font-size: 14px; }
       .app-shell.is-short .doc-strip-label { display: none; }
+      .app-shell.is-short .doc-strip:has([data-upload-open]:not([hidden])) { max-height: 120px; }
       .app-shell.is-short .doc-strip-row { display: flex; overflow-x: auto; }
       .app-shell.is-short .mob-doc { flex: 0 0 auto; }
       .app-shell.is-short .suggestion-list { max-height: 56px; }
@@ -744,14 +760,22 @@
         <div>
           <h2 class="sidebar-title">เลือกเอกสาร</h2>
         </div>
-        <div class="doc-list" role="radiogroup" aria-label="เลือกเอกสาร">
+        <button class="upload-action" data-upload-open type="button" hidden>+ อัปโหลด PDF</button>
+        <p class="upload-group" data-own-label hidden>เอกสารของคุณ</p>
+        <div class="doc-list" data-upload-list hidden role="radiogroup" aria-label="เอกสารของคุณ"></div>
+        <p class="upload-group" data-sample-label hidden>เอกสารตัวอย่าง</p>
+        <div class="doc-list" data-public-list role="radiogroup" aria-label="เลือกเอกสาร">
         </div>
       </aside>
 
       <main class="chat">
         <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
           <span class="doc-strip-label">เลือกเอกสาร</span>
-          <div class="doc-strip-row" role="radiogroup" aria-label="เลือกเอกสาร">
+          <button class="upload-action" data-upload-open type="button" hidden>+ อัปโหลด PDF</button>
+          <p class="upload-group" data-own-label hidden>เอกสารของคุณ</p>
+          <div class="doc-strip-row" data-upload-list hidden role="radiogroup" aria-label="เอกสารของคุณ"></div>
+          <p class="upload-group" data-sample-label hidden>เอกสารตัวอย่าง</p>
+          <div class="doc-strip-row" data-public-list role="radiogroup" aria-label="เลือกเอกสาร">
           </div>
         </section>
 
@@ -760,6 +784,7 @@
             <strong id="chat-document">กำลังโหลดเอกสาร</strong>
             <span class="chat-pending" id="chat-pending" role="status"></span>
           </div>
+          <button type="button" class="upload-remove" id="upload-remove" hidden>ลบ PDF</button>
           <a class="pdf-link" id="chat-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
             เปิด PDF <span aria-hidden="true">↗</span>
           </a>
@@ -815,6 +840,22 @@
     </div>
   </div>
 
+  <dialog class="upload-dialog" id="upload-dialog">
+    <h2>อัปโหลด PDF</h2>
+    <p>PDF ที่มีข้อความ · สูงสุด 5 MiB / 50 หน้า · หนึ่งไฟล์ต่อเซสชัน เก็บในหน่วยความจำ 15 นาทีเมื่อไม่มีการใช้งาน</p>
+    <form id="upload-login">
+      <label>รหัสเข้าใช้งาน <input id="upload-code" type="password" required autocomplete="off"></label>
+      <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <form id="upload-form" hidden>
+      <label class="upload-drop" id="upload-drop">เลือกหรือลาก PDF มาที่นี่
+        <input id="upload-file" type="file" accept="application/pdf,.pdf">
+      </label>
+      <button type="submit">อัปโหลด PDF</button>
+    </form>
+    <p id="upload-status" role="status" aria-live="polite"></p>
+    <button type="button" id="upload-close">ปิด</button>
+  </dialog>
   <script>
     const DOC_INFO = {};
 
@@ -841,6 +882,161 @@
     let activeRequests = 0;
     let suggestionsOpen = true;
     let publicGemini = false;
+    let uploadDoc = null, uploadSession = false, uploadBusy = false, uploadEpoch = 0;
+    let uploadExpiry = 0, uploadTimer;
+    const uploadDialog = document.getElementById("upload-dialog");
+    const uploadStatus = document.getElementById("upload-status");
+
+    function updateUploadUI() {
+      document.querySelectorAll("[data-own-label], [data-sample-label]").forEach(el => el.hidden = !uploadDoc);
+      document.getElementById("upload-login").hidden = uploadSession;
+      document.getElementById("upload-form").hidden = !uploadSession || !!uploadDoc;
+      document.getElementById("upload-remove").hidden = !DOC_INFO[currentDoc]?.uploaded;
+      document.querySelectorAll("[data-upload-list]").forEach(el => el.hidden = !uploadDoc);
+    }
+
+    function clearUpload() {
+      uploadEpoch++;
+      if (uploadDoc) {
+        const id = uploadDoc.id;
+        if (currentDoc === id) {
+          currentConversation = null;
+          currentDoc = null;
+          const fallback = Object.keys(DOC_INFO).find(key => !DOC_INFO[key].uploaded);
+          if (fallback) selectDoc(fallback);
+        }
+        for (const [key, conversation] of conversations) {
+          if (conversation.scope === id) conversations.delete(key);
+        }
+        delete DOC_INFO[id];
+        delete documentRoutes[id];
+      }
+      uploadDoc = null;
+      document.querySelectorAll("[data-upload-list]").forEach(el => el.replaceChildren());
+      updateUploadUI();
+    }
+
+    function expireUpload() {
+      clearTimeout(uploadTimer);
+      uploadSession = false;
+      uploadExpiry = 0;
+      clearUpload();
+      uploadStatus.textContent = "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง";
+    }
+
+    function checkUploadExpiry() {
+      if (uploadSession && Date.now() >= uploadExpiry) expireUpload();
+    }
+
+    async function uploadAPI(path, options = {}) {
+      checkUploadExpiry();
+      const epoch = uploadEpoch;
+      const started = Date.now();
+      const response = await fetch("/upload-beta" + path, {
+        ...options, cache: "no-store", headers: {"X-AskSarn": "beta", ...options.headers}
+      });
+      const data = await response.json().catch(() => ({}));
+      checkUploadExpiry();
+      if (epoch !== uploadEpoch) throw new Error("เซสชันเปลี่ยนแล้ว");
+      if (response.status === 401) expireUpload();
+      if (!response.ok) {
+        const error = new Error(typeof data.detail === "string" ? data.detail : "บริการไม่พร้อม");
+        error.status = response.status;
+        throw error;
+      }
+      uploadSession = true;
+      uploadExpiry = started + (data.expires_in || 900) * 1000;
+      clearTimeout(uploadTimer);
+      uploadTimer = setTimeout(expireUpload, Math.max(0, uploadExpiry - Date.now()));
+      updateUploadUI();
+      return data;
+    }
+
+    function installUpload(doc, select = false) {
+      if (!doc) { clearUpload(); return; }
+      const id = "upload:" + doc.id;
+      if (uploadDoc?.id === id && uploadDoc.revision === doc.revision) return;
+      clearUpload();
+      uploadDoc = {id, uploaded: true, key: doc.id, revision: doc.revision, name: doc.name,
+        page_count: doc.pages, url: doc.download, suggestions: [], discovery: doc.suggestions || []};
+      DOC_INFO[id] = uploadDoc;
+      documentRoutes[id] = doc.download;
+      document.querySelectorAll("[data-upload-list]").forEach(el => {
+        el.append(documentButton(uploadDoc, el.classList.contains("doc-list") ? "doc-card" : "mob-doc"));
+      });
+      updateUploadUI();
+      if (select) selectDoc(id);
+    }
+
+    async function uploadTask(action) {
+      if (uploadBusy) return;
+      uploadBusy = true;
+      uploadDialog.querySelectorAll("form button, form input").forEach(el => el.disabled = true);
+      try { await action(); } catch (error) { uploadStatus.textContent = error.message; }
+      finally {
+        uploadBusy = false;
+        uploadDialog.querySelectorAll("form button, form input").forEach(el => el.disabled = false);
+      }
+    }
+
+    document.querySelectorAll("[data-upload-open]").forEach(button => button.onclick = () => {
+      checkUploadExpiry();
+      uploadDialog.showModal();
+      updateUploadUI();
+      if (uploadDoc) uploadStatus.textContent = "มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน";
+    });
+    document.getElementById("upload-close").onclick = () => uploadDialog.close();
+    document.getElementById("upload-login").onsubmit = event => {
+      event.preventDefault();
+      uploadTask(async () => {
+        const code = document.getElementById("upload-code");
+        const payload = JSON.stringify({code: code.value});
+        code.value = "";
+        await uploadAPI("/session", {method: "POST", headers: {"Content-Type": "application/json"}, body: payload});
+        uploadStatus.textContent = "พร้อมอัปโหลด";
+      });
+    };
+
+    async function sendUpload(file) {
+      if (!file || !file.name.toLowerCase().endsWith(".pdf") || file.size > 5 * 1024 * 1024)
+        throw new Error("เลือกไฟล์ PDF ไม่เกิน 5 MiB");
+      uploadStatus.textContent = "กำลังอัปโหลดและจัดทำดัชนี…";
+      await uploadAPI("/document", {method: "POST", headers: {
+        "Content-Type": "application/pdf", "X-Filename": encodeURIComponent(file.name)}, body: file});
+      const data = await uploadAPI("/document");
+      installUpload(data.document, true);
+      document.getElementById("upload-file").value = "";
+      uploadStatus.textContent = "อ่านเอกสารสำเร็จ";
+      uploadDialog.close();
+    }
+
+    document.getElementById("upload-form").onsubmit = event => {
+      event.preventDefault();
+      uploadTask(() => sendUpload(document.getElementById("upload-file").files[0]));
+    };
+    const drop = document.getElementById("upload-drop");
+    drop.ondragover = event => { event.preventDefault(); drop.classList.add("dragging"); };
+    drop.ondragleave = () => drop.classList.remove("dragging");
+    drop.ondrop = event => {
+      event.preventDefault();
+      drop.classList.remove("dragging");
+      uploadTask(() => sendUpload(event.dataTransfer.files[0]));
+    };
+    document.getElementById("upload-remove").onclick = async () => {
+      checkUploadExpiry();
+      const doc = uploadDoc;
+      if (!doc || !confirm("ลบ PDF และประวัติแชทในแอป? ข้อมูลที่ส่งไป Gemini แล้วจะไม่ถูกลบ")) return;
+      try {
+        await uploadAPI("/document/" + doc.key, {method: "DELETE"});
+        if (uploadDoc === doc) clearUpload();
+      } catch (error) {
+        if (error.status === 404 && uploadDoc === doc) clearUpload();
+        uploadStatus.textContent = error.message;
+        if (!uploadDialog.open) uploadDialog.showModal();
+      }
+    };
+    document.addEventListener("visibilitychange", checkUploadExpiry);
+
 
     function viewportHeight() {
       return window.visualViewport ? window.visualViewport.height : window.innerHeight;
@@ -908,6 +1104,7 @@
         button.setAttribute("aria-checked", String(selected));
         button.tabIndex = selected ? 0 : -1;
       });
+      updateUploadUI();
       setSuggestionsOpen(next.suggestionsOpen);
       updatePdfLinks();
       renderSuggestions();
@@ -927,6 +1124,7 @@
       const discovery = doc.discovery || [];
       const fallback = doc.suggestions.map(question => ({ question }));
       const entries = publicGemini && discovery.length ? discovery : [...fallback, ...discovery];
+      if (doc.uploaded && !entries.length) entries.push({question: "ถามอะไรได้บ้าง?"});
       const items = entries.map(item => {
         const button = document.createElement("button");
         button.type = "button";
@@ -966,7 +1164,12 @@
       const icon = document.createElement("span");
       icon.className = "doc-icon";
       icon.setAttribute("aria-hidden", "true");
-      icon.append(makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]));
+      icon.append(makeIcon([
+        "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
+        "M14 2v6h6",
+        "M8 13h8",
+        "M8 17h5"
+      ]));
       const details = document.createElement("span");
       details.className = "doc-details";
       const title = document.createElement("span");
@@ -1000,10 +1203,10 @@
         documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));
         for (const doc of documents) {
           DOC_INFO[doc.id] = doc;
-          document.querySelector(".doc-list").append(documentButton(doc, "doc-card"));
-          document.querySelector(".doc-strip-row").append(documentButton(doc, "mob-doc"));
+          document.querySelector(".doc-list[data-public-list]").append(documentButton(doc, "doc-card"));
+          document.querySelector(".doc-strip-row[data-public-list]").append(documentButton(doc, "mob-doc"));
         }
-        selectDoc(documents[0].id);
+        if (!currentDoc) selectDoc(documents[0].id);
       } catch {
         documentRoutes = {};
         chatDocument.textContent = "โหลดเอกสารไม่สำเร็จ";
@@ -1316,8 +1519,16 @@
     }
 
     async function runQuery(question, conversation, responseEl) {
-      if (activeRequests > 0) return;
+      if (activeRequests > 0 || !DOC_INFO[conversation.scope]) return;
       const scope = conversation.scope;
+      const uploaded = DOC_INFO[scope]?.uploaded ? DOC_INFO[scope] : null;
+      if (uploaded) {
+        checkUploadExpiry();
+        if (uploadDoc !== uploaded || !confirm("ยินยอมส่งคำถามและข้อความจาก PDF ที่เกี่ยวข้องไปยัง Google Gemini? การลบไฟล์ในแอปไม่ลบข้อมูลที่ส่งไปแล้ว")) {
+          renderError(responseEl, () => runQuery(question, conversation, responseEl), "ยังไม่ได้ยินยอมส่งข้อมูล");
+          return "error";
+        }
+      }
       beginRequest(conversation);
       renderLoading(
         responseEl,
@@ -1325,6 +1536,29 @@
       );
       scrollThreadToBottom(conversation);
       try {
+        if (uploaded) {
+          const result = await uploadAPI("/ask/" + uploaded.key, {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({question, revision: uploaded.revision, cloud_consent: true})
+          });
+          if (uploadDoc !== uploaded) return "error";
+          result.evidence = (result.evidence || []).map(item => ({
+            document_id: uploaded.id, filename: uploaded.name, page: item.page,
+            excerpt: item.quote, pdf: item.download, url: item.download + "#page=" + item.page
+          }));
+          if (result.mode === "discovery") {
+            uploaded.discovery = result.suggestions || [];
+            if (currentDoc === scope) renderSuggestions();
+            return renderDiscovery(responseEl, result);
+          }
+          if (result.status !== "answered") {
+            renderInsufficient(responseEl, []);
+            return "no_evidence";
+          }
+          renderAnswer(responseEl, result.answer, result.evidence, [], "gemini");
+          scrollToResponse(responseEl);
+          return "answered";
+        }
         if (publicGemini) {
           const answer = await postJSON("/ask", { question, scope });
           if (answer.mode === "discovery") return renderDiscovery(responseEl, answer);
@@ -1363,6 +1597,8 @@
         scrollToResponse(responseEl);
         return "answered";
       } catch (error) {
+        if (uploaded && uploadDoc !== uploaded) return "error";
+        if (uploaded && error.status === 404) { clearUpload(); return "error"; }
         const message = error && error.status ? error.message : "";
         renderError(responseEl, () => runQuery(question, conversation, responseEl), message);
         return "error";
@@ -1414,6 +1650,11 @@
         if (!response.ok) throw new Error(String(response.status));
         const config = await response.json();
         publicGemini = config.public_gemini === true;
+        if (config.upload_beta) {
+          document.querySelectorAll("[data-upload-open]").forEach(button => button.hidden = false);
+          try { const data = await uploadAPI("/document"); installUpload(data.document); }
+          catch { updateUploadUI(); }
+        }
       } catch {
         publicGemini = false;
       }

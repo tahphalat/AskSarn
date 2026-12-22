@@ -164,3 +164,44 @@ def test_upload_discovery_cache_is_session_local_and_consent_gated(client, monke
     assert key in first.json()["evidence"][0]["download"]
     assert second_key in second.json()["evidence"][0]["download"]
     other.close()
+
+
+def test_integrated_metadata_filename_and_revision(client):
+    assert client.get("/config").json()["upload_beta"] is True
+    assert login(client).status_code == 200
+    headers = {**HEADERS, "Content-Type": "application/pdf", "X-Filename": "garden%20notes.pdf"}
+    assert client.post("/upload-beta/document", headers={**headers, "X-Filename": "..%2Fbad.pdf"},
+                       content=app.DEMO_PDF.read_bytes()).status_code == 415
+    result = client.post("/upload-beta/document", headers=headers, content=app.DEMO_PDF.read_bytes())
+    assert result.status_code == 200
+    doc = client.get("/upload-beta/document").json()["document"]
+    assert doc["name"] == "garden notes.pdf"
+    assert doc["pages"] == 2
+    assert doc["suggestions"] == []
+    assert all(item["id"] != doc["id"] for item in client.get("/documents").json())
+    assert client.get(doc["download"]).content == app.DEMO_PDF.read_bytes()
+    assert client.post("/upload-beta/ask/" + doc["id"], headers=HEADERS,
+                       json={"question": "test", "revision": "stale", "cloud_consent": True}).status_code == 404
+
+
+def test_uploaded_cross_language_grounding(client, monkeypatch):
+    from tests.discovery_fixture import synthetic_pdf
+    assert login(client).status_code == 200
+    result = upload(client, synthetic_pdf()).json()
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    def post(body, **kwargs):
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        candidate = data["candidates"][0]
+        quote = "Water seedlings every Monday and Thursday."
+        assert quote in candidate["text"]
+        proposal = dict(status="answered", answer="วันจันทร์และพฤหัสบดี", evidence=[
+            dict(candidate_id=candidate["candidate_id"], quote=quote)])
+        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
+    monkeypatch.setattr(gemini, "post", post)
+    answer = client.post("/upload-beta/ask/" + result["id"], headers=HEADERS,
+                         json={"question": "รดน้ำต้นกล้าวันไหน", "cloud_consent": True})
+    assert answer.json()["status"] == "answered"
+    assert answer.json()["evidence"][0]["page"] == 1

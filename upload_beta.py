@@ -9,6 +9,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from time import monotonic
+from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -63,17 +64,29 @@ def hosted():
     return bool(os.getenv("RENDER")) or os.getenv("ASKSARN_UPLOAD_HOSTED") == "1"
 
 
+def sandbox_command():
+    """Hosted parsing needs isolated mounts, network, PID and user namespaces."""
+    return ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
+            "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
+            "--ro-bind-try", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev",
+            "--tmpfs", "/tmp", "--dir", "/work",
+            "--ro-bind", str(private.ROOT / "pdf_worker.py"), "/work/pdf_worker.py",
+            "--ro-bind", str(private.ROOT / "ingest.py"), "/work/ingest.py",
+            "--chdir", "/work"]
+
+
 def isolated():
-    # Fail closed on hosted systems unless network namespaces are available.
     if not hosted():
         return True
     if os.getenv("ASKSARN_UPLOAD_SANDBOX_READY") != "1":
         return False
-    if sys.platform != "linux" or not shutil.which("unshare"):
+    if sys.platform != "linux" or not shutil.which("bwrap"):
         return False
     try:
-        return subprocess.run(["unshare", "--net", "--", "true"], timeout=3,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+        return subprocess.run([*sandbox_command(), sys.executable, "-B", "-c",
+                               "import pypdf, ingest; import os; assert not os.path.exists('/app')"],
+                              timeout=3, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
 
@@ -166,7 +179,8 @@ async def metadata(request: Request):
     key = session.document_id
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
                          "pages": doc.page_count, "size": len(doc.data),
-                         "download": f"/upload-beta/files/{key}/{doc.revision}"},
+                         "download": f"/upload-beta/files/{key}/{doc.revision}",
+                         "suggestions": discovery_result(doc, key, doc.discovery)["suggestions"] if doc.discovery else []},
             "expires_in": TTL}
 
 
@@ -175,6 +189,10 @@ async def upload(request: Request):
     store, token, session = current(request)
     if session.doc is not None:
         raise HTTPException(409, "กรุณาลบเอกสารเดิมก่อน")
+    name = unquote(request.headers.get("x-filename", "uploaded.pdf"))
+    if (not name.lower().endswith(".pdf") or len(name) > 160 or not name.isprintable()
+            or "/" in name or chr(92) in name):
+        raise HTTPException(415, "ชื่อไฟล์ PDF ไม่ถูกต้อง")
     if request.headers.get("content-type") != "application/pdf":
         raise HTTPException(415, "รองรับ PDF เท่านั้น")
     if store.uploads >= 1 or store.reserved + sum(len(s.doc.data) for s in store.sessions.values() if s.doc) + private.LIMIT > MAX_BYTES:
@@ -187,7 +205,7 @@ async def upload(request: Request):
             raise HTTPException(422, "รูปแบบ PDF ไม่สมบูรณ์")
         if not await run_in_threadpool(isolated):
             raise HTTPException(503, "Hosted parser isolation unavailable")
-        doc = await run_in_threadpool(parse_worker, data, hosted())
+        doc = await run_in_threadpool(parse_worker, data, hosted(), name)
         store.clean()
         if store.sessions.get(token) is not session or session.doc is not None:
             raise HTTPException(401, "เซสชันหมดอายุ")
@@ -199,12 +217,12 @@ async def upload(request: Request):
         store.reserved -= private.LIMIT
 
 
-def parse_worker(data, network_isolated):
+def parse_worker(data, network_isolated, filename="uploaded.pdf"):
     # Give the child a minimal environment. Hosted workers also require a
     # network namespace. Resource limits are enforced by pdf_worker.py.
     command = [sys.executable, "-B", str(private.ROOT / "pdf_worker.py")]
     if network_isolated:
-        command = ["unshare", "--net", "--", *command]
+        command = [*sandbox_command(), sys.executable, "-B", "/work/pdf_worker.py"]
     environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR")
                    if key in os.environ}
     try:
@@ -216,7 +234,7 @@ def parse_worker(data, network_isolated):
             raise HTTPException(422, output["error"])
         from ingest import Page
         from catalog import index
-        return index("uploaded.pdf", data, [Page(i, t) for i, t in enumerate(output["pages"], 1)])
+        return index(filename, data, [Page(i, t) for i, t in enumerate(output["pages"], 1)])
     except subprocess.TimeoutExpired:
         raise HTTPException(408, "อ่าน PDF เกินเวลาที่กำหนด") from None
     except (OSError, ValueError, subprocess.SubprocessError, KeyError):
@@ -248,6 +266,8 @@ async def ask(key: str, request: Request):
         question = payload["question"].strip()
     except (ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(422, "กรุณาระบุคำถาม") from None
+    if payload.get("revision", doc.revision) != doc.revision:
+        raise HTTPException(404, "Document revision changed")
     if not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
         raise HTTPException(422, "กรุณาระบุคำถามและยินยอมส่งข้อมูลไป Google")
     store.clean()
@@ -268,7 +288,7 @@ async def ask(key: str, request: Request):
                 if is_discovery:
                     proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True)
                 else:
-                    result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True)
+                    result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True, fallback_pages=True)
         except public_gemini.LimitError as error:
             raise HTTPException(429, "ถึงขีดจำกัด Gemini", headers={"Retry-After": str(error.retry_after)}) from None
         store.clean()
