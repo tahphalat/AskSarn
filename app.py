@@ -310,6 +310,7 @@ def documents(request: Request):
         {"id": key, "filename": doc.filename,
          **{k: v for k, v in request.app.state.registry[key].items() if k != "path"},
          "url": f"/documents/{key}/{doc.revision}",
+         "pages": len(doc.records) + len(doc.warnings),
          "discovery": discovery.response(doc, key, doc.discovery,
                                          legacy=request.app.state.discovery[key])["suggestions"]}
         for key, doc in request.app.state.docs.items()

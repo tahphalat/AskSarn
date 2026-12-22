@@ -133,21 +133,28 @@
       width: 100%;
       min-height: 50px;
       padding: 8px 12px;
-      border: 1px solid transparent;
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
-      background: transparent;
+      background: var(--card);
       color: var(--ink);
       text-align: left;
       cursor: pointer;
     }
-    .doc-card:hover { background: var(--card); border-color: var(--line); }
+    .doc-card:hover { background: #F1F4F8; border-color: var(--focus); }
     .doc-card[aria-checked="true"] {
       border-color: var(--ink);
       background: #EAF1FF;
     }
     .doc-icon { display: flex; align-items: center; flex: 0 0 auto; color: var(--muted); }
     .doc-icon svg { width: 20px; height: 20px; }
+    .doc-details { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
     .doc-name { font-size: 14px; line-height: 1.45; font-weight: 500; overflow-wrap: anywhere; }
+    .doc-pages { font-size: 12px; line-height: 1.35; color: var(--muted); }
+    .doc-indicator { flex: 0 0 auto; display: flex; align-items: center; color: var(--muted); }
+    .doc-indicator svg { width: 16px; height: 16px; }
+    [data-doc][aria-checked="true"] .doc-indicator { color: var(--ink); }
+    .doc-check, [data-doc][aria-checked="true"] .doc-chevron { display: none; }
+    [data-doc][aria-checked="true"] .doc-check { display: block; }
     .doc-card[aria-checked="true"] .doc-name { font-weight: 600; }
 
     .chat {
@@ -182,8 +189,9 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
-      min-height: 44px;
-      padding: 8px 10px;
+      min-height: 52px;
+      position: relative;
+      padding: 5px 8px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       background: var(--card);
@@ -193,7 +201,7 @@
       cursor: pointer;
     }
     .mob-doc[aria-checked="true"] {
-      padding: 7px 9px;
+      padding: 4px 7px;
       border: 2px solid var(--ink);
       background: #EAF1FF;
       font-weight: 600;
@@ -205,11 +213,13 @@
       color: var(--muted);
     }
     .mob-doc[aria-checked="true"] svg { color: var(--ink); }
-    .mob-doc span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .mob-doc:hover { border-color: var(--focus); background: #F1F4F8; }
+    .mob-doc[aria-checked="true"]:hover { background: #EAF1FF; }
+    .mob-doc .doc-name { font-size: 12px; }
+    .mob-doc .doc-pages { font-size: 11px; padding-right: 14px; }
+    .mob-doc .doc-icon { display: none; }
+    .mob-doc .doc-indicator { position: absolute; bottom: 6px; right: 8px; }
+    .mob-doc .doc-indicator svg { width: 12px; height: 12px; }
 
     .chat-header {
       display: flex;
@@ -732,7 +742,7 @@
     <div class="workspace">
       <aside class="sidebar" aria-label="เลือกเอกสาร">
         <div>
-          <h2 class="sidebar-title">เอกสาร</h2>
+          <h2 class="sidebar-title">เลือกเอกสาร</h2>
         </div>
         <div class="doc-list" role="radiogroup" aria-label="เลือกเอกสาร">
         </div>
@@ -740,7 +750,7 @@
 
       <main class="chat">
         <section class="doc-strip" aria-label="เลือกเอกสารแบบย่อ">
-          <span class="doc-strip-label">เอกสาร</span>
+          <span class="doc-strip-label">เลือกเอกสาร</span>
           <div class="doc-strip-row" role="radiogroup" aria-label="เลือกเอกสาร">
           </div>
         </section>
@@ -947,6 +957,38 @@
       updateSendState();
     }
 
+    function documentButton(doc, className) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.dataset.doc = doc.id;
+      button.setAttribute("role", "radio");
+      const icon = document.createElement("span");
+      icon.className = "doc-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.append(makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]));
+      const details = document.createElement("span");
+      details.className = "doc-details";
+      const title = document.createElement("span");
+      title.className = "doc-name";
+      title.textContent = doc.name;
+      const pages = document.createElement("span");
+      pages.className = "doc-pages";
+      pages.textContent = doc.pages + " หน้า";
+      details.append(title, pages);
+      const indicator = document.createElement("span");
+      indicator.className = "doc-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      const chevron = makeIcon(["m9 18 6-6-6-6"]);
+      chevron.classList.add("doc-chevron");
+      const check = makeIcon(["m5 12 4 4L19 6"]);
+      check.classList.add("doc-check");
+      indicator.append(chevron, check);
+      button.append(icon, details, indicator);
+      button.addEventListener("click", () => selectDoc(doc.id));
+      return button;
+    }
+
     async function loadDocumentRoutes() {
       try {
         const response = await fetch("/documents", { headers: { Accept: "application/json" } });
@@ -955,29 +997,8 @@
         documentRoutes = Object.fromEntries(documents.map(doc => [doc.id, doc.url]));
         for (const doc of documents) {
           DOC_INFO[doc.id] = doc;
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "doc-card";
-          card.dataset.doc = doc.id;
-          card.setAttribute("role", "radio");
-          const icon = document.createElement("span");
-          icon.className = "doc-icon";
-          icon.setAttribute("aria-hidden", "true");
-          icon.append(makeIcon(["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6"]));
-          const title = document.createElement("span");
-          title.className = "doc-name";
-          title.textContent = doc.name;
-          card.append(icon, title);
-          card.addEventListener("click", () => selectDoc(doc.id));
-          document.querySelector(".doc-list").append(card);
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "mob-doc";
-          button.dataset.doc = doc.id;
-          button.setAttribute("role", "radio");
-          button.textContent = doc.name;
-          button.addEventListener("click", () => selectDoc(doc.id));
-          document.querySelector(".doc-strip-row").append(button);
+          document.querySelector(".doc-list").append(documentButton(doc, "doc-card"));
+          document.querySelector(".doc-strip-row").append(documentButton(doc, "mob-doc"));
         }
         selectDoc(documents[0].id);
       } catch {

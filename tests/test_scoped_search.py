@@ -52,6 +52,7 @@ def test_document_metadata_lists_current_pdf_routes(client):
     for doc in documents:
         assert doc["filename"] == app.document_registry()[doc["id"]]["path"].name
         assert doc["name"] and doc["description"] and doc["suggestions"]
+        assert doc["pages"] == len(PdfReader(app.document_registry()[doc["id"]]["path"]).pages)
         assert doc["url"].startswith(f"/documents/{doc['id']}/")
         assert client.get(doc["url"]).status_code == 200
 

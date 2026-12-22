@@ -36,12 +36,21 @@ async function check(browser, width, height) {
     assert.equal(response.status(), 200);
     assert.equal(response.headers()["content-type"], "application/pdf");
   }
+  await page.locator('[data-doc="japanese-cookbook"][aria-checked="true"]:visible').waitFor();
   assert(await send.isDisabled());
   const empty = await page.locator(".empty-state").boundingBox();
   const conversation = await page.locator(".thread").boundingBox();
-  assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12);
+  assert(Math.abs(empty.y + empty.height / 2 - conversation.y - conversation.height / 2) <= 12, JSON.stringify({empty, conversation}));
   await visibleSend();
   await page.locator('[data-doc="japanese-cookbook"][aria-checked="true"]:visible').waitFor();
+  const catalogRows = await (await page.request.get(base + "/documents")).json();
+  for (const doc of catalogRows) {
+    const row = page.locator(`[data-doc="${doc.id}"]:visible`);
+    assert.equal(await row.locator(".doc-pages").innerText(), doc.pages + " หน้า");
+    assert(await row.locator(doc.id === "japanese-cookbook" ? ".doc-check" : ".doc-chevron").isVisible());
+  }
+  assert.equal(await page.locator(".sidebar-title").textContent(), "เลือกเอกสาร");
+  assert.equal(await page.getByText("เอกสารตัวอย่าง", {exact:true}).count(), 0);
   const toggle = page.locator("#suggestions-toggle");
   assert.equal(await toggle.getAttribute("aria-expanded"), "true");
   assert((await toggle.boundingBox()).height >= 44);
@@ -51,6 +60,7 @@ async function check(browser, width, height) {
   await page.locator('[data-doc="japanese-cookbook"]:visible').focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.locator('[data-doc="coffee-machine-manual"]:visible').getAttribute("aria-checked"), "true");
+  assert(await page.locator('[data-doc="coffee-machine-manual"]:visible .doc-check').isVisible());
   await travel.click();
   await submit("ยื่นคำขอเบิกภายในกี่วัน");
   assert.equal(await toggle.getAttribute("aria-expanded"), "false");
