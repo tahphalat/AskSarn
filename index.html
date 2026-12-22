@@ -840,7 +840,7 @@
         <section class="composer-region" aria-label="ช่องถามคำถาม">
           <div class="composer-inner">
             <p class="mode-notice" id="mode-notice" role="note" hidden>
-              เมื่อใช้ Gemini คำถามและข้อความจาก PDF ที่เกี่ยวข้องจะถูกส่งไปยัง Google กรุณาอย่ากรอกข้อมูลส่วนบุคคล
+              เมื่อใช้ Gemini คำถามและข้อความที่เกี่ยวข้องจะถูกส่งไป Google การค้นหาคำถามแนะนำอาจส่ง PDF ทั้งไฟล์
             </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
@@ -879,10 +879,6 @@
       </button>
     </div>
     <div class="upload-dialog-body">
-      <form id="upload-login">
-        <label>รหัสเข้าใช้งาน <input id="upload-code" type="password" required autocomplete="off"></label>
-        <button class="upload-primary" type="submit">เข้าสู่ระบบ</button>
-      </form>
       <form id="upload-form" hidden>
         <div class="upload-drop" id="upload-drop">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"></path></svg>
@@ -898,6 +894,39 @@
     <div class="upload-footer">
       <button class="upload-secondary" type="button" id="upload-cancel">ยกเลิก</button>
       <button class="upload-primary" type="submit" form="upload-form" id="upload-submit" disabled hidden>อัปโหลด</button>
+    </div>
+  </dialog>
+  <dialog class="upload-dialog" id="delete-upload-dialog" aria-labelledby="delete-upload-title">
+    <div class="upload-dialog-header">
+      <h2 id="delete-upload-title">ลบเอกสาร PDF</h2>
+      <button class="upload-icon-button" type="button" id="delete-upload-close" aria-label="ปิด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="upload-dialog-body">
+      <p>ต้องการลบ <strong id="delete-upload-name"></strong> และประวัติแชทของเอกสารนี้หรือไม่?</p>
+      <p class="upload-notice">ข้อมูลที่ส่งไป Gemini แล้วจะไม่ถูกลบ</p>
+    </div>
+    <div class="upload-footer">
+      <button class="upload-secondary" type="button" id="delete-upload-cancel" autofocus>ยกเลิก</button>
+      <button class="upload-primary" type="button" id="delete-upload-confirm">ลบเอกสาร</button>
+    </div>
+  </dialog>
+  <dialog class="upload-dialog" id="gemini-consent-dialog" aria-labelledby="gemini-consent-title" aria-describedby="gemini-consent-description">
+    <div class="upload-dialog-header">
+      <h2 id="gemini-consent-title">ยืนยันการใช้งาน Gemini</h2>
+      <button class="upload-icon-button" type="button" id="gemini-consent-close" aria-label="ปิด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="upload-dialog-body" id="gemini-consent-description">
+      <p>AskSarn ใช้ Google Gemini เพื่ออ่านเอกสารและตอบคำถามของคุณ</p>
+      <p>คำถามและข้อความที่เกี่ยวข้องจะถูกส่งไป Google การค้นหาคำถามแนะนำอาจส่ง PDF ทั้งไฟล์</p>
+      <p class="upload-notice">การลบไฟล์ใน AskSarn ไม่ลบข้อมูลที่ส่งไปแล้ว ความยินยอมมีผลเฉพาะเอกสารที่เลือกในครั้งนี้</p>
+    </div>
+    <div class="upload-footer">
+      <button class="upload-secondary" type="button" id="gemini-consent-cancel" autofocus>ยกเลิก</button>
+      <button class="upload-primary" type="button" id="gemini-consent-confirm">ยินยอมและดำเนินการต่อ</button>
     </div>
   </dialog>
   <script>
@@ -926,6 +955,26 @@
     let activeRequests = 0;
     let suggestionsOpen = true;
     let publicGemini = false;
+    const geminiConsentDialog = document.getElementById("gemini-consent-dialog");
+    document.getElementById("gemini-consent-close").onclick = () => geminiConsentDialog.close("cancel");
+    document.getElementById("gemini-consent-cancel").onclick = () => geminiConsentDialog.close("cancel");
+    document.getElementById("gemini-consent-confirm").onclick = () => geminiConsentDialog.close("accept");
+
+    async function confirmUploadGemini(doc) {
+      const consentKey = "asksarn-upload-gemini-consent-v2:" + doc.key + ":" + doc.revision;
+      if (doc.geminiConsent) return true;
+      try { if (sessionStorage.getItem(consentKey) === "yes") return true; } catch {}
+      geminiConsentDialog.returnValue = "cancel";
+      const accepted = await new Promise(resolve => {
+        geminiConsentDialog.addEventListener("close", () => resolve(geminiConsentDialog.returnValue === "accept"), {once: true});
+        geminiConsentDialog.showModal();
+      });
+      if (!accepted) return false;
+      if (uploadDoc !== doc) return false;
+      doc.geminiConsent = true;
+      try { sessionStorage.setItem(consentKey, "yes"); } catch {}
+      return true;
+    }
     let uploadDoc = null, uploadSession = false, uploadBusy = false, uploadEpoch = 0;
     let uploadExpiry = 0, uploadTimer;
     const uploadDialog = document.getElementById("upload-dialog");
@@ -992,7 +1041,6 @@
 
     function updateUploadUI() {
       document.querySelectorAll("[data-own-label], [data-sample-label]").forEach(el => el.hidden = !uploadDoc);
-      document.getElementById("upload-login").hidden = uploadSession;
       document.getElementById("upload-form").hidden = !uploadSession || !!uploadDoc;
       updateUploadSubmit();
       document.querySelectorAll("[data-upload-list]").forEach(el => el.hidden = !uploadDoc);
@@ -1026,7 +1074,7 @@
       uploadExpiry = 0;
       resetUploadFile();
       clearUpload();
-      setUploadStatus(hadSession ? "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง" : "กรอกรหัสเพื่อเริ่มเซสชัน", hadSession);
+      setUploadStatus(hadSession ? "เซสชันหมดอายุ กรุณาเปิดหน้าต่างอัปโหลดอีกครั้ง" : "พร้อมเริ่มเซสชันอัปโหลด", hadSession);
     }
 
     function checkUploadExpiry() {
@@ -1075,7 +1123,7 @@
         remove.dataset.uploadDelete = "";
         remove.setAttribute("aria-label", "ลบ PDF " + doc.name);
         remove.append(makeIcon(["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13", "M10 11v5", "M14 11v5"]));
-        remove.onclick = deleteUpload;
+        remove.onclick = openDeleteUpload;
         row.append(documentButton(uploadDoc, el.classList.contains("doc-list") ? "doc-card" : "mob-doc"), remove);
         el.append(row);
       });
@@ -1103,9 +1151,9 @@
       if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
       else if (uploadSession || !uploadStatus.textContent) setUploadStatus("");
       uploadDialog.showModal();
-      if (!uploadSession) document.getElementById("upload-code").focus();
-      else {
+      {
         uploadTask(async () => {
+          if (!uploadSession) await uploadAPI("/session", {method: "POST"});
           const data = await uploadAPI("/document");
           installUpload(data.document);
           if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
@@ -1119,18 +1167,6 @@
     uploadDialog.addEventListener("cancel", event => { if (uploadBusy) event.preventDefault(); });
     uploadDialog.addEventListener("close", resetUploadFile);
     uploadFileInput.addEventListener("change", () => selectUploadFile(uploadFileInput.files[0]));
-    document.getElementById("upload-login").onsubmit = event => {
-      event.preventDefault();
-      uploadTask(async () => {
-        const code = document.getElementById("upload-code");
-        const payload = JSON.stringify({code: code.value});
-        code.value = "";
-        await uploadAPI("/session", {method: "POST", headers: {"Content-Type": "application/json"}, body: payload});
-        setUploadStatus("เลือกไฟล์ PDF เพื่อเริ่มอัปโหลด");
-        requestAnimationFrame(() => { if (uploadDialog.open && uploadSession) uploadFileInput.focus(); });
-      });
-    };
-
     async function sendUpload(file) {
       if (uploadDoc || !file || !uploadSession) return;
       setUploadStatus("กำลังอัปโหลด PDF…");
@@ -1157,10 +1193,22 @@
       drop.classList.remove("dragging");
       if (!uploadBusy) selectUploadFile(event.dataTransfer.files[0]);
     };
-    async function deleteUpload() {
+    const deleteUploadDialog = document.getElementById("delete-upload-dialog");
+    let pendingDeleteDoc = null;
+    function openDeleteUpload() {
       checkUploadExpiry();
-      const doc = uploadDoc;
-      if (!doc || !confirm("ลบ PDF และประวัติแชทในแอป? ข้อมูลที่ส่งไป Gemini แล้วจะไม่ถูกลบ")) return;
+      if (!uploadDoc) return;
+      pendingDeleteDoc = uploadDoc;
+      document.getElementById("delete-upload-name").textContent = uploadDoc.name;
+      deleteUploadDialog.showModal();
+    }
+    document.getElementById("delete-upload-close").onclick = () => deleteUploadDialog.close();
+    document.getElementById("delete-upload-cancel").onclick = () => deleteUploadDialog.close();
+    document.getElementById("delete-upload-confirm").onclick = async () => {
+      const doc = pendingDeleteDoc;
+      deleteUploadDialog.close();
+      checkUploadExpiry();
+      if (!doc || doc !== uploadDoc) return;
       try {
         await uploadAPI("/document/" + doc.key, {method: "DELETE"});
         if (uploadDoc === doc) clearUpload();
@@ -1169,7 +1217,7 @@
         setUploadStatus(error.message, true);
         if (!uploadDialog.open) uploadDialog.showModal();
       }
-    }
+    };
     document.addEventListener("visibilitychange", checkUploadExpiry);
 
 
@@ -1269,8 +1317,7 @@
         discover.disabled = activeRequests > 0;
         discover.onclick = () => {
           if (activeRequests > 0 || DOC_INFO[currentDoc] !== doc) return;
-          fillQuestion("ถามอะไรได้บ้าง?");
-          submitQuestion("ถามอะไรได้บ้าง?");
+          submitQuestion("ถามอะไรได้บ้าง?", { preserveDraft: true });
         };
         suggestionList.replaceChildren(discover);
         return;
@@ -1280,7 +1327,11 @@
         button.type = "button";
         button.className = "suggestion-chip";
         button.textContent = item.question;
-        button.addEventListener("click", () => fillQuestion(item.question));
+        button.disabled = activeRequests > 0;
+        button.addEventListener("click", () => {
+          if (activeRequests > 0 || DOC_INFO[currentDoc] !== doc) return;
+          submitQuestion(item.question, { preserveDraft: true });
+        });
         if (!item.url) return button;
         const row = document.createElement("span");
         row.className = "discovery-item";
@@ -1295,14 +1346,6 @@
         return row;
       });
       suggestionList.replaceChildren(...items);
-    }
-
-    function fillQuestion(text) {
-      questionInput.value = text;
-      rememberDraft();
-      questionInput.focus();
-      questionInput.setSelectionRange(text.length, text.length);
-      updateSendState();
     }
 
     function documentButton(doc, className) {
@@ -1379,7 +1422,7 @@
 
     function updateSendState() {
       sendBtn.disabled = activeRequests > 0 || !currentDoc || !questionInput.value.trim();
-      document.querySelectorAll("[data-discover-upload]").forEach(button => button.disabled = activeRequests > 0);
+      suggestionList.querySelectorAll(".suggestion-chip").forEach(button => button.disabled = activeRequests > 0);
       threadInner.querySelectorAll(".retry-btn").forEach(button => {
         button.disabled = activeRequests > 0;
       });
@@ -1675,10 +1718,12 @@
       const uploaded = DOC_INFO[scope]?.uploaded ? DOC_INFO[scope] : null;
       if (uploaded) {
         checkUploadExpiry();
-        if (uploadDoc !== uploaded || !confirm("ยินยอมส่งคำถามและข้อความจาก PDF ที่เกี่ยวข้องไปยัง Google Gemini? การลบไฟล์ในแอปไม่ลบข้อมูลที่ส่งไปแล้ว")) {
+        if (uploadDoc !== uploaded || !await confirmUploadGemini(uploaded)) {
           renderError(responseEl, () => runQuery(question, conversation, responseEl), "ยังไม่ได้ยินยอมส่งข้อมูล");
           return "error";
         }
+        checkUploadExpiry();
+        if (uploadDoc !== uploaded) return "error";
       }
       beginRequest(conversation);
       renderLoading(
@@ -1690,7 +1735,7 @@
         if (uploaded) {
           const result = await uploadAPI("/ask/" + uploaded.key, {
             method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({question, revision: uploaded.revision, cloud_consent: true})
+            body: JSON.stringify({question, revision: uploaded.revision, cloud_consent: true, pdf_consent: true})
           });
           if (uploadDoc !== uploaded) return "error";
           result.evidence = (result.evidence || []).map(item => ({
@@ -1773,12 +1818,11 @@
       return { turn, response };
     }
 
-    async function submitQuestion(question) {
+    async function submitQuestion(question, { preserveDraft = false } = {}) {
       if (!question || activeRequests > 0) return;
       const conversation = currentConversation;
       if (!conversation) return;
       if (emptyState.isConnected) emptyState.remove();
-      const firstQuestion = conversation.turns.length === 0;
       const { turn, response } = createTurn(question);
       turn.dataset.scope = conversation.scope;
       conversation.turns.push(turn);
@@ -1786,9 +1830,8 @@
       const draft = questionInput.value;
       conversation.draft = draft;
       const revision = conversation.draftRevision;
-      if (firstQuestion) setSuggestionsOpen(false);
       const outcome = await runQuery(question, conversation, response);
-      if (outcome !== "error" && conversation.draftRevision === revision && conversation.draft === draft) {
+      if (!preserveDraft && outcome !== "error" && conversation.draftRevision === revision && conversation.draft === draft) {
         conversation.draft = "";
         if (currentConversation === conversation) questionInput.value = "";
       }

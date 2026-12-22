@@ -1,6 +1,5 @@
 """Restricted, memory-only public upload beta. Single-process deployment."""
 import asyncio
-import hmac
 import json
 import os
 import secrets
@@ -57,7 +56,7 @@ class BetaStore:
 
 
 def enabled():
-    return os.getenv("ASKSARN_UPLOAD_BETA") == "1" and bool(os.getenv("ASKSARN_UPLOAD_CODE", "").strip())
+    return os.getenv("ASKSARN_UPLOAD_BETA") == "1"
 
 
 def hosted():
@@ -154,12 +153,6 @@ async def login(request: Request):
     if len(store.login_hits) >= 20:
         raise HTTPException(429, "กรุณาลองใหม่ภายหลัง")
     store.login_hits.append(now)
-    try:
-        code = json.loads(await read_body(request, 1024)).get("code", "")
-    except (ValueError, AttributeError):
-        raise HTTPException(422) from None
-    if not isinstance(code, str) or not hmac.compare_digest(code.encode(), os.environ["ASKSARN_UPLOAD_CODE"].strip().encode()):
-        raise HTTPException(403, "รหัสเข้าใช้งานไม่ถูกต้อง")
     if len(store.sessions) >= MAX_SESSIONS:
         raise HTTPException(429, "เซสชันเต็ม กรุณาลองใหม่ภายหลัง")
     token = secrets.token_urlsafe(32)
@@ -284,20 +277,36 @@ async def ask(key: str, request: Request):
     session.calls += 1
     try:
         try:
-            with request.app.state.public_limiter.generation(token):
-                if is_discovery:
-                    proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True)
-                else:
-                    result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True, fallback_pages=True)
+            limiter = request.app.state.public_limiter
+            if is_discovery:
+                proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
+                                                   generation=limiter.generation(token),
+                                                   include_pdf=payload.get("pdf_consent") is True)
+                if proposal is None and payload.get("pdf_consent") is True:
+                    # Keep the discovery response format when PDF input fails.
+                    proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
+                                                       generation=limiter.generation(token))
+                if proposal is None:
+                    # Some PDFs cannot yield the stricter discovery schema. Use
+                    # the normal grounded answer path with an explicit request.
+                    result = await run_in_threadpool(
+                        gemini.ask, "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร",
+                        doc, consent=True, public=True, fallback_pages=True,
+                        generation=limiter.generation(token))
+            else:
+                result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True,
+                                                 fallback_pages=True, generation=limiter.generation(token))
         except public_gemini.LimitError as error:
             raise HTTPException(429, "ถึงขีดจำกัด Gemini", headers={"Retry-After": str(error.retry_after)}) from None
         store.clean()
         if store.sessions.get(token) is not session or session.doc is not doc:
             raise HTTPException(404, "เอกสารถูกลบหรือเซสชันหมดอายุ")
-        if is_discovery:
+        if is_discovery and proposal is not None:
             return discovery_result(doc, key, proposal)
         if result["status"] == "error":
             raise HTTPException(503, "Gemini ไม่พร้อมใช้งานชั่วคราว")
+        if is_discovery and result["status"] != "answered":
+            raise HTTPException(503, "Gemini ยังสร้างคำถามแนะนำที่ตรวจสอบหลักฐานได้ไม่สำเร็จ กรุณาลองอีกครั้ง")
         url = f"/upload-beta/files/{key}/{doc.revision}"
         return {"status": result["status"], "answer": result["answer"],
                 "evidence": [{"page": e["page_number"], "quote": e["quote"],

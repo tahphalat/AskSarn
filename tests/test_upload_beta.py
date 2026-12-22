@@ -17,7 +17,7 @@ def client(monkeypatch):
     monkeypatch.delenv("ASKSARN_UPLOAD_HOSTED", raising=False)
     monkeypatch.delenv("ASKSARN_UPLOAD_ORIGIN", raising=False)
     monkeypatch.setenv("ASKSARN_UPLOAD_BETA", "1")
-    monkeypatch.setenv("ASKSARN_UPLOAD_CODE", "test-code")
+    monkeypatch.delenv("ASKSARN_UPLOAD_CODE", raising=False)
     monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "0")
     monkeypatch.setattr(gemini, "HTTPSConnection", lambda *a, **k: pytest.fail("Network disabled"))
     with TestClient(app.app) as client:
@@ -25,7 +25,7 @@ def client(monkeypatch):
 
 
 def login(client):
-    return client.post("/upload-beta/session", headers=HEADERS, json={"code": "test-code"})
+    return client.post("/upload-beta/session", headers=HEADERS)
 
 
 def upload(client, data=None):
@@ -148,11 +148,15 @@ def test_upload_discovery_cache_is_session_local_and_consent_gated(client, monke
         "content": {"parts": [{"text": json.dumps(proposal)}]}}]}).encode()))
     monkeypatch.setattr(gemini, "post", provider)
     path = "/upload-beta/ask/" + key
-    payload = {"question": "เอกสารนี้เกี่ยวกับอะไร", "cloud_consent": True}
+    payload = {"question": "เอกสารนี้เกี่ยวกับอะไร", "cloud_consent": True, "pdf_consent": True}
     first = client.post(path, headers=HEADERS, json=payload)
     assert first.json()["status"] == "answered"
     assert client.post(path, headers=HEADERS, json=payload).json() == first.json()
     assert provider.call_count == 1
+    import base64
+    parts = provider.call_args.args[0]["contents"][0]["parts"]
+    assert parts[1]["inlineData"]["mimeType"] == "application/pdf"
+    assert base64.b64decode(parts[1]["inlineData"]["data"]) == data
     assert client.post(path, headers=HEADERS, json=dict(payload, cloud_consent=False)).status_code == 422
     other = TestClient(app.app)
     assert login(other).status_code == 200
@@ -205,3 +209,68 @@ def test_uploaded_cross_language_grounding(client, monkeypatch):
                          json={"question": "รดน้ำต้นกล้าวันไหน", "cloud_consent": True})
     assert answer.json()["status"] == "answered"
     assert answer.json()["evidence"][0]["page"] == 1
+
+
+def test_upload_discovery_falls_back_to_grounded_gemini(client, monkeypatch):
+    from tests.discovery_fixture import synthetic_pdf
+
+    assert login(client).status_code == 200
+    key = upload(client, synthetic_pdf()).json()["id"]
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    calls = []
+
+    def post(body, **kwargs):
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        calls.append(data)
+        if len(calls) == 1:
+            assert "inlineData" in body["contents"][0]["parts"][1]
+            return 503, b'{}'
+        assert len(body["contents"][0]["parts"]) == 1
+        claim = dict(text="การรดน้ำต้นกล้า", page=1, quote="Water seedlings every Monday and Thursday.")
+        proposal = dict(overview=claim, topics=[claim], questions=[dict(claim, text="รดน้ำวันไหน"),
+                        dict(claim, page=99, text="คำถามที่ไม่มีหลักฐาน")])
+        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
+
+    monkeypatch.setattr(gemini, "post", post)
+    response = client.post("/upload-beta/ask/" + key, headers=HEADERS,
+                           json={"question": "ถามอะไรได้บ้าง?", "cloud_consent": True, "pdf_consent": True})
+    assert len(calls) == 2
+    assert response.status_code == 200
+    assert response.json()["status"] == "answered"
+    assert response.json()["mode"] == "discovery"
+    assert len(response.json()["suggestions"]) == 1
+    assert response.json()["evidence"][0]["page"] == 1
+
+
+def test_upload_discovery_can_answer_when_both_structured_attempts_fail(client, monkeypatch):
+    from tests.discovery_fixture import synthetic_pdf
+
+    assert login(client).status_code == 200
+    key = upload(client, synthetic_pdf()).json()["id"]
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    calls = []
+
+    def post(body, **kwargs):
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        calls.append(data)
+        if len(calls) <= 2:
+            return 200, b'{}'
+        assert "ตัวอย่างคำถาม" in data["question"]
+        candidate = data["candidates"][0]
+        proposal = dict(status="answered", answer="รดน้ำต้นกล้าวันไหนได้บ้าง?", evidence=[
+            dict(candidate_id=candidate["candidate_id"], quote="Water seedlings every Monday and Thursday.")])
+        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
+
+    monkeypatch.setattr(gemini, "post", post)
+    response = client.post("/upload-beta/ask/" + key, headers=HEADERS,
+                           json={"question": "ถามอะไรได้บ้าง?", "cloud_consent": True, "pdf_consent": True})
+    assert len(calls) == 3
+    assert response.status_code == 200
+    assert response.json()["status"] == "answered"
+    assert response.json()["evidence"][0]["page"] == 1
