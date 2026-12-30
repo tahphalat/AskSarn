@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"claims\": [\n    {\n      \"text\": \"หากหลังเปิด WATER 20 วินาทียังไม่มีน้ำ ให้หมุนกลับ OFF และตรวจรหัสตามหน้า 8\",\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    },\n    {\n      \"text\": \"หากขึ้นรหัส E02 ซึ่งหมายถึงเซ็นเซอร์ไม่พบการไหลภายใน 20 วินาทีในโหมดปกติ ให้หมุนไป OFF\",\n      \"evidence_ids\": [\n        \"8\"\n      ]\n    },\n    {\n      \"text\": \"เมื่อหมุนไป OFF แล้ว ให้ยกถังแล้วกดกลับให้แน่น\",\n      \"evidence_ids\": [\n        \"8\"\n      ]\n    },\n    {\n      \"text\": \"จากนั้นลองไล่อากาศตามหน้า 3 หนึ่งครั้ง\",\n      \"evidence_ids\": [\n        \"8\"\n      ]\n    },\n    {\n      \"text\": \"หากขึ้นซ้ำ ให้ปิดเครื่องและติดต่อศูนย์บริการ\",\n      \"evidence_ids\": [\n        \"8\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3tNHyMTih1Q7VbA6uRwOBR/bSZuFA64dKdxfg4aHpyFrzBFtE5i15FvG3wERgOZnMJPwdvuruRW+NmnJszBM4IklS00IO12I10G+55rWX+wNip63t1IGvhClh5cSfEKREj+gm7WoQM8FgHekeQdi9jm6CciXvc5ZkYT2LOBq+15lm1Krulq5mW5whmr6LHftNnjgCwVVCnUZeqmhyY="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4618,
+    "candidatesTokenCount": 283,
+    "totalTokenCount": 4901,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4618
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "q4A1a-73MseMjuMPr6OOuQQ"
+}

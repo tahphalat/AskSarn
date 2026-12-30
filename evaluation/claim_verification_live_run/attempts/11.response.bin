@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"answer\": \"หากหลังจากเปิด WATER ผ่านไป 20 วินาทีแล้วยังไม่มีน้ำไหลออกจากเครื่อง ให้หมุนปุ่มกลับไปที่ตำแหน่ง OFF และตรวจดูรหัสแจ้งเตือนตามหน้า 8 ซึ่งหากหน้าจอแสดงรหัส E02 (เซ็นเซอร์ไม่พบการไหลภายใน 20 วินาทีในโหมดปกติ) ให้หมุนไป OFF ยกถังน้ำขึ้นแล้วกดกลับลงไปให้แน่น จากนั้นลองไล่อากาศตามขั้นตอนในหน้า 3 หนึ่งครั้ง แต่หากยังมีอาการขึ้นซ้ำอีก ให้ปิดเครื่องและติดต่อศูนย์บริการ\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"8\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3sFnOJSVRHLNAphO/R9ZBMpZlnhYbVGaVqgl5QcR6nyEi2t+3DCDGNAndSvolaJLf83Q3VlmwHR9mrWKgXFrZVlNp9ECppuGLqggElduxMDbjPATlbf+hGWWTQjuLhtwHqZbF4gXZaX1YJ9CTCgpUfAtghjVOHx0PWK3csy28ZwR/ivGTIhD4NhsGM+tj8OUJDSBOSP32ilza/8+Fs="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4617,
+    "candidatesTokenCount": 208,
+    "totalTokenCount": 4825,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4617
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "zIA1a-nlM9fN694Ps7PTwA0"
+}

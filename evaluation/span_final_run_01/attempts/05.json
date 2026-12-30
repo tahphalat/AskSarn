@@ -1,0 +1,10 @@
+{
+  "number": 5,
+  "slot": 5,
+  "case_id": "F04",
+  "category": "threshold",
+  "state": "finished",
+  "payload_sha256": "049279bbf18314e1327203d2169ea7e62c1969b1d173e3eed0deeefa528667e0",
+  "http_status": 200,
+  "response_bytes": 1474
+}

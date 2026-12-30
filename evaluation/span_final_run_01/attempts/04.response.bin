@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"answer\": \"รายงานการเงินระบุว่าอัตราภาษีที่แท้จริงของปี 2568 เท่ากับ 20.1%\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3u1W44VrKBMkTdCQb0UIWNK2voOWzCx0K5mIwSO46/Z3gtC94lb27abIpC9uEtJo6F567wBY0W3VE+ZC8NQttVcpnZANDBV4jxNXWaKMZcRuFU/lWaiY0AqaJlTlcIUnEQxlzBwYvTKLm7rdUhz+P7akjoqfw0rcro0JhCT0CvwTYbL4mfD1RMOunbRkOalLPk70F3U+A3cw3XycXk="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5312,
+    "candidatesTokenCount": 97,
+    "totalTokenCount": 5409,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5312
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "DIc1a9rgJqPMqfkP-9qgkQY"
+}

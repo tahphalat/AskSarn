@@ -1,0 +1,67 @@
+{
+  "slot": 12,
+  "pair": 6,
+  "case_id": "CV-06",
+  "arm": "baseline",
+  "state": "finished",
+  "provider_attempts": [
+    24
+  ],
+  "retries": [],
+  "status": "answered",
+  "answer": "เครื่อง MVE-241 ใช้พลังงานไฟฟ้า 1,350 วัตต์",
+  "evidence": [
+    {
+      "candidate_id": "1",
+      "quote": "คู่มือผู้ใช้ | MVE-241 ข้อมูลเครื่อง\nข้อมูลจำเพาะและส่วนประกอบ\nรายการ ค่าประจำรุ่น\nไฟฟ้าและกำลังไฟ 220–240 V~ 50 Hz, 1,350 W\nแรงดันปั๊ มสูงสุด 15 bar ที่ตัวปั๊ ม\nแรงดันชงที่ตั้งจากโรงงาน 9 bar\nระบบทำความร้อน Thermoblock ชุดเดียว ใช้สลับระหว่างชงและไอน้ำ\nถังน้ำ / ตะแกรงด้ามชง 1.55 ลิตรถึงขีด MAX / 54 มม.\nอุณหภูมิเป้าหมายในโหมดชง 93 °C\nขนาด (กว้าง × ลึก × สูง) / น้ำหนัก 248 × 326 × 304 มม. / 5.8 กก.\nเวลาปิดอัตโนมัติ หลังไม่มีการใช้งาน 20 นาทีในโหมดพร้อมชง\nส่วนที่ผู้ใช้ถอดล้างได้",
+      "source_filename": "coffee-machine-manual.pdf",
+      "page_number": 2
+    }
+  ],
+  "diagnostics": {
+    "provider": "google",
+    "strategy": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt": "grounded-spans-v6",
+    "requests": 1,
+    "tokens": {
+      "promptTokenCount": 4608,
+      "candidatesTokenCount": 89,
+      "totalTokenCount": 4697
+    },
+    "error": null,
+    "provider_ms": 11558.975,
+    "http_status": 200,
+    "latency_ms": 11563.287
+  },
+  "audit": {
+    "context": {
+      "strategy": "full_document",
+      "pages": [
+        2,
+        3,
+        1,
+        10,
+        6,
+        9,
+        5,
+        4,
+        7,
+        8
+      ],
+      "chars": 9294
+    },
+    "proposal": {
+      "status": "answered",
+      "document_scope": "5c9f17641fb5",
+      "answer": "เครื่อง MVE-241 ใช้พลังงานไฟฟ้า 1,350 วัตต์",
+      "claims": [
+        {
+          "evidence_ids": [
+            "1"
+          ]
+        }
+      ]
+    }
+  }
+}

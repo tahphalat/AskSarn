@@ -1,0 +1,94 @@
+{
+  "sources": {
+    "annual-financial-report.pdf": "fc358a8590547cfce0a987be4ba14f4e64f0ea52016bc2ce94f9df154c5419b8",
+    "coffee-machine-manual.pdf": "f640faf67123908564ea00fc8cfab0f93d3728b8c81ed2a955c3a163c392db7c",
+    "japanese-cookbook.pdf": "3031ebe5a8fd01e62770116f1987f01e8fc7286155768740ec69d28c441fb8ad"
+  },
+  "digests": {
+    "evaluation/span_final_holdout.json": "09e9c509689dbb67af1df09ec47ac9974d6445c83465df6de36d89c6d5ada2e6",
+    "evaluation/span_final_criteria.json": "0777b22ec5a06ef465af7c1aacf76ba1a69bc93d85367398233552d98371cd13",
+    "evaluation/span_final_live.py": "49431fea50cacac112837bd11b33bc17179f93983ef20575275ba2a5f3c2c90c",
+    "gemini.py": "2c48dc827cb3674408991b8f2cf1eb6a06158c2b8189dbdc7cd489cb7242df69",
+    "catalog.py": "87db2ba19df8a95ba58d7783838bb26575f5b003fbb399f7965015410625c06f",
+    "retrieve.py": "3a07d265c8af74a89cac22eae56632c3ca1af38d38c1038ea0eb56fd3b306bad",
+    "evaluation/phase12_live.py": "f19c7e0f11018367628df28f28c0d9a4db4c96a3772eecf9454b9dc641127345",
+    "evaluation/gemini_run.py": "944abbbaa440861bb6d6d3e006d2c72aefe337b14e0cc43e1ce8038c9f4d44e3",
+    "evaluation/run.py": "28954f9ed0956e5cc7efb6f303610323be23a3a81f3b462cca00fcf8fa609fa0"
+  },
+  "criteria": {
+    "experiment": "final_preregistered_blind_span_baseline",
+    "frozen_before_live_calls": true,
+    "configuration": {
+      "strategy": "unchanged grounded-spans-v6 span-ID path",
+      "context": "bounded full-document context",
+      "claim_verification": "disabled",
+      "model": "gemini-3.5-flash-lite",
+      "timeout_s": 12,
+      "minimum_spacing_s": 11,
+      "max_attempts": 16,
+      "retries_allowed": 0
+    },
+    "release_criteria": {
+      "chicken_anchor_complete_and_grounded": "3/3 slots",
+      "fresh_answerable_complete_and_grounded": "at least 9/10 cases",
+      "direct_lookup_controls": "all direct cases pass",
+      "unanswerable_correct_abstention": "3/3 cases",
+      "unsupported_or_unverified_visible_claims": 0,
+      "cross_document_leaks": 0
+    },
+    "reporting": {
+      "provider_failures": "report separately; missing results are not passes",
+      "scoring": "blind against selected document pages only; record raw outputs, latency, tokens, provider errors and blind grades",
+      "decision": "APPROVE, REVISE, or REJECT based only on frozen criteria; no commit, merge, deploy or default flag changes"
+    }
+  },
+  "slots": [
+    "CHICKEN-ANCHOR",
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "CHICKEN-ANCHOR",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "CHICKEN-ANCHOR",
+    "F09",
+    "F10",
+    "U01",
+    "U02",
+    "U03"
+  ],
+  "cases": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "U01",
+    "U02",
+    "U03"
+  ],
+  "anchor": "CHICKEN-ANCHOR",
+  "anchor_repetitions": 3,
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "grounded-spans-v6",
+  "flags": {
+    "ASKSARN_PUBLIC_GEMINI": "1",
+    "ASKSARN_ALLOW_CLOUD": "1",
+    "ASKSARN_PUBLIC_GEMINI_FULL_DOCUMENT": "1",
+    "ASKSARN_PUBLIC_GEMINI_SPAN_IDS": "1",
+    "ASKSARN_PUBLIC_GEMINI_CLAIM_VERIFICATION": "0"
+  },
+  "timeout_s": 12,
+  "context": "bounded full-document span IDs only",
+  "max_attempts": 16,
+  "retries_allowed": 0,
+  "minimum_spacing_s": 11
+}

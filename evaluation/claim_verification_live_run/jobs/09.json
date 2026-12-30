@@ -1,0 +1,56 @@
+{
+  "slot": 9,
+  "pair": 5,
+  "case_id": "CV-05",
+  "arm": "baseline",
+  "state": "finished",
+  "provider_attempts": [
+    20
+  ],
+  "retries": [],
+  "status": "no_evidence",
+  "answer": "",
+  "evidence": [],
+  "diagnostics": {
+    "provider": "google",
+    "strategy": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt": "grounded-spans-v6",
+    "requests": 1,
+    "tokens": {
+      "promptTokenCount": 5721,
+      "candidatesTokenCount": 43,
+      "totalTokenCount": 5764
+    },
+    "error": null,
+    "provider_ms": 1291.641,
+    "http_status": 200,
+    "latency_ms": 1293.872
+  },
+  "audit": {
+    "context": {
+      "strategy": "full_document",
+      "pages": [
+        1,
+        8,
+        9,
+        3,
+        5,
+        12,
+        7,
+        2,
+        4,
+        6,
+        10,
+        11
+      ],
+      "chars": 9603
+    },
+    "proposal": {
+      "status": "no_evidence",
+      "document_scope": "bf58fdcf576d",
+      "answer": "",
+      "claims": []
+    }
+  }
+}

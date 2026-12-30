@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"claims\": [\n    {\n      \"text\": \"เงินกู้รวมเพิ่มขึ้น 25 ล้านบาทในปี 2568\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"text\": \"เงินกู้รวมเพิ่มขึ้นจากการเบิกกู้ 70 ล้านบาทในปี 2568\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"text\": \"เงินกู้รวมเพิ่มขึ้นจากการชำระคืนเงินต้น 45 ล้านบาทในปี 2568\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqIBCp8BAVjVB3vlWePRvP5M66hoPEr/WTo9gIpVpj3EUKjPNEAkf5BPGUkUQNa8rB165nk4OCxKJ4QEd3kjJ2AY8cDC5NDFcWEwo2lg0bwlyag3YXLvGYBbENuOpcIcviMDYnseDe+0TANMgpyrjy4DJNfeSEbFcf1uiiAciTEfDy7fRFockyvs4HOALIcDsbtMh3w2qrJWTIoc8A69G4r/90xk"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5321,
+    "candidatesTokenCount": 190,
+    "totalTokenCount": 5511,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5321
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "5IA1a8rHPN7g694PpYLnwA0"
+}

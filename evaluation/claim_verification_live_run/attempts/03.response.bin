@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"claims\": [\n    {\n      \"text\": \"ราเม็งโชยุ ใช้เวลาเตรียม 18 นาที และเวลาปรุง 26 นาที\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"text\": \"ข้าวแกงกะหรี่ญี่ปุ่น ใช้เวลาเตรียม 20 นาที และเวลาปรุง 35 นาที\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"text\": \"ข้าวหน้าหมูทอดกับไข่ ใช้เวลาเตรียม 22 นาที และเวลาปรุง 20 นาที\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"text\": \"ไข่ตุ๋นญี่ปุ่น ใช้เวลาเตรียม 19 นาที และเวลาปรุง 22 นาที\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3sKsaQI7LrtF7mYv/FAGtwNsXmDQTuy7Se4h3qjGQ+s4Kc7d91gq9SCZtw+FVIP814+PgZWoH/Esg2PhP+e92khkEVKEUp6ILKp3XSudY5h16D6FunJBwS1SvRSigC0zI8lZ8XIL6JA2/sd6Jb7o4PdPOig17fa7FZhSSi4RoK1GnlqHi1Az9Ti/9F51jLXRkzkCp/IarnyMoP3oy8="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5736,
+    "candidatesTokenCount": 240,
+    "totalTokenCount": 5976,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5736
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "boA1a_qWIqOwmNMPj-6E8Ak"
+}

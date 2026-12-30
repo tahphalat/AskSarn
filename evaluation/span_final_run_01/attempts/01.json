@@ -1,0 +1,10 @@
+{
+  "number": 1,
+  "slot": 1,
+  "case_id": "CHICKEN-ANCHOR",
+  "category": "enumeration",
+  "state": "finished",
+  "payload_sha256": "6fbcbc47fd4f5dbb07b0b7a9acc938d7971dd7653af92fd28d273037c5d3ad46",
+  "http_status": 200,
+  "response_bytes": 1368
+}

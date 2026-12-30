@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"answer\": \"ในงบการเงินปี 2568 ค่าใช้จ่ายดำเนินงานรวมทั้งหมด 255 ล้านบาท โดยประกอบด้วยค่าใช้จ่ายในการขาย 105 ล้านบาท ค่าใช้จ่ายในการบริหาร 126 ล้านบาท และค่าใช้จ่ายวิจัยและพัฒนา 24 ล้านบาท\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"6\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3tUTeoY+o/iIjjvM3+2lM4yZuWpx2TGse3SEaFuqfI7caYNJfLuSRqc5GV35Ekmq/UNWw/WZQh3e0Ifzx0oJbeergiQbUaA3gDO04PigCpOmCfHVAnA41I0HpG0JH9t+Q4YsRbWkr4EwCukNANaaXRkHCZGsRu32fzumk7BJa9H44zcd4MjrneHc4YAFfPL4MYHmGjNfFVLispAxa8="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5316,
+    "candidatesTokenCount": 131,
+    "totalTokenCount": 5447,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5316
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "ZIc1a8SsKOCy694PwN6BuQQ"
+}

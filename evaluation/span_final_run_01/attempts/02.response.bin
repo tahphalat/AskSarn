@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"answer\": \"สูตรข้าวหน้าหมูทอดกับไข่ระบุให้อุ่นน้ำมันถึงอุณหภูมิ 170 °C\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3vByniiBmZM+nrvOLFbCXlNVm9PQ42iAaoHTLppAXIj19ptK3rdojF6WY82qtUVnz42GfBWyRFH8L0ujNCf6aygtlaoBgL0W9Z1GVShCkmuGFeODxB5OdREwxfuHh3I5VUuWBWJnCOCysJ3YzvwO176JqtHH3F86RX8dMiT/srYRnB/INMY1d65rmIQ1oOxNX/HgNkHHpZbFKgtiQQ="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5727,
+    "candidatesTokenCount": 97,
+    "totalTokenCount": 5824,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5727
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "9oY1a5bLJr_Zg8UP-vuj2Aw"
+}

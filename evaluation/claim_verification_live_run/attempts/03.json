@@ -1,0 +1,16 @@
+{
+  "number": 3,
+  "kind": "generator",
+  "state": "finished",
+  "payload_sha256": "85713e39965479bf1ba0e22edb12cd58533175aab7bd8078a8dff1867edfdfc3",
+  "called_at": 1798668398.104722,
+  "slot": 2,
+  "pair": 1,
+  "case_id": "CV-01",
+  "arm": "claim",
+  "try_number": 1,
+  "http_status": 200,
+  "raw_response_bytes": 1882,
+  "response_bytes": 1882,
+  "finished_at": 1798668400.3072839
+}

@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"answer\": \"ในตำราอาหารเล่มนี้มีสูตรที่ใส่น้ำตาลทรายมากกว่า 9 กรัม ได้แก่ สูตรไก่เทริยากิ ใส่น้ำตาลทราย 13 กรัม และสูตรพุดดิ้งมัทฉะ ใส่น้ำตาลทราย 47 กรัม\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"7\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"5\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3sXC/q1a9GwYqo9UWQygQ1rM+v1ZxpcWjpY/1DWAYxKPHj1N8gX44qfSZGavLH9ly4y5SbEvecgQKMUf6QYm5ycSGRqqSh+g6MDMBbnYzMMCJLLU9QWWqyh1rO9pou67pokfLQa3l4zGQ47skMQlPv574lxte7udTRKIsqsqJOm2GKjDVf0zgNZxOjRXpe+vo8fTUGB1oRmSHTd70w="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5741,
+    "candidatesTokenCount": 158,
+    "totalTokenCount": 5899,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5741
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "LYc1a4CDKMfa3LUPp6CIgAk"
+}

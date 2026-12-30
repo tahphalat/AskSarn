@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"answer\": \"เงินกู้รวมของบริษัทเพิ่มขึ้น 25 ล้านบาทจากการเบิกกู้ 70 ล้านบาทและชำระคืนเงินต้น 45 ล้านบาทในปี 2568\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3v1HoBKPSX5x/GmZtF/VnYW3DtVdJE+uRejX6EDyFWuQIKQTV76NDaI6d+GAq7HYsXAbVv03CrX8haWPn50LDQzjDNmpfzKyCHlOaslYvg0OpRi6es21C2wr447AOi7U9FvjGwcHWglj/fqo2OwAVq4ELEATyzrvUtgX/bIQzjd15gpP+GHT/eyqeSvdzhyWZID7oHOWI+StcBbXGQ="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5320,
+    "candidatesTokenCount": 110,
+    "totalTokenCount": 5430,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5320
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "2YA1a_SiPJPdg8UPg__26A4"
+}

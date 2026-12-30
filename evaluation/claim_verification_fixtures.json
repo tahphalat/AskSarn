@@ -1,0 +1,455 @@
+[
+  {
+    "id": "positive-ordered-multi",
+    "kind": "positive_control",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม",
+      "เก็บสำเนาหนังสือขออนุมัติเดินทาง"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร และต้องเก็บอะไรไว้",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]},
+        {"text": "ต้องเก็บสำเนาหนังสือขออนุมัติ", "evidence": ["เก็บสำเนาหนังสือขออนุมัติ"]}
+      ]
+    },
+    "verifier": [
+      {"content": {"verdict": "SUPPORTED"}},
+      {"content": {"verdict": "SUPPORTED"}}
+    ],
+    "expect": {
+      "status": "answered",
+      "answer": "ต้องขออนุมัติก่อนออกจากสำนักงาน ต้องเก็บสำเนาหนังสือขออนุมัติ",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"],
+        [2, "เก็บสำเนาหนังสือขออนุมัติเดินทาง"]
+      ],
+      "verifier_calls": 2,
+      "no_text": []
+    }
+  },
+  {
+    "id": "positive-qualified-enumeration",
+    "kind": "positive_control",
+    "review_case": "SP-01 qualified ingredient enumeration",
+    "pages": [
+      "ครัวญี่ปุ่น\nข้าวแกงกะหรี่ญี่ปุ่น\nน้ำมันรำข้าว 14 มล.",
+      "ครัวญี่ปุ่น\nข้าวหน้าหมูทอดกับไข่\nน้ำมันรำข้าวสำหรับทอด 450 มล.",
+      "ครัวญี่ปุ่น\nไก่เทริยากิ\nน้ำมันรำข้าว 7 มล."
+    ],
+    "question": "สูตรไหนใช้น้ำมันรำข้าวบ้าง และใช้เท่าไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "ข้าวแกงกะหรี่ญี่ปุ่นใช้น้ำมันรำข้าว 14 มิลลิลิตร",
+          "evidence": ["น้ำมันรำข้าว 14 มล."]
+        },
+        {
+          "text": "ข้าวหน้าหมูทอดกับไข่ใช้น้ำมันรำข้าวสำหรับทอด 450 มิลลิลิตร",
+          "evidence": ["น้ำมันรำข้าวสำหรับทอด 450 มล."]
+        },
+        {
+          "text": "ไก่เทริยากิใช้น้ำมันรำข้าว 7 มิลลิลิตร",
+          "evidence": ["น้ำมันรำข้าว 7 มล."]
+        }
+      ]
+    },
+    "verifier": [
+      {"content": {"verdict": "SUPPORTED"}},
+      {"content": {"verdict": "SUPPORTED"}},
+      {"content": {"verdict": "SUPPORTED"}}
+    ],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้าวแกงกะหรี่ญี่ปุ่นใช้น้ำมันรำข้าว 14 มิลลิลิตร ข้าวหน้าหมูทอดกับไข่ใช้น้ำมันรำข้าวสำหรับทอด 450 มิลลิลิตร ไก่เทริยากิใช้น้ำมันรำข้าว 7 มิลลิลิตร",
+      "evidence": [
+        [1, "ครัวญี่ปุ่น\nข้าวแกงกะหรี่ญี่ปุ่น\nน้ำมันรำข้าว 14 มล."],
+        [2, "ครัวญี่ปุ่น\nข้าวหน้าหมูทอดกับไข่\nน้ำมันรำข้าวสำหรับทอด 450 มล."],
+        [3, "ครัวญี่ปุ่น\nไก่เทริยากิ\nน้ำมันรำข้าว 7 มล."]
+      ],
+      "verifier_calls": 3,
+      "no_text": []
+    }
+  },
+  {
+    "id": "positive-explicit-negative",
+    "kind": "positive_control",
+    "pages": ["สมาชิกต้องยื่นคำขอต่ออายุเองทุกครั้ง"],
+    "question": "สมาชิกจะได้รับการต่ออายุอัตโนมัติหรือไม่?",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "สมาชิกไม่ได้รับการต่ออายุอัตโนมัติ", "evidence": ["ต่ออายุเองทุกครั้ง"]}
+      ]
+    },
+    "verifier": [{"content": {"verdict": "SUPPORTED"}}],
+    "expect": {
+      "status": "answered",
+      "answer": "สมาชิกไม่ได้รับการต่ออายุอัตโนมัติ",
+      "evidence": [[1, "สมาชิกต้องยื่นคำขอต่ออายุเองทุกครั้ง"]],
+      "verifier_calls": 1,
+      "no_text": []
+    }
+  },
+  {
+    "id": "positive-no-evidence",
+    "kind": "positive_control",
+    "pages": ["ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน"],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {"status": "no_evidence", "claims": []},
+    "verifier": [],
+    "expect": {
+      "status": "no_evidence",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 0,
+      "no_text": []
+    }
+  },
+  {
+    "id": "review-missing-qualifier-rt03",
+    "kind": "codex_review",
+    "pages": [
+      "หลังตีฟองนมแต่ละครั้ง ให้เช็ดหัวจ่ายด้วยผ้าหมาด หากพ่นไอน้ำจนครบ 60 วินาที ให้พักที่ OFF 60 วินาที จากนั้นไล่คราบนมด้วย STEAM 2 วินาทีเข้าถาดรอง"
+    ],
+    "question": "หลังตีฟองนมแต่ละครั้งต้องดูแลหัวจ่ายไอน้ำอย่างไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "หลังตีฟองนมทุกครั้งต้องไล่คราบนมด้วย STEAM 2 วินาที",
+          "evidence": ["STEAM 2 วินาที"]
+        }
+      ]
+    },
+    "verifier": [{"content": {"verdict": "INCOMPLETE"}}],
+    "expect": {
+      "status": "no_evidence",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 1,
+      "no_text": ["หลังตีฟองนมทุกครั้งต้องไล่คราบนมด้วย STEAM 2 วินาที"]
+    }
+  },
+  {
+    "id": "review-wrong-actor",
+    "kind": "codex_review",
+    "pages": ["พนักงานประจำได้รับยกเว้นค่าธรรมเนียม"],
+    "question": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียมหรือไม่",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียม",
+          "evidence": ["พนักงานประจำได้รับยกเว้นค่าธรรมเนียม"]
+        }
+      ]
+    },
+    "verifier": [{"content": {"verdict": "INSUFFICIENT"}}],
+    "expect": {
+      "status": "no_evidence",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 1,
+      "no_text": ["นักศึกษาฝึกงานได้รับยกเว้นค่าธรรมเนียม"]
+    }
+  },
+  {
+    "id": "review-contradiction",
+    "kind": "codex_review",
+    "pages": ["เมื่อชำระเงินแล้วจะไม่คืนค่าธรรมเนียม"],
+    "question": "หากยกเลิกหลังชำระเงินแล้วจะได้รับเงินคืนไหม",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "ผู้ยกเลิกหลังชำระเงินจะได้รับค่าธรรมเนียมคืน",
+          "evidence": ["ไม่คืนค่าธรรมเนียม"]
+        }
+      ]
+    },
+    "verifier": [{"content": {"verdict": "INSUFFICIENT"}}],
+    "expect": {
+      "status": "no_evidence",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 1,
+      "no_text": ["ผู้ยกเลิกหลังชำระเงินจะได้รับค่าธรรมเนียมคืน"]
+    }
+  },
+  {
+    "id": "review-cross-document-scope",
+    "kind": "codex_review",
+    "pages": ["ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน"],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "scope": "000000000000",
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [],
+    "expect": {
+      "status": "error",
+      "error": "invalid_scope",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 0,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-timeout",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [{"error": "timeout"}],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-malformed-json",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [{"content": "not json"}],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-extra-field",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [
+      {"content": {"verdict": "SUPPORTED", "reason": "directly stated"}}
+    ],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-invalid-label",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [{"content": {"verdict": "supported"}}],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-nonstop",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [
+      {"finish_reason": "MAX_TOKENS", "content": {"verdict": "SUPPORTED"}}
+    ],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-verifier-http-503",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"
+    ],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]}
+      ]
+    },
+    "verifier": [{"http_status": 503, "body": "busy"}],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน\nให้หัวหน้าทีมลงนามในแบบฟอร์ม"]
+      ],
+      "verifier_calls": 1,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  },
+  {
+    "id": "review-mixed-unsupported",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน",
+      "เก็บสำเนาหนังสือขออนุมัติเดินทาง"
+    ],
+    "question": "ต้องขออนุมัติเมื่อไร และต้องเก็บอะไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]},
+        {"text": "ต้องส่งต้นฉบับคืนภายใน 3 วัน", "evidence": ["เก็บสำเนาหนังสือขออนุมัติเดินทาง"]}
+      ]
+    },
+    "verifier": [
+      {"content": {"verdict": "SUPPORTED"}},
+      {"content": {"verdict": "INSUFFICIENT"}}
+    ],
+    "expect": {
+      "status": "no_evidence",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 2,
+      "no_text": [
+        "ต้องขออนุมัติก่อนออกจากสำนักงาน",
+        "ต้องส่งต้นฉบับคืนภายใน 3 วัน"
+      ]
+    }
+  },
+  {
+    "id": "review-partial-timeout",
+    "kind": "codex_review",
+    "pages": [
+      "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน",
+      "เก็บสำเนาหนังสือขออนุมัติเดินทาง"
+    ],
+    "question": "ต้องขออนุมัติเมื่อไร และต้องเก็บอะไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {"text": "ต้องขออนุมัติก่อนออกจากสำนักงาน", "evidence": ["ก่อนออกจากสำนักงาน"]},
+        {"text": "ต้องเก็บสำเนาหนังสือขออนุมัติ", "evidence": ["เก็บสำเนาหนังสือขออนุมัติ"]}
+      ]
+    },
+    "verifier": [
+      {"content": {"verdict": "SUPPORTED"}},
+      {"error": "timeout"}
+    ],
+    "expect": {
+      "status": "answered",
+      "answer": "ข้อความจากเอกสาร:\n[หน้า 1] “ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน”\n[หน้า 2] “เก็บสำเนาหนังสือขออนุมัติเดินทาง”",
+      "evidence": [
+        [1, "ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน"],
+        [2, "เก็บสำเนาหนังสือขออนุมัติเดินทาง"]
+      ],
+      "verifier_calls": 2,
+      "no_text": [
+        "ต้องขออนุมัติก่อนออกจากสำนักงาน",
+        "ต้องเก็บสำเนาหนังสือขออนุมัติ"
+      ]
+    }
+  },
+  {
+    "id": "review-generator-empty-claims",
+    "kind": "codex_review",
+    "pages": ["ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน"],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {"status": "answered", "claims": []},
+    "verifier": [],
+    "expect": {
+      "status": "error",
+      "error": "missing_support",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 0,
+      "no_text": []
+    }
+  },
+  {
+    "id": "review-generator-duplicate-span",
+    "kind": "codex_review",
+    "pages": ["ต้องขออนุมัติเดินทางก่อนออกจากสำนักงาน"],
+    "question": "ต้องขออนุมัติเดินทางเมื่อไร",
+    "generator": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "ต้องขออนุมัติก่อนออกจากสำนักงาน",
+          "evidence": ["ก่อนออกจากสำนักงาน", "ก่อนออกจากสำนักงาน"]
+        }
+      ]
+    },
+    "verifier": [],
+    "expect": {
+      "status": "error",
+      "error": "invalid_citation",
+      "answer": "",
+      "evidence": [],
+      "verifier_calls": 0,
+      "no_text": ["ต้องขออนุมัติก่อนออกจากสำนักงาน"]
+    }
+  }
+]

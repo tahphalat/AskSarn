@@ -1,0 +1,10 @@
+{
+  "number": 12,
+  "slot": 12,
+  "case_id": "F09",
+  "category": "enumeration",
+  "state": "finished",
+  "payload_sha256": "dc2ca71505e0665f582197f3879a083f498955624f7123de28bceecb33770e16",
+  "http_status": 200,
+  "response_bytes": 1469
+}

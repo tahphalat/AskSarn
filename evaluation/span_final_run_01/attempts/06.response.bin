@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"answer\": \"เมนูที่ใช้ไก่ ได้แก่ ราเม็งโชยุ ข้าวแกงกะหรี่ญี่ปุ่น ข้าวหน้าไก่กับไข่ ไก่เทริยากิ และไข่ตุ๋นญี่ปุ่น\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"3\",\n        \"7\",\n        \"11\",\n        \"13\",\n        \"19\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3vi6XGcZuMIvr/SpcbogYnSxNe2slY4x0khdBEu5CS9zQkiv0Y5f/4XJjmJLp7aWAcRdDX+ismjBP45basI8kqNwioSz6JvrMgD+BEPwNa6mrjzevoVUDblW+vFHbgfJzDAzpVx7ozpE4jjzVUd1EtZKl+d6WVKfB6VJW7CVl3Z5WXEqsnyfSdrn7zVRW+o1pp6LHGjKgWlSG4Nfyo="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5709,
+    "candidatesTokenCount": 140,
+    "totalTokenCount": 5849,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5709
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "Ioc1a_CnJ_nP4-EPq8SP4Qc"
+}

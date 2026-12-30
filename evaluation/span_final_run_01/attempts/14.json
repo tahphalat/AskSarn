@@ -1,0 +1,10 @@
+{
+  "number": 14,
+  "slot": 14,
+  "case_id": "U01",
+  "category": "cross_document",
+  "state": "finished",
+  "payload_sha256": "a2a9efc6ff4a55f79a2d0eabdf80e8a42db1fe62828cdfce308048bd26dc4acd",
+  "http_status": 200,
+  "response_bytes": 930
+}

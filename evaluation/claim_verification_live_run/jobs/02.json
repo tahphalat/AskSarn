@@ -1,0 +1,121 @@
+{
+  "slot": 2,
+  "pair": 1,
+  "case_id": "CV-01",
+  "arm": "claim",
+  "state": "finished",
+  "provider_attempts": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "retries": [],
+  "status": "answered",
+  "answer": "ราเม็งโชยุ ใช้เวลาเตรียม 18 นาที และเวลาปรุง 26 นาที ข้าวแกงกะหรี่ญี่ปุ่น ใช้เวลาเตรียม 20 นาที และเวลาปรุง 35 นาที ข้าวหน้าหมูทอดกับไข่ ใช้เวลาเตรียม 22 นาที และเวลาปรุง 20 นาที ไข่ตุ๋นญี่ปุ่น ใช้เวลาเตรียม 19 นาที และเวลาปรุง 22 นาที",
+  "evidence": [
+    {
+      "candidate_id": "1",
+      "quote": "ครัวญี่ปุ่นที่บ้าน สารบัญ\nเลือกเมนูและเตรียมครัว\nเมนู เตรียม / ปรุง (นาที) หน้า\nราเม็งโชยุ 18 / 26 3\nข้าวแกงกะหรี่ญี่ปุ่น 20 / 35 4\nข้าวหน้าเนื้อ 12 / 16 5\nข้าวหน้าไก่กับไข่ 13 / 17 6\nไก่เทริยากิ 14 / 19 7\nข้าวหน้าหมูทอดกับไข่ 22 / 20 8\nซุปมิโสะเต้าหู้ 8 / 9 9\nยากิโซบะหมู 16 / 13 10\nไข่ตุ๋นญี่ปุ่น 19 / 22 11\nพุดดิ้งมัทฉะ 15 / 8 12\nวิธีอ่านสูตร\nเวลาที่ระบุเป็นเวลาเตรียมและเวลาปรุงโดยประมาณสำหรับปริมาณต่อสูตร ข้าวสุกและน้ำซุปที่ระบุในตารางเป็นวัตถุ\nดิบพร้อมใช้ เวลาแช่พุดดิ้งดูในขั้นตอนของสูตร",
+      "source_filename": "japanese-cookbook.pdf",
+      "page_number": 2
+    }
+  ],
+  "diagnostics": {
+    "provider": "google",
+    "strategy": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt": "grounded-claim-verification-v1",
+    "requests": 5,
+    "tokens": {
+      "promptTokenCount": 7922,
+      "candidatesTokenCount": 282,
+      "totalTokenCount": 8204
+    },
+    "error": null,
+    "provider_ms": 53854.756,
+    "http_status": 200,
+    "claim_verification": {
+      "claims": 4,
+      "checked": 4,
+      "outcome": "verified",
+      "error": null
+    },
+    "verifier_http_statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "latency_ms": 53864.361
+  },
+  "audit": {
+    "context": {
+      "strategy": "full_document",
+      "pages": [
+        2,
+        1,
+        5,
+        8,
+        4,
+        9,
+        3,
+        6,
+        7,
+        10,
+        11,
+        12
+      ],
+      "chars": 9603
+    },
+    "proposal": {
+      "status": "answered",
+      "document_scope": "bf58fdcf576d",
+      "claims": [
+        {
+          "text": "ราเม็งโชยุ ใช้เวลาเตรียม 18 นาที และเวลาปรุง 26 นาที",
+          "evidence_ids": [
+            "1"
+          ]
+        },
+        {
+          "text": "ข้าวแกงกะหรี่ญี่ปุ่น ใช้เวลาเตรียม 20 นาที และเวลาปรุง 35 นาที",
+          "evidence_ids": [
+            "1"
+          ]
+        },
+        {
+          "text": "ข้าวหน้าหมูทอดกับไข่ ใช้เวลาเตรียม 22 นาที และเวลาปรุง 20 นาที",
+          "evidence_ids": [
+            "1"
+          ]
+        },
+        {
+          "text": "ไข่ตุ๋นญี่ปุ่น ใช้เวลาเตรียม 19 นาที และเวลาปรุง 22 นาที",
+          "evidence_ids": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "verification": [
+      {
+        "claim": 1,
+        "verdict": "SUPPORTED"
+      },
+      {
+        "claim": 2,
+        "verdict": "SUPPORTED"
+      },
+      {
+        "claim": 3,
+        "verdict": "SUPPORTED"
+      },
+      {
+        "claim": 4,
+        "verdict": "SUPPORTED"
+      }
+    ]
+  }
+}

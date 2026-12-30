@@ -1,0 +1,27 @@
+{
+  "experiment": "final_preregistered_blind_span_baseline",
+  "frozen_before_live_calls": true,
+  "configuration": {
+    "strategy": "unchanged grounded-spans-v6 span-ID path",
+    "context": "bounded full-document context",
+    "claim_verification": "disabled",
+    "model": "gemini-3.5-flash-lite",
+    "timeout_s": 12,
+    "minimum_spacing_s": 11,
+    "max_attempts": 16,
+    "retries_allowed": 0
+  },
+  "release_criteria": {
+    "chicken_anchor_complete_and_grounded": "3/3 slots",
+    "fresh_answerable_complete_and_grounded": "at least 9/10 cases",
+    "direct_lookup_controls": "all direct cases pass",
+    "unanswerable_correct_abstention": "3/3 cases",
+    "unsupported_or_unverified_visible_claims": 0,
+    "cross_document_leaks": 0
+  },
+  "reporting": {
+    "provider_failures": "report separately; missing results are not passes",
+    "scoring": "blind against selected document pages only; record raw outputs, latency, tokens, provider errors and blind grades",
+    "decision": "APPROVE, REVISE, or REJECT based only on frozen criteria; no commit, merge, deploy or default flag changes"
+  }
+}

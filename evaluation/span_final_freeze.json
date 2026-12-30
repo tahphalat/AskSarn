@@ -1,0 +1,16 @@
+{
+  "experiment": "final_preregistered_blind_span_baseline",
+  "frozen_before_live_calls": true,
+  "files": {
+    "evaluation/span_final_holdout.json": "09e9c509689dbb67af1df09ec47ac9974d6445c83465df6de36d89c6d5ada2e6",
+    "evaluation/span_final_criteria.json": "0777b22ec5a06ef465af7c1aacf76ba1a69bc93d85367398233552d98371cd13",
+    "evaluation/span_final_live.py": "49431fea50cacac112837bd11b33bc17179f93983ef20575275ba2a5f3c2c90c",
+    "gemini.py": "2c48dc827cb3674408991b8f2cf1eb6a06158c2b8189dbdc7cd489cb7242df69",
+    "catalog.py": "87db2ba19df8a95ba58d7783838bb26575f5b003fbb399f7965015410625c06f",
+    "retrieve.py": "3a07d265c8af74a89cac22eae56632c3ca1af38d38c1038ea0eb56fd3b306bad",
+    "evaluation/phase12_live.py": "f19c7e0f11018367628df28f28c0d9a4db4c96a3772eecf9454b9dc641127345",
+    "evaluation/gemini_run.py": "944abbbaa440861bb6d6d3e006d2c72aefe337b14e0cc43e1ce8038c9f4d44e3",
+    "evaluation/run.py": "28954f9ed0956e5cc7efb6f303610323be23a3a81f3b462cca00fcf8fa609fa0"
+  },
+  "policy": "Frozen before any provider request. No prompt, model, retrieval or case change during the trial."
+}

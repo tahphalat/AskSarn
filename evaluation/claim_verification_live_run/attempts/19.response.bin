@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"answer\": \"สำหรับปี 2568 บริษัทมีกำไรสุทธิ 115 ล้านบาท และมีเงินปันผลที่ประกาศและจ่ายในปี 2568 มูลค่า 40 ล้านบาท\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"3\",\n        \"6\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"2\",\n        \"4\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3vvKyiVCyVoGNcJBTBNEO3/9dIXWz1rEgKXJUwQXN7KzagKUSmyUBWlYhCnyd+9EiszuxwNKdRvQUkpf4UwPyDYm8t0qO/39fWuCMATrCBENwtytKadFbVqv8RQ/2s2ZIJ7O1rYgvSHI0oMy+ItI5glOORGhzQ701RlFclUqOBobRFX8zKgAjNL5b9gQ3G7Mlc055adQALApmiFEeM="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5320,
+    "candidatesTokenCount": 153,
+    "totalTokenCount": 5473,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5320
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "J4E1a7j5FJuw694P8_CkyAg"
+}

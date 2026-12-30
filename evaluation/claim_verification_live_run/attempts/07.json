@@ -1,0 +1,16 @@
+{
+  "number": 7,
+  "kind": "verifier",
+  "state": "finished",
+  "payload_sha256": "85b7ad1721f86c9b9e98802d51b79f660063e416911a18a5ef4dca75be729ab0",
+  "called_at": 1798668442.116378,
+  "slot": 2,
+  "pair": 1,
+  "case_id": "CV-01",
+  "arm": "claim",
+  "try_number": 1,
+  "http_status": 200,
+  "raw_response_bytes": 838,
+  "response_bytes": 838,
+  "finished_at": 1798668444.037091
+}
