@@ -231,7 +231,7 @@ using the expanded context. Public cloud flags remain off by default.
 The upload beta is disabled by default. The existing loopback-only private
 routes remain separate. Beta sessions are memory-only, limited to one PDF,
 5 MiB, 50 pages and 15 minutes of inactivity. Delete the document to replace
-it. A restart clears all sessions. Downloads use attachment disposition.
+it. A restart clears all sessions. A configured invite code is required.
 Questions and selected excerpts are sent to Google only after explicit
 per-question consent. Deleting a document cannot delete data already sent.
 
@@ -244,13 +244,17 @@ independently by setting their respective flags to 0.
 
 Hosted beta additionally requires `ASKSARN_UPLOAD_ORIGIN` equal to the
 exact HTTPS origin. Hosted cookies use Secure, HttpOnly and SameSite=Strict.
-The Linux parser must successfully enter a network namespace using
-`unshare --net`; the existing worker enforces memory, page and timeout
-limits. Hosting may deny namespace creation. The endpoint then rejects
-uploads. This is a restricted beta and the worker provides resource limits
-and network isolation. Review host filesystem/process isolation and abuse
-controls before enabling uploads for external users. Keep the beta disabled
-if the hosting environment cannot provide adequate isolation.
+Hosted mode (`RENDER` or `ASKSARN_UPLOAD_HOSTED=1`) opens the main chat
+from `/upload-beta`. The browser extracts Thai text in an opaque PDF.js
+frame and sends only JSON containing `name` and an ordered `pages` array
+of strings. Empty strings preserve physical page numbers. The server limits
+the stream to 5 MiB before decoding and accepts up to 500,000 characters.
+Citations verify quotes against that text snapshot. Only the original tab
+can display the matching local file. After reload delete the snapshot and
+select the file again for local viewing. Upload never invokes a provider.
+Discovery and Q&A require consent each time and use selected text only.
+Local beta outside hosted mode retains its raw PDF endpoint and downloads.
+See [browser checks](pdf-local/README.md) for offline verification.
 
 ### Release candidate
 
@@ -261,8 +265,8 @@ dashboard. Recommended sample mode uses `ASKSARN_ALLOW_CLOUD=1`,
 `ASKSARN_PUBLIC_GEMINI_MAX_CALLS=200`. Set `GEMINI_API_KEY` as a secret.
 Keep `ASKSARN_UPLOAD_BETA=0` until hosted isolation and HTTPS origin have
 been verified. For an authorized beta set the flag to 1, configure the
-secret `ASKSARN_UPLOAD_CODE` and `ASKSARN_UPLOAD_ORIGIN`, and verify the
-host supports the parser namespace. Set `ASKSARN_UPLOAD_SANDBOX_READY=1` only after verifying external filesystem/process isolation and abuse controls. Keep `ASKSARN_PRIVATE=0`.
+secret `ASKSARN_UPLOAD_CODE` and `ASKSARN_UPLOAD_ORIGIN`, and verify browser
+isolation, resource limits and abuse controls. Keep `ASKSARN_PRIVATE=0`.
 Provider limits are per process and reset on restart.
 
 Review the feature branch and passing Actions checks before opening the
@@ -274,5 +278,5 @@ The beta requires a separate authorized hosted upload check.
 
 The known live JC-04 answer omitted the pudding's four-hour chilling
 requirement. This remains a release review limitation. The upload beta
-was tested locally with synthetic PDFs. Hosted parser isolation and
+was tested locally with synthetic PDFs. Hosted browser isolation and
 production resource limits require verification on the existing service.

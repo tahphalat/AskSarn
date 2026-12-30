@@ -2,16 +2,17 @@
 import asyncio
 import json
 import os
+import re
 import secrets
-import shutil
 import subprocess
 import sys
+import unicodedata
 from dataclasses import dataclass
 from time import monotonic
 from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 import gemini
@@ -63,33 +64,6 @@ def hosted():
     return bool(os.getenv("RENDER")) or os.getenv("ASKSARN_UPLOAD_HOSTED") == "1"
 
 
-def sandbox_command():
-    """Hosted parsing needs isolated mounts, network, PID and user namespaces."""
-    return ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
-            "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
-            "--ro-bind-try", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev",
-            "--tmpfs", "/tmp", "--dir", "/work",
-            "--ro-bind", str(private.ROOT / "pdf_worker.py"), "/work/pdf_worker.py",
-            "--ro-bind", str(private.ROOT / "ingest.py"), "/work/ingest.py",
-            "--chdir", "/work"]
-
-
-def isolated():
-    if not hosted():
-        return True
-    if os.getenv("ASKSARN_UPLOAD_SANDBOX_READY") != "1":
-        return False
-    if sys.platform != "linux" or not shutil.which("bwrap"):
-        return False
-    try:
-        return subprocess.run([*sandbox_command(), sys.executable, "-B", "-c",
-                               "import pypdf, ingest; import os; assert not os.path.exists('/app')"],
-                              timeout=3, stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-
-
 def boundary(request):
     if not enabled():
         raise HTTPException(404)
@@ -99,7 +73,8 @@ def boundary(request):
         raise HTTPException(503, "Hosted origin is required")
     if request.method != "GET" and (origin != expected or request.headers.get("x-asksarn") != "beta"):
         raise HTTPException(403, "Invalid origin")
-    if hosted() and not expected.startswith("https://"):
+    # The configured origin also appears in the frame CSP.
+    if hosted() and not re.fullmatch(r"https://(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?", expected):
         raise HTTPException(503, "Hosted origin must use HTTPS")
 
 
@@ -135,9 +110,74 @@ async def read_body(request, limit):
     return bytes(data)
 
 
+def strict_json(data):
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    try:
+        return json.loads(data.decode("utf8"), object_pairs_hook=unique)
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "ข้อมูลไม่ถูกต้อง") from None
+
+
+def readable(text):
+    return all(c in "\t\n\r" or (c.isprintable() and c != "�") for c in text)
+
+
+def text_document(data):
+    from catalog import index
+    from ingest import Page
+
+    payload = strict_json(data)
+    if not isinstance(payload, dict) or payload.keys() != {"name", "pages"}:
+        raise HTTPException(422, "ข้อมูลเอกสารไม่ถูกต้อง")
+    name, pages = payload["name"], payload["pages"]
+    if (not isinstance(name, str) or not 5 <= len(name) <= 160 or name != name.strip()
+            or not name.lower().endswith(".pdf") or not name.isprintable()
+            or not readable(name) or any(c in name for c in '/\\:*?"<>|')
+            or not any(c.isalnum() for c in name[:-4])):
+        raise HTTPException(422, "ชื่อไฟล์ PDF ไม่ถูกต้อง")
+    if (not isinstance(pages, list) or not 1 <= len(pages) <= 50
+            or not all(isinstance(t, str) for t in pages)
+            or sum(map(len, pages)) > 500_000 or not all(map(readable, pages))
+            or not any(c.isalnum() for text in pages for c in text)):
+        raise HTTPException(422, "ไม่พบข้อความที่อ่านได้หรือเกินขีดจำกัด")
+    # Bound pathological combining sequences before downstream normalization.
+    for text in pages:
+        marks = 0
+        for char in text:
+            marks = marks + 1 if unicodedata.category(char).startswith("M") else 0
+            if marks > 64:
+                raise HTTPException(422, "ข้อความไม่ถูกต้อง")
+    snapshot = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return index(name, snapshot, [Page(i, t) for i, t in enumerate(pages, 1)])
+
+
+@router.get("/pdf-local/{asset}")
+async def pdf_asset(asset: str, request: Request):
+    boundary(request)
+    if not hosted() or asset not in {"frame.html", "frame.mjs", "pdf.min.mjs", "pdf.worker.classic.js", "viewer.mjs"}:
+        raise HTTPException(404)
+    headers = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
+    if asset == "frame.html":
+        origin = os.environ["ASKSARN_UPLOAD_ORIGIN"]
+        headers["Content-Security-Policy"] = (
+            f"default-src 'none'; script-src {origin}/upload-beta/pdf-local/ blob:; "
+            "worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts")
+    elif asset in {"frame.mjs", "pdf.min.mjs"}:
+        headers["Access-Control-Allow-Origin"] = "*"
+    return FileResponse(private.ROOT / "pdf-local" / asset, headers=headers,
+                        media_type="text/html" if asset == "frame.html" else "text/javascript")
+
+
 @router.get("")
 async def screen(request: Request):
     boundary(request)
+    if hosted():
+        return RedirectResponse("/#upload")
     return HTMLResponse((private.ROOT / "upload_beta.html").read_text(encoding="utf8"),
                         headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                  "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY"})
@@ -153,10 +193,19 @@ async def login(request: Request):
     if len(store.login_hits) >= 20:
         raise HTTPException(429, "กรุณาลองใหม่ภายหลัง")
     store.login_hits.append(now)
+    secret = os.getenv("ASKSARN_UPLOAD_CODE", "")
+    if not secret.strip():
+        raise HTTPException(503, "ยังไม่เปิดรับรหัสเชิญ")
+    payload = strict_json(await read_body(request, 1024))
+    code = payload.get("code") if isinstance(payload, dict) and payload.keys() == {"code"} else None
+    if (not isinstance(code, str) or not code.isprintable()
+            or not secrets.compare_digest(code.encode(), secret.encode())):
+        raise HTTPException(403, "รหัสเชิญไม่ถูกต้อง")
+    store.clean()
     if len(store.sessions) >= MAX_SESSIONS:
         raise HTTPException(429, "เซสชันเต็ม กรุณาลองใหม่ภายหลัง")
     token = secrets.token_urlsafe(32)
-    store.sessions[token] = Session(now)
+    store.sessions[token] = Session(monotonic())
     response = JSONResponse({"expires_in": TTL})
     response.set_cookie("asksarn_beta", token, httponly=True, secure=hosted(),
                         samesite="strict", path="/upload-beta")
@@ -172,7 +221,7 @@ async def metadata(request: Request):
     key = session.document_id
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
                          "pages": doc.page_count, "size": len(doc.data),
-                         "download": f"/upload-beta/files/{key}/{doc.revision}",
+                         **({} if hosted() else {"download": f"/upload-beta/files/{key}/{doc.revision}"}),
                          "suggestions": discovery_result(doc, key, doc.discovery)["suggestions"] if doc.discovery else []},
             "expires_in": TTL}
 
@@ -182,23 +231,27 @@ async def upload(request: Request):
     store, token, session = current(request)
     if session.doc is not None:
         raise HTTPException(409, "กรุณาลบเอกสารเดิมก่อน")
-    name = unquote(request.headers.get("x-filename", "uploaded.pdf"))
-    if (not name.lower().endswith(".pdf") or len(name) > 160 or not name.isprintable()
-            or "/" in name or chr(92) in name):
-        raise HTTPException(415, "ชื่อไฟล์ PDF ไม่ถูกต้อง")
-    if request.headers.get("content-type") != "application/pdf":
-        raise HTTPException(415, "รองรับ PDF เท่านั้น")
-    if store.uploads >= 1 or store.reserved + sum(len(s.doc.data) for s in store.sessions.values() if s.doc) + private.LIMIT > MAX_BYTES:
+    browser = hosted()
+    expected = "application/json" if browser else "application/pdf"
+    if request.headers.get("content-type") != expected or "content-encoding" in request.headers:
+        raise HTTPException(415, "ชนิดข้อมูลไม่ถูกต้อง")
+    used = sum(len(s.doc.data) for s in store.sessions.values() if s.doc)
+    if store.uploads >= 1 or store.reserved + used + private.LIMIT > MAX_BYTES:
         raise HTTPException(429, "พื้นที่อัปโหลดเต็ม")
     store.uploads += 1
     store.reserved += private.LIMIT
     try:
         data = await read_body(request, private.LIMIT)
-        if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]:
-            raise HTTPException(422, "รูปแบบ PDF ไม่สมบูรณ์")
-        if not await run_in_threadpool(isolated):
-            raise HTTPException(503, "Hosted parser isolation unavailable")
-        doc = await run_in_threadpool(parse_worker, data, hosted(), name)
+        if browser:
+            doc = await run_in_threadpool(text_document, data)
+        else:
+            name = unquote(request.headers.get("x-filename", "uploaded.pdf"))
+            if (not name.lower().endswith(".pdf") or len(name) > 160 or not name.isprintable()
+                    or "/" in name or chr(92) in name):
+                raise HTTPException(415, "ชื่อไฟล์ PDF ไม่ถูกต้อง")
+            if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]:
+                raise HTTPException(422, "รูปแบบ PDF ไม่สมบูรณ์")
+            doc = await run_in_threadpool(parse_worker, data, name)
         store.clean()
         if store.sessions.get(token) is not session or session.doc is not None:
             raise HTTPException(401, "เซสชันหมดอายุ")
@@ -210,12 +263,9 @@ async def upload(request: Request):
         store.reserved -= private.LIMIT
 
 
-def parse_worker(data, network_isolated, filename="uploaded.pdf"):
-    # Give the child a minimal environment. Hosted workers also require a
-    # network namespace. Resource limits are enforced by pdf_worker.py.
+def parse_worker(data, filename):
+    # Local beta only. Hosted sessions never invoke a PDF parser.
     command = [sys.executable, "-B", str(private.ROOT / "pdf_worker.py")]
-    if network_isolated:
-        command = [*sandbox_command(), sys.executable, "-B", "/work/pdf_worker.py"]
     environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR")
                    if key in os.environ}
     try:
@@ -243,6 +293,8 @@ async def delete(key: str, request: Request):
 
 @router.get("/files/{key}/{revision}")
 async def download(key: str, revision: str, request: Request):
+    if hosted():
+        raise HTTPException(404)
     _, _, _, doc = owned(request, key, revision)
     return Response(doc.data, media_type="application/octet-stream", headers={
         "Content-Disposition": 'attachment; filename="uploaded.pdf"',
@@ -255,13 +307,15 @@ async def download(key: str, revision: str, request: Request):
 async def ask(key: str, request: Request):
     store, token, session, doc = owned(request, key)
     try:
-        payload = json.loads(await read_body(request, 4096))
+        payload = strict_json(await read_body(request, 4096))
         question = payload["question"].strip()
     except (ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(422, "กรุณาระบุคำถาม") from None
-    if payload.get("revision", doc.revision) != doc.revision:
+    if hosted() and payload.keys() - {"question", "revision", "cloud_consent"}:
+        raise HTTPException(422, "ข้อมูลคำถามไม่ถูกต้อง")
+    if payload.get("revision", None if hosted() else doc.revision) != doc.revision:
         raise HTTPException(404, "Document revision changed")
-    if not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
+    if not readable(question) or not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
         raise HTTPException(422, "กรุณาระบุคำถามและยินยอมส่งข้อมูลไป Google")
     store.clean()
     if store.sessions.get(token) is not session or session.doc is not doc:
@@ -280,12 +334,7 @@ async def ask(key: str, request: Request):
             limiter = request.app.state.public_limiter
             if is_discovery:
                 proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
-                                                   generation=limiter.generation(token),
-                                                   include_pdf=payload.get("pdf_consent") is True)
-                if proposal is None and payload.get("pdf_consent") is True:
-                    # Keep the discovery response format when PDF input fails.
-                    proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
-                                                       generation=limiter.generation(token))
+                                                   generation=limiter.generation(token))
                 if proposal is None:
                     # Some PDFs cannot yield the stricter discovery schema. Use
                     # the normal grounded answer path with an explicit request.
@@ -310,7 +359,7 @@ async def ask(key: str, request: Request):
         url = f"/upload-beta/files/{key}/{doc.revision}"
         return {"status": result["status"], "answer": result["answer"],
                 "evidence": [{"page": e["page_number"], "quote": e["quote"],
-                              "download": url} for e in result["evidence"]]}
+                              **({} if hosted() else {"download": url})} for e in result["evidence"]]}
     finally:
         store.requests -= 1
 
@@ -319,4 +368,9 @@ def discovery_result(doc, key, proposal):
     result = discovery.response(doc, key, proposal, prefix="/upload-beta/files")
     result["evidence"] = [dict(page=e["page"], quote=e["excerpt"], download=e["pdf"])
                           for e in result["evidence"]]
+    if hosted():
+        for item in result["suggestions"]:
+            item.pop("url", None)
+        for item in result["evidence"]:
+            item.pop("download")
     return result

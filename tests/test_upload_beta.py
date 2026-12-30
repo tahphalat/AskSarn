@@ -17,7 +17,7 @@ def client(monkeypatch):
     monkeypatch.delenv("ASKSARN_UPLOAD_HOSTED", raising=False)
     monkeypatch.delenv("ASKSARN_UPLOAD_ORIGIN", raising=False)
     monkeypatch.setenv("ASKSARN_UPLOAD_BETA", "1")
-    monkeypatch.delenv("ASKSARN_UPLOAD_CODE", raising=False)
+    monkeypatch.setenv("ASKSARN_UPLOAD_CODE", "test-code")
     monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "0")
     monkeypatch.setattr(gemini, "HTTPSConnection", lambda *a, **k: pytest.fail("Network disabled"))
     with TestClient(app.app) as client:
@@ -25,7 +25,7 @@ def client(monkeypatch):
 
 
 def login(client):
-    return client.post("/upload-beta/session", headers=HEADERS)
+    return client.post("/upload-beta/session", headers=HEADERS, json={"code":"test-code"})
 
 
 def upload(client, data=None):
@@ -75,12 +75,11 @@ def test_beta_disabled_and_hosted_fail_closed(monkeypatch):
     with TestClient(app.app) as client:
         assert client.get("/upload-beta").status_code == 404
         assert client.get("/documents").status_code == 200
+    monkeypatch.setenv("ASKSARN_UPLOAD_BETA", "1")
     monkeypatch.setenv("ASKSARN_UPLOAD_HOSTED", "1")
-    monkeypatch.delenv("ASKSARN_UPLOAD_SANDBOX_READY", raising=False)
-    assert not beta.isolated()
-    monkeypatch.setenv("ASKSARN_UPLOAD_SANDBOX_READY", "1")
-    monkeypatch.setattr(beta.shutil, "which", lambda _: None)
-    assert not beta.isolated()
+    monkeypatch.delenv("ASKSARN_UPLOAD_ORIGIN", raising=False)
+    with TestClient(app.app) as client:
+        assert client.get("/upload-beta").status_code == 503
 
 
 def test_cloud_consent_and_scoped_citations(client, monkeypatch):
@@ -153,10 +152,8 @@ def test_upload_discovery_cache_is_session_local_and_consent_gated(client, monke
     assert first.json()["status"] == "answered"
     assert client.post(path, headers=HEADERS, json=payload).json() == first.json()
     assert provider.call_count == 1
-    import base64
     parts = provider.call_args.args[0]["contents"][0]["parts"]
-    assert parts[1]["inlineData"]["mimeType"] == "application/pdf"
-    assert base64.b64decode(parts[1]["inlineData"]["data"]) == data
+    assert len(parts) == 1 and list(parts[0]) == ["text"]
     assert client.post(path, headers=HEADERS, json=dict(payload, cloud_consent=False)).status_code == 422
     other = TestClient(app.app)
     assert login(other).status_code == 200
@@ -211,7 +208,38 @@ def test_uploaded_cross_language_grounding(client, monkeypatch):
     assert answer.json()["evidence"][0]["page"] == 1
 
 
-def test_upload_discovery_falls_back_to_grounded_gemini(client, monkeypatch):
+def test_upload_discovery_filters_invalid_pages(client, monkeypatch):
+    from tests.discovery_fixture import synthetic_pdf
+
+    assert login(client).status_code == 200
+    key = upload(client, synthetic_pdf()).json()["id"]
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    calls = []
+
+    def post(body, **kwargs):
+        data = json.loads(body["contents"][0]["parts"][0]["text"])
+        calls.append(data)
+        assert len(body["contents"][0]["parts"]) == 1
+        claim = dict(text="การรดน้ำต้นกล้า", page=1, quote="Water seedlings every Monday and Thursday.")
+        proposal = dict(overview=claim, topics=[claim], questions=[dict(claim, text="รดน้ำวันไหน"),
+                        dict(claim, page=99, text="คำถามที่ไม่มีหลักฐาน")])
+        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
+
+    monkeypatch.setattr(gemini, "post", post)
+    response = client.post("/upload-beta/ask/" + key, headers=HEADERS,
+                           json={"question": "ถามอะไรได้บ้าง?", "cloud_consent": True, "pdf_consent": True})
+    assert len(calls) == 1
+    assert response.status_code == 200
+    assert response.json()["status"] == "answered"
+    assert response.json()["mode"] == "discovery"
+    assert len(response.json()["suggestions"]) == 1
+    assert response.json()["evidence"][0]["page"] == 1
+
+
+def test_upload_discovery_can_answer_when_structured_attempt_fails(client, monkeypatch):
     from tests.discovery_fixture import synthetic_pdf
 
     assert login(client).status_code == 200
@@ -225,40 +253,6 @@ def test_upload_discovery_falls_back_to_grounded_gemini(client, monkeypatch):
         data = json.loads(body["contents"][0]["parts"][0]["text"])
         calls.append(data)
         if len(calls) == 1:
-            assert "inlineData" in body["contents"][0]["parts"][1]
-            return 503, b'{}'
-        assert len(body["contents"][0]["parts"]) == 1
-        claim = dict(text="การรดน้ำต้นกล้า", page=1, quote="Water seedlings every Monday and Thursday.")
-        proposal = dict(overview=claim, topics=[claim], questions=[dict(claim, text="รดน้ำวันไหน"),
-                        dict(claim, page=99, text="คำถามที่ไม่มีหลักฐาน")])
-        return 200, json.dumps({"candidates": [{"finishReason": "STOP", "content": {
-            "parts": [{"text": json.dumps(proposal)}]}}]}).encode()
-
-    monkeypatch.setattr(gemini, "post", post)
-    response = client.post("/upload-beta/ask/" + key, headers=HEADERS,
-                           json={"question": "ถามอะไรได้บ้าง?", "cloud_consent": True, "pdf_consent": True})
-    assert len(calls) == 2
-    assert response.status_code == 200
-    assert response.json()["status"] == "answered"
-    assert response.json()["mode"] == "discovery"
-    assert len(response.json()["suggestions"]) == 1
-    assert response.json()["evidence"][0]["page"] == 1
-
-
-def test_upload_discovery_can_answer_when_both_structured_attempts_fail(client, monkeypatch):
-    from tests.discovery_fixture import synthetic_pdf
-
-    assert login(client).status_code == 200
-    key = upload(client, synthetic_pdf()).json()["id"]
-    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
-    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
-    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
-    calls = []
-
-    def post(body, **kwargs):
-        data = json.loads(body["contents"][0]["parts"][0]["text"])
-        calls.append(data)
-        if len(calls) <= 2:
             return 200, b'{}'
         assert "ตัวอย่างคำถาม" in data["question"]
         candidate = data["candidates"][0]
@@ -270,7 +264,118 @@ def test_upload_discovery_can_answer_when_both_structured_attempts_fail(client, 
     monkeypatch.setattr(gemini, "post", post)
     response = client.post("/upload-beta/ask/" + key, headers=HEADERS,
                            json={"question": "ถามอะไรได้บ้าง?", "cloud_consent": True, "pdf_consent": True})
-    assert len(calls) == 3
+    assert len(calls) == 2
     assert response.status_code == 200
     assert response.json()["status"] == "answered"
     assert response.json()["evidence"][0]["page"] == 1
+
+
+def test_invitation_required(client, monkeypatch):
+    path = "/upload-beta/session"
+    for payload in ({}, {"code":"wrong"}, {"code":123}, {"code":"test-code", "x":0}):
+        assert client.post(path, headers=HEADERS, json=payload).status_code == 403
+    assert client.post(path, headers=HEADERS).status_code == 422
+    assert not app.app.state.beta.sessions
+    monkeypatch.delenv("ASKSARN_UPLOAD_CODE")
+    assert login(client).status_code == 503
+    assert not client.cookies
+    for _ in range(14):
+        assert login(client).status_code == 503
+    assert login(client).status_code == 429
+
+
+ORIGIN = "https://testserver"
+BASE = "/upload-beta"
+SNAPSHOT = {"name":"อาหาร.pdf", "pages":["ครัวญี่ปุ่น", "", "ราเม็งโชยุ <script>ทดสอบ</script>"]}
+
+
+@pytest.fixture
+def hosted(client, monkeypatch):
+    monkeypatch.setenv("ASKSARN_UPLOAD_HOSTED", "1")
+    monkeypatch.setenv("ASKSARN_UPLOAD_ORIGIN", ORIGIN)
+    monkeypatch.setattr(beta, "parse_worker", lambda *args: pytest.fail("raw parser"))
+    monkeypatch.setattr(gemini, "post", lambda *args, **kwargs: pytest.fail("provider"))
+    with TestClient(app.app, base_url=ORIGIN, headers={"Origin":ORIGIN, "X-AskSarn":"beta"}) as c:
+        result = c.post(BASE+"/session", json={"code":"test-code"})
+        assert result.status_code == 200
+        cookie = result.headers["set-cookie"].lower()
+        assert all(x in cookie for x in ("secure", "httponly", "samesite=strict", "path=/upload-beta"))
+        yield c
+
+
+def test_hosted_validation(hosted, monkeypatch):
+    path = BASE+"/document"
+    assert hosted.post(path, headers={"Content-Type":"application/pdf"}, content=b"%PDF-").status_code == 415
+    assert hosted.post(path, headers={"Origin":"https://elsewhere"}, json=SNAPSHOT).status_code == 403
+    for payload in [None, [], {}, dict(SNAPSHOT, revision="fake"), *(
+            dict(SNAPSHOT, name=n) for n in ("../file.pdf", "a\\b.pdf", "a.exe", "a\u202e.pdf", ".pdf",
+                                               "a"*161+".pdf", 1, "a\ud800.pdf")), *(
+            dict(SNAPSHOT, pages=p) for p in ([], [" "], ["\n", ""], [True], [{}], "text",
+                                               ["a"]*51, ["ก"*500001], ["a\x00"], ["a\ufffd"],
+                                               ["a\udc00"], ["a\u200b"]))]:
+        assert hosted.post(path, headers={"Content-Type":"application/json"},
+                           content=json.dumps(payload)).status_code == 422
+    for raw in [b'{', b'\xff', b'['*2000, b'{"name":"a.pdf","pages":[],"pages":["a"]}']:
+        assert hosted.post(path, headers={"Content-Type":"application/json"}, content=raw).status_code == 422
+    assert hosted.post(path, headers={"Content-Type":"application/json"},
+                       content=iter([b"x"*beta.private.LIMIT, b"x"])).status_code == 413
+    store = app.app.state.beta
+    assert store.reserved == store.uploads == 0
+    assert hosted.get(path).json()["document"] is None
+    monkeypatch.setattr(beta, "MAX_BYTES", beta.private.LIMIT-1)
+    assert hosted.post(path, json=SNAPSHOT).status_code == 429
+    monkeypatch.setattr(beta, "MAX_BYTES", beta.private.LIMIT)
+    assert hosted.post(path, json=dict(SNAPSHOT, pages=[""]*49+["ก"*500000])).status_code == 200
+
+
+def test_hosted_lifecycle(hosted):
+    path = BASE+"/document"
+    accepted = hosted.post(path, json=SNAPSHOT).json()
+    key, revision = accepted["id"], accepted["revision"]
+    doc = hosted.get(path).json()["document"]
+    assert doc["pages"] == 3 and "download" not in doc
+    assert hosted.get(f"{BASE}/files/{key}/{revision}").status_code == 404
+    session = next(iter(app.app.state.beta.sessions.values()))
+    assert [r.page.page_number for r in session.doc.records] == [1, 3]
+    assert json.loads(session.doc.data) == SNAPSHOT
+    ask = BASE+"/ask/"+key
+    payload = dict(question="ราเม็ง", cloud_consent=True)
+    assert hosted.post(ask, json=payload).status_code == 404
+    assert hosted.post(ask, json=dict(payload, revision=revision, pdf_consent=True)).status_code == 422
+    assert hosted.post(ask, json=dict(payload, revision="old")).status_code == 404
+    assert hosted.post(ask, json=dict(payload, revision=revision, cloud_consent=False)).status_code == 422
+    other = TestClient(app.app, base_url=ORIGIN, headers={"Origin":ORIGIN,"X-AskSarn":"beta"})
+    assert other.post(BASE+"/session", json={"code":"test-code"}).status_code == 200
+    assert other.post(ask, json=dict(payload, revision=revision)).status_code == 404
+    assert other.delete(path+"/"+key).status_code == 404
+    other.close()
+    assert hosted.delete(path+"/"+key).status_code == 200
+    assert session.doc is None
+    changed = hosted.post(path, json=dict(SNAPSHOT, pages=["ราเม็ง"])).json()
+    assert changed["revision"] != revision and changed["id"] != key
+    session.last -= beta.TTL + 1
+    assert hosted.get(path).status_code == 401
+
+
+def test_hosted_assets(hosted):
+    path = BASE+"/pdf-local/"
+    assert hosted.get("/").headers["x-frame-options"] == "DENY"
+    assert hosted.get(path+"README.md").status_code == 404
+    csp = hosted.get(path+"frame.html").headers["content-security-policy"]
+    assert "connect-src 'none'" in csp and "worker-src blob:" in csp
+    assert "sandbox allow-scripts" in csp and "allow-same-origin" not in csp
+    assert hosted.get(path+"frame.mjs").headers["access-control-allow-origin"] == "*"
+
+
+def test_reservation_released_on_expiry(hosted, monkeypatch):
+    store = app.app.state.beta
+    original = beta.text_document
+
+    def expire(data):
+        assert store.reserved == beta.private.LIMIT and store.uploads == 1
+        next(iter(store.sessions.values())).last -= beta.TTL + 1
+        return original(data)
+
+    monkeypatch.setattr(beta, "text_document", expire)
+    assert hosted.post(BASE+"/document", json=SNAPSHOT).status_code == 401
+    assert not store.sessions and store.reserved == store.uploads == 0

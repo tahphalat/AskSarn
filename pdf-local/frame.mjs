@@ -47,13 +47,22 @@ async function extract(bytes, workerSource) {
   });
   doc = await task.promise;
   if (doc.numPages < 1 || doc.numPages > PAGE_LIMIT) throw new Error("page_limit");
+  const {info} = await doc.getMetadata();
+  if (info.IsAcroFormPresent || info.IsXFAPresent || await doc.hasJSActions() || await doc.getJSActions())
+    throw new Error("active_pdf");
   const pages = [];
   let chars = 0;
   for (let page = 1; page <= doc.numPages; page++) {
     const source = await doc.getPage(page);
+    const annotations = await source.getAnnotations();
+    if (await source.getJSActions() || annotations.some(a =>
+        a.subtype === "Widget" || a.actions || a.url || a.unsafeUrl || a.file ||
+        (a.subtype === "Link" && !a.dest)))
+      throw new Error("active_pdf");
     const content = await source.getTextContent();
+    // Some embedded fonts map decorative glyphs to C0 controls (e.g. U+0018).
     const text = content.items.map(item => item.str === undefined ? "" :
-      item.str + (item.hasEOL ? "\n" : " ")).join("").trim();
+      item.str.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g, " ") + (item.hasEOL ? "\n" : " ")).join("").trim();
     chars += [...text].length;
     if (chars > TEXT_LIMIT) throw new Error("text_limit");
     pages.push(text);
@@ -66,10 +75,12 @@ async function extract(bytes, workerSource) {
 async function render(page) {
   if (!doc || !Number.isInteger(page) || page < 1 || page > doc.numPages)
     throw new Error("invalid_page");
+  const canvas = document.querySelector("canvas");
+  canvas.width = canvas.height = 0;
+  delete canvas.dataset.page;
   const source = await doc.getPage(page);
   const natural = source.getViewport({scale: 1});
   const viewport = source.getViewport({scale: Math.min(1.5, 850 / natural.width, 1200 / natural.height)});
-  const canvas = document.querySelector("canvas");
   canvas.width = Math.ceil(viewport.width);
   canvas.height = Math.ceil(viewport.height);
   await source.render({canvas, viewport}).promise;
@@ -78,7 +89,7 @@ async function render(page) {
 }
 
 function connect(event) {
-  if (event.source !== parent || event.data !== "asksarn-pdf-connect" || event.ports.length !== 1) return;
+  if (parent === self || event.source !== parent || event.data !== "asksarn-pdf-connect" || event.ports.length !== 1) return;
   removeEventListener("message", connect);
   const [port] = event.ports;
   let busy = false;
