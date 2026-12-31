@@ -1,0 +1,107 @@
+{
+  "slot": 3,
+  "pair": 2,
+  "case_id": "CV-02",
+  "arm": "claim",
+  "state": "finished",
+  "provider_attempts": [
+    8,
+    9,
+    10
+  ],
+  "retries": [],
+  "status": "no_evidence",
+  "answer": "",
+  "evidence": [],
+  "diagnostics": {
+    "provider": "google",
+    "strategy": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt": "grounded-claim-verification-v1",
+    "requests": 3,
+    "tokens": {
+      "promptTokenCount": 5505,
+      "candidatesTokenCount": 309,
+      "totalTokenCount": 5814
+    },
+    "error": null,
+    "provider_ms": 23859.836,
+    "http_status": 200,
+    "claim_verification": {
+      "claims": 5,
+      "checked": 2,
+      "outcome": "abstained",
+      "error": null,
+      "verdict": "INCOMPLETE"
+    },
+    "verifier_http_statuses": [
+      200,
+      200
+    ],
+    "latency_ms": 23865.859
+  },
+  "audit": {
+    "context": {
+      "strategy": "full_document",
+      "pages": [
+        3,
+        5,
+        4,
+        8,
+        9,
+        7,
+        6,
+        1,
+        2,
+        10
+      ],
+      "chars": 9294
+    },
+    "proposal": {
+      "status": "answered",
+      "document_scope": "5c9f17641fb5",
+      "claims": [
+        {
+          "text": "หากหลังเปิด WATER 20 วินาทียังไม่มีน้ำ ให้หมุนกลับ OFF และตรวจรหัสตามหน้า 8",
+          "evidence_ids": [
+            "2"
+          ]
+        },
+        {
+          "text": "หากขึ้นรหัส E02 ซึ่งหมายถึงเซ็นเซอร์ไม่พบการไหลภายใน 20 วินาทีในโหมดปกติ ให้หมุนไป OFF",
+          "evidence_ids": [
+            "8"
+          ]
+        },
+        {
+          "text": "เมื่อหมุนไป OFF แล้ว ให้ยกถังแล้วกดกลับให้แน่น",
+          "evidence_ids": [
+            "8"
+          ]
+        },
+        {
+          "text": "จากนั้นลองไล่อากาศตามหน้า 3 หนึ่งครั้ง",
+          "evidence_ids": [
+            "8"
+          ]
+        },
+        {
+          "text": "หากขึ้นซ้ำ ให้ปิดเครื่องและติดต่อศูนย์บริการ",
+          "evidence_ids": [
+            "8"
+          ]
+        }
+      ]
+    },
+    "verification": [
+      {
+        "claim": 1,
+        "verdict": "SUPPORTED"
+      },
+      {
+        "claim": 2,
+        "verdict": "INCOMPLETE"
+      }
+    ]
+  }
+}

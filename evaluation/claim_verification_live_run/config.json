@@ -1,0 +1,65 @@
+{
+  "sources": {
+    "japanese-cookbook.pdf": "3031ebe5a8fd01e62770116f1987f01e8fc7286155768740ec69d28c441fb8ad",
+    "annual-financial-report.pdf": "fc358a8590547cfce0a987be4ba14f4e64f0ea52016bc2ce94f9df154c5419b8",
+    "coffee-machine-manual.pdf": "f640faf67123908564ea00fc8cfab0f93d3728b8c81ed2a955c3a163c392db7c"
+  },
+  "digests": {
+    "evaluation/claim_verification_holdout.json": "9d7375769d85545ae4e08716d2d9eb9905c98cf8b35b36198fbb77fcd70914e3",
+    "evaluation/claim_verification_rubric.json": "f97524101c839a62ff32c7086f8f1d8dd84e17bb80cde63c23494c5a174d3ccd",
+    "evaluation/claim_verification_freeze.json": "ec1fd236397adff32517f51b4d87e5d590fc08f9e4da6fe9e1e323756a5e2c61",
+    "evaluation/claim_verification_fixtures.json": "339583f78f396c6fcef5f5e12e5b6d4c53a03f109d4d2ea8c740f72ee9bb0329",
+    "evaluation/claim_verification_live.py": "8cf92b96bc3ff3dcd703ca3bd01092407bfd2bc9a1763cc40c4626c75d082b98",
+    "gemini.py": "2c48dc827cb3674408991b8f2cf1eb6a06158c2b8189dbdc7cd489cb7242df69",
+    "evaluation/phase12_live.py": "f19c7e0f11018367628df28f28c0d9a4db4c96a3772eecf9454b9dc641127345",
+    "evaluation/gemini_run.py": "944abbbaa440861bb6d6d3e006d2c72aefe337b14e0cc43e1ce8038c9f4d44e3",
+    "evaluation/run.py": "28954f9ed0956e5cc7efb6f303610323be23a3a81f3b462cca00fcf8fa609fa0",
+    "catalog.py": "87db2ba19df8a95ba58d7783838bb26575f5b003fbb399f7965015410625c06f"
+  },
+  "model": "gemini-3.5-flash-lite",
+  "prompts": {
+    "baseline": "grounded-spans-v6",
+    "claim": "grounded-claim-verification-v1"
+  },
+  "timeout_s": 12,
+  "context": "bounded full-document for both arms",
+  "paired_cases": [
+    "CV-01",
+    "CV-02",
+    "CV-03",
+    "CV-04",
+    "CV-05",
+    "CV-06"
+  ],
+  "arm_order": {
+    "1": [
+      "baseline",
+      "claim"
+    ],
+    "2": [
+      "claim",
+      "baseline"
+    ],
+    "3": [
+      "baseline",
+      "claim"
+    ],
+    "4": [
+      "claim",
+      "baseline"
+    ],
+    "5": [
+      "baseline",
+      "claim"
+    ],
+    "6": [
+      "claim",
+      "baseline"
+    ]
+  },
+  "max_claims": 8,
+  "minimum_spacing_s": 11,
+  "smoke_slots": 2,
+  "max_attempts": 48,
+  "retry": "top-level transient generator or baseline only; all attempts counted"
+}

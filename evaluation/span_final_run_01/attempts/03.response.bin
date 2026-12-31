@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"answer\": \"คู่มือ MVE-241 ระบุเวลาปิดอัตโนมัติหลังไม่มีการใช้งานไว้ 20 นาทีในโหมดพร้อมชง\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3uRI2OebsBFfWGV16NqreYRxf0rPu/5JYpYyGfROxrPD2tbeFmsWKjhPWD7BR6WJTIn1xL95G6sRxaTm0p29/6Jbqu0ISmjwRvTKQpmjyDgE22i046c3qg5QBfWBHJePlr9uwC2lj6nDLZXMAaupp90LgVl07PHO7H1L/xbRLo20zk2/teeQAj+CMAmseJE60Zs38LESc/hChllxTk="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4624,
+    "candidatesTokenCount": 100,
+    "totalTokenCount": 4724,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4624
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "AYc1a9LiJvXw1_oP1q-jqQg"
+}

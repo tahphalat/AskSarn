@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"answer\": \"ในตำราอาหารเล่มนี้มีเมนูที่ใช้เวลาเตรียมมากกว่า 20 นาที คือ ข้าวหน้าหมูทอดกับไข่ ใช้เวลาเตรียม 22 นาที และข้าวแกงกะหรี่ญี่ปุ่น ใช้เวลาเตรียม 20 นาที\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"3\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"15\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3stVJmMHdbEUhyvpoWJnhN/URuEg424cISA+9J7xbbYJDTWTHfiCgV5P7U7w9lkpAG37pkq2oc3QamYWDDQt2chmEzW3TwDs6SCXzFz0fJInH+VYpkJhfcWsUFZIjt7K4AfGrgQ4HPA3LUAettLsDMij9DIfMmX0mXqcJvi9LONvXffEzbIYBf1Irr2iI4LStJwR4uMLxGSVVQC4S4="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5731,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 5875,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5731
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "F4c1a6CHJ8uj4t4P_vvh2QI"
+}

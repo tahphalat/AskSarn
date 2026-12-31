@@ -1,0 +1,16 @@
+{
+  "number": 2,
+  "kind": "baseline",
+  "state": "finished",
+  "payload_sha256": "1fb4dcf3d005fe95a3ed26fa2ca2a5eb7f45a5918635e8f9f7d973a935405a72",
+  "called_at": 1798668387.100513,
+  "slot": 1,
+  "pair": 1,
+  "case_id": "CV-01",
+  "arm": "baseline",
+  "try_number": 2,
+  "http_status": 200,
+  "raw_response_bytes": 1657,
+  "response_bytes": 1657,
+  "finished_at": 1798668390.168892
+}

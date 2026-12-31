@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"no_evidence\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"claims\": []\n}",
+            "thoughtSignature": "EqMBCqABAVjVB3uAfyxYiMkcbH0QqZNQp24VQjTm9VtcEFTptDw4zEeB1XK27AXmjEQ/NowvYdWF9YwiABHE5IUWBn+uX0gvCAoVtoLaAiStXVk4JrA/OUNeu+g3dcMpJ900DaPLo5MVU+8lygt3h2LF8Fd38VThYOGie61Y/36U5bfAegkSppUY8Vdw+BkLvEDa1vhiJf+w5PXGwIZOmN5Ytu5/ag=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5722,
+    "candidatesTokenCount": 37,
+    "totalTokenCount": 5759,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5722
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "PoE1a-rqDpvh694Pt7f7kA0"
+}

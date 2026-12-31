@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"no_evidence\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"answer\": \"\",\n  \"claims\": []\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3tUMXkI0GoYiKmdTmYEPPw3k5m9PCyiNsxUHfoEGdOTP802sanS0kNz53e6ZoN6DYuH/63ne8mI1dJebKO7/a7ZLJ6s+b9ccjrVOrVAWicyZsriM7MVba/5vTaBEr3uPqig/LUEM3lzPhA6yj3FU1jYdWXGcjY/pmBOqxwsdeLqyR07kv/5GPSU4gAObrK5tUuR8j8VVI8KF3RxzmA="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4610,
+    "candidatesTokenCount": 45,
+    "totalTokenCount": 4655,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4610
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "eoc1a9a9KJzD694PhpvnyQo"
+}

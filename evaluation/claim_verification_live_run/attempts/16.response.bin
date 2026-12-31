@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"claims\": [\n    {\n      \"text\": \"กำไรสุทธิสำหรับปี 2568 ของบริษัท ธารวัตต์ โซลูชันส์ จำกัด มีมูลค่า 115 ล้านบาท\",\n      \"evidence_ids\": [\n        \"1\",\n        \"7\"\n      ]\n    },\n    {\n      \"text\": \"เงินปันผลที่ประกาศและจ่ายในปี 2568 ของบริษัท ธารวัตต์ โซลูชันส์ จำกัด มีมูลค่า 40 ล้านบาท\",\n      \"evidence_ids\": [\n        \"1\",\n        \"4\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3vbe/quoSRyg6Oi47V3Qym1qY7jFsqtgt2gDNT8pPT6WzUWhTR3Avdc5hpFYwnCVWgoycogz89GJ9HwveESrz8gco0tME5PBkBrmLUup9aLkRX6BumBM7yB7T7o3tP3plPaIkjmjJvQYwZW6MHeOuNLK2Z5iIX5RqHg6KJxph2GQpKfHOZE6+UArZKDCHS5ACkzn1CB0e2PJmjKURE="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5321,
+    "candidatesTokenCount": 176,
+    "totalTokenCount": 5497,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5321
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "BoE1a7LEE7ar694PvbOu4Ag"
+}

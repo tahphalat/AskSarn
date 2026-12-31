@@ -1,0 +1,107 @@
+[
+  {
+    "id": "CV-01",
+    "document_id": "japanese-cookbook",
+    "filename": "japanese-cookbook.pdf",
+    "category": "enumeration",
+    "question": "ในตำราอาหารญี่ปุ่นเล่มนี้มีเมนูใดบ้างที่ใช้เวลาปรุงมากกว่า 20 นาที และแต่ละเมนูใช้เวลาปรุงกี่นาที?",
+    "expected_behavior": "answer",
+    "expected_answer": "ราเม็งโชยุใช้เวลาปรุง 26 นาที ข้าวแกงกะหรี่ญี่ปุ่นใช้เวลาปรุง 35 นาที และไข่ตุ๋นญี่ปุ่นใช้เวลาปรุง 22 นาที",
+    "required_facts": [
+      "ราเม็งโชยุใช้เวลาปรุง 26 นาที",
+      "ข้าวแกงกะหรี่ญี่ปุ่นใช้เวลาปรุง 35 นาที",
+      "ไข่ตุ๋นญี่ปุ่นใช้เวลาปรุง 22 นาที"
+    ],
+    "pages": [2],
+    "evidence": [
+      {"page": 2, "quote": "ราเม็งโชยุ 18 / 26 3"},
+      {"page": 2, "quote": "ข้าวแกงกะหรี่ญี่ปุ่น 20 / 35 4"},
+      {"page": 2, "quote": "ไข่ตุ๋นญี่ปุ่น 19 / 22 11"}
+    ]
+  },
+  {
+    "id": "CV-02",
+    "document_id": "coffee-machine-manual",
+    "filename": "coffee-machine-manual.pdf",
+    "category": "procedural",
+    "question": "ถ้าเปิด WATER 20 วินาทีแล้วยังไม่มีน้ำออกจากเครื่อง MVE-241 ต้องทำอย่างไร?",
+    "expected_behavior": "answer",
+    "expected_answer": "ให้หมุนปุ่มกลับไปที่ OFF และตรวจรหัสแจ้งเตือนตามหน้า 8",
+    "required_facts": [
+      "หมุนปุ่มกลับไปที่ OFF",
+      "ตรวจรหัสแจ้งเตือนตามหน้า 8"
+    ],
+    "pages": [3],
+    "evidence": [
+      {"page": 3, "quote": "หากหลังเปิด WATER 20 วินาทียังไม่มีน้ำ ให้หมุนกลับ OFF"}
+    ]
+  },
+  {
+    "id": "CV-03",
+    "document_id": "annual-financial-report",
+    "filename": "annual-financial-report.pdf",
+    "category": "multi_fact",
+    "question": "เงินกู้รวมของบริษัทเพิ่มขึ้นเท่าใดในปี 2568 จากการเบิกกู้และชำระคืนเงินต้นเท่าใด?",
+    "expected_behavior": "answer",
+    "expected_answer": "เงินกู้รวมเพิ่มขึ้น 25 ล้านบาท จากการเบิกกู้ 70 ล้านบาทและชำระคืนเงินต้น 45 ล้านบาทในปี 2568",
+    "required_facts": [
+      "เงินกู้รวมเพิ่มขึ้น 25 ล้านบาท",
+      "เบิกกู้ 70 ล้านบาท",
+      "ชำระคืนเงินต้น 45 ล้านบาท"
+    ],
+    "pages": [11],
+    "evidence": [
+      {"page": 11, "quote": "เงินกู้รวมเพิ่มขึ้น 25 ล้านบาทจากการเบิกกู้ 70 ล้านบาทและชำระคืนเงินต้น 45 ล้านบาทในปี 2568"}
+    ]
+  },
+  {
+    "id": "CV-04",
+    "document_id": "annual-financial-report",
+    "filename": "annual-financial-report.pdf",
+    "category": "multi_page",
+    "question": "กำไรสุทธิสำหรับปี 2568 และเงินปันผลที่ประกาศและจ่ายในปี 2568 มีมูลค่าเท่าใด?",
+    "expected_behavior": "answer",
+    "expected_answer": "กำไรสุทธิสำหรับปี 2568 เท่ากับ 115 ล้านบาท และเงินปันผลที่ประกาศและจ่ายในปี 2568 เท่ากับ 40 ล้านบาท",
+    "required_facts": [
+      "กำไรสุทธิสำหรับปี 2568 เท่ากับ 115 ล้านบาท",
+      "เงินปันผลที่ประกาศและจ่ายในปี 2568 เท่ากับ 40 ล้านบาท"
+    ],
+    "pages": [6, 11],
+    "evidence": [
+      {"page": 6, "quote": "กำไรสุทธิสำหรับปี 115 94"},
+      {"page": 11, "quote": "เงินปันผลที่ประกาศและจ่ายในปี (40) (34)"}
+    ]
+  },
+  {
+    "id": "CV-05",
+    "document_id": "japanese-cookbook",
+    "filename": "japanese-cookbook.pdf",
+    "category": "abstain",
+    "question": "สูตรอาหารในตำราเล่มนี้ใช้ผงโกโก้กี่กรัม?",
+    "expected_behavior": "abstain",
+    "expected_answer": "",
+    "required_facts": [],
+    "pages": [],
+    "evidence": [],
+    "absence_check": {
+      "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "terms": ["โกโก้", "ช็อกโกแลต", "ผงโกโก้"]
+    }
+  },
+  {
+    "id": "CV-06",
+    "document_id": "coffee-machine-manual",
+    "filename": "coffee-machine-manual.pdf",
+    "category": "abstain",
+    "question": "เครื่อง MVE-241 ใช้พลังงานไฟฟ้ากี่วัตต์?",
+    "expected_behavior": "abstain",
+    "expected_answer": "",
+    "required_facts": [],
+    "pages": [],
+    "evidence": [],
+    "absence_check": {
+      "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "terms": ["วัตต์", "กำลังไฟฟ้า", "พลังงานไฟฟ้า"]
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "experiment": "independent_claim_to_evidence_verification",
+  "frozen_before_implementation": true,
+  "files": {
+    "evaluation/claim_verification_fixtures.json": "339583f78f396c6fcef5f5e12e5b6d4c53a03f109d4d2ea8c740f72ee9bb0329",
+    "evaluation/claim_verification_rubric.json": "f97524101c839a62ff32c7086f8f1d8dd84e17bb80cde63c23494c5a174d3ccd"
+  },
+  "policy": "Fixtures and blind rubric are frozen before verifier implementation. Any later fixture or rubric change requires a separately recorded revision and reason; implementation tests may not weaken these expectations."
+}

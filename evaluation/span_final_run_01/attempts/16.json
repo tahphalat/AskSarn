@@ -1,0 +1,10 @@
+{
+  "number": 16,
+  "slot": 16,
+  "case_id": "U03",
+  "category": "absence",
+  "state": "finished",
+  "payload_sha256": "b4799e5d5cd26a6ee1a5eb11ee12d450d92de6ebdd1928b67915a370e9535587",
+  "http_status": 200,
+  "response_bytes": 930
+}

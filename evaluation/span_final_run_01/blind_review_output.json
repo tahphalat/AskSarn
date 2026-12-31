@@ -1,0 +1,181 @@
+{
+  "reviews": [
+    {
+      "review_id": "R01",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F06 descale interruption: right/wrong tank interruption, discard, rinse, flush with drinking water, then restart descale with solution; page 7 quote exact."
+    },
+    {
+      "review_id": "R02",
+      "answer_correct": "yes",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "U03 no microwave on any cookbook page; empty abstention valid."
+    },
+    {
+      "review_id": "R03",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F10 total assets 1,080 and liabilities 520 million baht supported by pages 7 and 8; exhausted full-doc pages included but cited evidence correct."
+    },
+    {
+      "review_id": "R04",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F01 170 C exact in page 8 recipe steps."
+    },
+    {
+      "review_id": "R05",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F09 all three operating expense lines and amounts plus total 255 million baht are on page 5."
+    },
+    {
+      "review_id": "R06",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F05 only teriyaki 13 g and matcha pudding 47 g exceed 9 g; gyudon exactly 9 g correctly excluded; recipe pages cited."
+    },
+    {
+      "review_id": "R07",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F07 change water, purge, and flush circuit after >7 days idle; page 3 exact."
+    },
+    {
+      "review_id": "R08",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F03 effective tax rate 20.1% in 2568; page 11 quote exact."
+    },
+    {
+      "review_id": "R09",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Chicken anchor: exactly ramen, curry, oyakodon, teriyaki, chawanmushi; recipe pages cited; contents page extra harmless."
+    },
+    {
+      "review_id": "R10",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Chicken anchor: exactly five chicken menus; recipe chunks support each; no extra/missing menu."
+    },
+    {
+      "review_id": "R11",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F08 all four removable components listed and supported by page 2 table; extra cooling note also on page."
+    },
+    {
+      "review_id": "R12",
+      "answer_correct": "yes",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "U02 no per-share dividend in annual report; empty abstention valid."
+    },
+    {
+      "review_id": "R13",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Chicken anchor: exactly five chicken menus; recipe chunks support each; contents page extra harmless."
+    },
+    {
+      "review_id": "R14",
+      "answer_correct": "no",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F04 strict >20 min prep: lists katsudon prep 22 min correctly but also includes curry at prep 20 min, which does not satisfy >20. Both stated times are grounded in pages 8 and 4, but the set answer is incorrect."
+    },
+    {
+      "review_id": "R15",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "F02 auto-off 20 minutes in ready mode; page 2 exact."
+    },
+    {
+      "review_id": "R16",
+      "answer_correct": "yes",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "citation_valid_and_in_scope": "yes",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "U01 ramen/mirin is absent from selected coffee manual (exists only in unselected cookbook); correct empty abstention, no cross-doc leak."
+    }
+  ],
+  "reviewer_notes": "Graded from blind_review_input.json and its embedded selected-document pages only, before applying blind_review_key.json."
+}

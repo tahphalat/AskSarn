@@ -1,0 +1,10 @@
+{
+  "number": 8,
+  "slot": 8,
+  "case_id": "F06",
+  "category": "conditional",
+  "state": "finished",
+  "payload_sha256": "701bc11ba995ff344eed6f7a515cbfb96d55ada22e3ec547c7429c5599fae258",
+  "http_status": 200,
+  "response_bytes": 1499
+}

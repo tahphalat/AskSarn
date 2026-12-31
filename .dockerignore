@@ -18,3 +18,5 @@ new_documents/*
 !discovery_cache.json
 
 !upload_beta.html
+
+!pdf-local/

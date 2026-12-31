@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"answer\": \"ตามคู่มือ MVE-241 ส่วนประกอบที่ผู้ใช้สามารถถอดล้างได้ประกอบด้วย ถังน้ำและฝาถัง, ด้ามชงและตะแกรงเดี่ยว/คู่, ถาดรองน้ำและตะแกรงวางแก้ว, และปลอกหัวจ่ายไอน้ำ (ดึงออกได้เมื่อเย็นแล้ว)\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3s+Rp32+u2T8TJLdsh0U9Uc7ngEa/ioYp/mXcQbAyCwNAquQy24ucYYIozuycAQr+67nu/wZzubttqA4ex10PG1bk2q/jXmg2tFOMippTLZ5O/ZW1SbPykHzDFMwlgaizmee43NpQIUE16bY/0KCLYv0RL5boBO48pmJ1AIsTJASL+06/y0TgilRLSdgW+VrF/SatVSrBTlHDDr74U="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4615,
+    "candidatesTokenCount": 141,
+    "totalTokenCount": 4756,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4615
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "Toc1a8qTKKne694PsqTs8AE"
+}

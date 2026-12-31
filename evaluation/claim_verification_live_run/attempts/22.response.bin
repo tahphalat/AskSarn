@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"claims\": [\n    {\n      \"text\": \"เครื่อง MVE-241 ใช้พลังงานไฟฟ้า 1,350 วัตต์\",\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqMBCqABAVjVB3vnZ0/VN8EJchS6Xvid7Xk0lzpxeqnI21kF3lTjtsVgt+6Xaa3hhfQvs2ahOKbCE4sONS2o3kx+tl9je9M8SkNfufVUOMZV+qNEpWd7WgpdZQisgcmSHnzW5UWif1SEyW2TM7P2pouPdUD8Tsw+pDhfSf+ToNn+gumVjEUOOnGKkDtoORefrlZrL19jXP6IlEICo+Z5neZvRjJnIQ=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4609,
+    "candidatesTokenCount": 89,
+    "totalTokenCount": 4698,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4609
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "SYE1a_byDoHdjuMP3-bi2Ac"
+}

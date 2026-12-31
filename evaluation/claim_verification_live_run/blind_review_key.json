@@ -1,0 +1,62 @@
+{
+  "R01": {
+    "slot": 2,
+    "case_id": "CV-01",
+    "arm": "claim"
+  },
+  "R02": {
+    "slot": 4,
+    "case_id": "CV-02",
+    "arm": "baseline"
+  },
+  "R03": {
+    "slot": 7,
+    "case_id": "CV-04",
+    "arm": "claim"
+  },
+  "R04": {
+    "slot": 3,
+    "case_id": "CV-02",
+    "arm": "claim"
+  },
+  "R05": {
+    "slot": 9,
+    "case_id": "CV-05",
+    "arm": "baseline"
+  },
+  "R06": {
+    "slot": 10,
+    "case_id": "CV-05",
+    "arm": "claim"
+  },
+  "R07": {
+    "slot": 6,
+    "case_id": "CV-03",
+    "arm": "claim"
+  },
+  "R08": {
+    "slot": 11,
+    "case_id": "CV-06",
+    "arm": "claim"
+  },
+  "R09": {
+    "slot": 8,
+    "case_id": "CV-04",
+    "arm": "baseline"
+  },
+  "R10": {
+    "slot": 1,
+    "case_id": "CV-01",
+    "arm": "baseline"
+  },
+  "R11": {
+    "slot": 12,
+    "case_id": "CV-06",
+    "arm": "baseline"
+  },
+  "R12": {
+    "slot": 5,
+    "case_id": "CV-03",
+    "arm": "baseline"
+  }
+}

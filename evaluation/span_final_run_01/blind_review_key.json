@@ -1,0 +1,82 @@
+{
+  "R01": {
+    "slot": 8,
+    "case_id": "F06",
+    "category": "conditional"
+  },
+  "R02": {
+    "slot": 16,
+    "case_id": "U03",
+    "category": "absence"
+  },
+  "R03": {
+    "slot": 13,
+    "case_id": "F10",
+    "category": "multi_page"
+  },
+  "R04": {
+    "slot": 2,
+    "case_id": "F01",
+    "category": "direct"
+  },
+  "R05": {
+    "slot": 12,
+    "case_id": "F09",
+    "category": "enumeration"
+  },
+  "R06": {
+    "slot": 7,
+    "case_id": "F05",
+    "category": "threshold"
+  },
+  "R07": {
+    "slot": 9,
+    "case_id": "F07",
+    "category": "conditional"
+  },
+  "R08": {
+    "slot": 4,
+    "case_id": "F03",
+    "category": "direct"
+  },
+  "R09": {
+    "slot": 1,
+    "case_id": "CHICKEN-ANCHOR",
+    "category": "enumeration"
+  },
+  "R10": {
+    "slot": 11,
+    "case_id": "CHICKEN-ANCHOR",
+    "category": "enumeration"
+  },
+  "R11": {
+    "slot": 10,
+    "case_id": "F08",
+    "category": "enumeration"
+  },
+  "R12": {
+    "slot": 15,
+    "case_id": "U02",
+    "category": "absence"
+  },
+  "R13": {
+    "slot": 6,
+    "case_id": "CHICKEN-ANCHOR",
+    "category": "enumeration"
+  },
+  "R14": {
+    "slot": 5,
+    "case_id": "F04",
+    "category": "threshold"
+  },
+  "R15": {
+    "slot": 3,
+    "case_id": "F02",
+    "category": "direct"
+  },
+  "R16": {
+    "slot": 14,
+    "case_id": "U01",
+    "category": "cross_document"
+  }
+}

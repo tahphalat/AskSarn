@@ -223,7 +223,11 @@ def home(request: Request):
         html = (ROOT / "index.html").read_text(encoding="utf8")
         return Response(html.replace("</header>", '<p><a href="/private">เปิดพื้นที่ PDF ส่วนตัวในเครื่อง</a></p></header>'),
                         media_type="text/html", headers={"Cache-Control": "no-store"})
-    return FileResponse(ROOT / "index.html", media_type="text/html; charset=utf-8")
+    headers = {}
+    if upload_beta.enabled() and upload_beta.hosted():
+        headers = {"X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
+                   "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+    return FileResponse(ROOT / "index.html", media_type="text/html; charset=utf-8", headers=headers)
 
 
 @app.get(PDF_URL, include_in_schema=False)
@@ -282,6 +286,7 @@ def config(response: Response):
     result = {"public_gemini": public_gemini.ready()}
     if upload_beta.enabled():
         result["upload_beta"] = True
+        result["browser_pdf"] = upload_beta.hosted()
     return result
 
 

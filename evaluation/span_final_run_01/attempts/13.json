@@ -1,0 +1,10 @@
+{
+  "number": 13,
+  "slot": 13,
+  "case_id": "F10",
+  "category": "multi_page",
+  "state": "finished",
+  "payload_sha256": "ba9323ea418a190d669147e1adcf3cdfd412fd6f4cace40d7c89345b99744940",
+  "http_status": 200,
+  "response_bytes": 1363
+}

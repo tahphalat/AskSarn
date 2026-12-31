@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"5c9f17641fb5\",\n  \"answer\": \"หากไม่ได้ใช้งานเครื่อง MVE-241 เกิน 7 วัน ให้เปลี่ยนน้ำและทำขั้นตอนไล่อากาศและล้างวงจรอีกครั้ง\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3uN8gdvNhtaVgvIayoWmPzSCnvcYR6kfisOjLP6rrPHrjiPR78DtPw6AzvLY4L5B7dHlnt1sbqSrM9zUe9uRmG3WozrhT6RXssex7Wxk+75q4t5n1f824/l6my7aN6uqBB0DNvSsP7qjtDk/Obka8ShomBrH23/Znqz8nrvGbwYtUL+2q5Ff5ao3D9bUc1L/9nIYSkdZFcxDm5hWBw="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 4617,
+    "candidatesTokenCount": 100,
+    "totalTokenCount": 4717,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4617
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "Q4c1a8-1KJTv3LUP3om4-Qs"
+}

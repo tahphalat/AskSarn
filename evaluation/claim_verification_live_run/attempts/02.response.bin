@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"bf58fdcf576d\",\n  \"answer\": \"ในตำราอาหารญี่ปุ่นเล่มนี้มีเมนูที่ใช้เวลาปรุงมากกว่า 20 นาที ได้แก่ ราเม็งโชยุ ใช้เวลาปรุง 26 นาที, ข้าวแกงกะหรี่ญี่ปุ่น ใช้เวลาปรุง 35 นาที, ไข่ตุ๋นญี่ปุ่น ใช้เวลาปรุง 22 นาที\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"13\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"9\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"1\",\n        \"21\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3vP0GOcIITQrE9hHAXP9gYuG8GetjMzmjnZNo39qAbn7rsejCGcrctLTBHOn6atDLsN5u2kFNIgy+/CjlKurGaKj5QxeZMPabxf++e9QGRzk4ghaI3FQXPWA/8VHswv1kxdlik/kwTdASThOtam80+cbu/Do2wGCyFDSZKCOGu7R6zby3JQJ4U7H6EmA9NRO42ceXVRuWHVxgnAgGg="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5735,
+    "candidatesTokenCount": 196,
+    "totalTokenCount": 5931,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5735
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "Y4A1a-P0Ifaw694P7ee1wA4"
+}

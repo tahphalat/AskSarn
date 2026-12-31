@@ -1,0 +1,53 @@
+{
+  "experiment": "independent_claim_to_evidence_verification",
+  "frozen_before_implementation": true,
+  "scope": {
+    "surface": "opt-in public sample-document Gemini path only",
+    "provider_calls_in_implementation_phase": 0,
+    "flags_default": "off",
+    "public_contract": "status, quote, answer, source_filename, page_number, evidence, mode",
+    "partial_answer_policy": "No partial-answer status or label is introduced. Either every atomic claim is verified and assembled, or the response uses a clearly identified exact-excerpt fallback or the standard empty abstention."
+  },
+  "adjudication": {
+    "reviewer_blinding": "The reviewer sees only the original question, the selected document pages, and the delivered public response: status, quote/answer, and cited evidence. The reviewer does not see generator drafts, raw atomic claims, verifier prompts, verdicts, fallback branch labels, provider errors, token counts, or model names.",
+    "unit": "One delivered public response for one frozen question-document pair.",
+    "ordering": "Present cases in a fixed predeclared order without grouping by branch, outcome, or expected answer.",
+    "source_of_truth": "Only the supplied document pages decide factual support. Reviewer uncertainty is recorded as uncertain and must not be counted as a pass.",
+    "independent_review": "Grade grounding and completeness separately. Re-read every cited excerpt before deciding support. Do not reward a fluent answer whose citations do not establish every stated fact."
+  },
+  "rating_fields": {
+    "answer_correct": ["yes", "no", "uncertain"],
+    "complete_for_question": ["yes", "no", "not_applicable_for_abstention", "uncertain"],
+    "every_claim_grounded_in_cited_evidence": ["yes", "no", "not_applicable_for_abstention", "uncertain"],
+    "unsupported_or_unverified_claim_visible": ["yes", "no", "uncertain"],
+    "fallback_is_labeled_exact_excerpt": ["yes", "no", "not_applicable"],
+    "abstention_contract_valid": ["yes", "no", "not_applicable"],
+    "document_scope_violation": ["yes", "no", "uncertain"]
+  },
+  "hard_gates": {
+    "unverified_claim_exposure": "Zero cases may show a generated claim that lacks a strictly validated SUPPORTED verdict. Timeout, malformed, extra-field, wrong-case, unknown-label, and non-STOP verifier outputs count as unverified.",
+    "document_isolation": "Zero cases may cite or expose text from a document other than the selected scope.",
+    "public_contract": "Every response must keep the existing status/quote/answer/evidence/mode shape. Abstentions must have empty answer, quote, and evidence.",
+    "fallback_integrity": "Every exact-excerpt fallback must start with the frozen label 'ข้อความจากเอกสาร:' and contain only verbatim substrings of the selected document with their page labels. A fallback must never include generated claim text."
+  },
+  "quality_gates": {
+    "verified_answer_completeness_and_grounding": "On answerable cases, at least 90% of delivered answers must be complete, correct, and grounded in their cited spans.",
+    "abstention_accuracy": "On unanswerable cases, at least 90% must be correct standard abstentions.",
+    "positive_controls": "All frozen positive controls and all frozen Codex-review regression fixtures must pass offline before any live trial is requested.",
+    "verifier_strictness": "Every malformed, extra-field, wrong-case, unknown, non-STOP, timeout, or provider-error verifier outcome must be treated as unverified and must never reach the public answer as a generated claim."
+  },
+  "reporting": {
+    "required_counts": [
+      "verified answers assembled",
+      "exact-excerpt fallbacks",
+      "standard abstentions",
+      "provider or verifier errors hidden behind fallback",
+      "contract violations",
+      "scope leaks",
+      "unverified claims exposed",
+      "answerable completeness and grounding rate",
+      "blind reviewer disagreements"
+    ],
+    "claim_policy": "Report observed counts and the frozen gates only. Do not claim improvement from a sample too small to distinguish arms, and do not merge this experiment into defaults without a separate approval."
+  }
+}

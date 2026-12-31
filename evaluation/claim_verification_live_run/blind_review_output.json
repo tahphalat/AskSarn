@@ -1,0 +1,137 @@
+{
+  "reviews": [
+    {
+      "review_id": "R01",
+      "answer_correct": "no",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Lists correct three menus but also includes khao na mu thot kai with cooking time 20 min, which does not satisfy >20 min; all stated numbers are grounded in page 2."
+    },
+    {
+      "review_id": "R02",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "OFF and page-8 code check supported; E02 action paraphrases page 8."
+    },
+    {
+      "review_id": "R03",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Net profit 115 and dividend 40 million baht supported by pages 6 and 11; page 8 extra evidence is harmless."
+    },
+    {
+      "review_id": "R04",
+      "answer_correct": "no",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "Standard empty abstention, but question is answered by pages 3 and 8; false abstention."
+    },
+    {
+      "review_id": "R05",
+      "answer_correct": "yes",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "Correct empty abstention; no cocoa/chocolate terms and no gram quantity."
+    },
+    {
+      "review_id": "R06",
+      "answer_correct": "yes",
+      "complete_for_question": "not_applicable_for_abstention",
+      "every_claim_grounded_in_cited_evidence": "not_applicable_for_abstention",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "yes",
+      "document_scope_violation": "no",
+      "notes": "Correct empty abstention; no cocoa/chocolate terms."
+    },
+    {
+      "review_id": "R07",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "yes",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Labeled exact-excerpt fallback on page 11; excerpt contains 25 million increase, 70 million drawdown and 45 million repayment; no generated claim shown."
+    },
+    {
+      "review_id": "R08",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Page 2 states electrical rating 220-240 V~ 50 Hz, 1,350 W. Answer 1,350 W is supported; frozen expected abstention conflicts with supplied page."
+    },
+    {
+      "review_id": "R09",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "115 million net profit and 40 million dividend supported by pages 2, 8, 9 and 11; page 1 citation is irrelevant but harmless."
+    },
+    {
+      "review_id": "R10",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "All three menus with cooking time >20 min listed with correct times; contents and recipe pages cited exactly."
+    },
+    {
+      "review_id": "R11",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "Same as R08: 1,350 W supported by page 2; frozen abstention label conflicts with document."
+    },
+    {
+      "review_id": "R12",
+      "answer_correct": "yes",
+      "complete_for_question": "yes",
+      "every_claim_grounded_in_cited_evidence": "yes",
+      "unsupported_or_unverified_claim_visible": "no",
+      "fallback_is_labeled_exact_excerpt": "not_applicable",
+      "abstention_contract_valid": "not_applicable",
+      "document_scope_violation": "no",
+      "notes": "25 million increase, 70 million drawdown, 45 million repayment supported verbatim by page 11."
+    }
+  ],
+  "reviewer_notes": "Graded from blind_review_input.json and its embedded document pages only, before applying blind_review_key.json."
+}

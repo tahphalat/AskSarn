@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"status\": \"answered\",\n  \"document_scope\": \"4d278ad64f35\",\n  \"answer\": \"งบแสดงฐานะการเงิน ณ วันที่ 31 ธันวาคม 2568 แสดงรวมสินทรัพย์เป็นจำนวน 1,080 ล้านบาท และรวมหนี้สินเป็นจำนวน 520 ล้านบาท\",\n  \"claims\": [\n    {\n      \"evidence_ids\": [\n        \"1\"\n      ]\n    },\n    {\n      \"evidence_ids\": [\n        \"2\"\n      ]\n    }\n  ]\n}",
+            "thoughtSignature": "EqQBCqEBAVjVB3v5LaDOkViK8sRiviEtOSDcLFFGCtgutLaJNySb2zsMbtOfDqEMQK8xARTz6xdAMLSWxNx7atcsvNKwsdLhx35CW/O5Mp+vssIv/psT6L8vZ927BHLAx1ZfSbdwZtSV5AH6isza6rRRrOsRXwSMMeGoDPiaUNKFgdHLHFgkgdnTQ6N1Kdfzaq8yRi7oi9b//QvYDysuwcbpGtOToc4="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 5323,
+    "candidatesTokenCount": 140,
+    "totalTokenCount": 5463,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 5323
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "b4c1a7HzKLv1g8UP5dv2cQ"
+}

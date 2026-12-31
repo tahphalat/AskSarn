@@ -1,0 +1,249 @@
+{
+  "experiment": "final_preregistered_blind_span_baseline",
+  "frozen_before_live_calls": true,
+  "strategy": "unchanged grounded-spans-v6 baseline with bounded full-document context; claim verification disabled",
+  "cases": [
+    {
+      "id": "F01",
+      "document_id": "japanese-cookbook",
+      "filename": "japanese-cookbook.pdf",
+      "category": "direct",
+      "question": "สูตรข้าวหน้าหมูทอดกับไข่ระบุให้อุ่นน้ำมันถึงอุณหภูมิเท่าไร?",
+      "expected_behavior": "answer",
+      "expected_answer": "อุ่นน้ำมันถึง 170 °C",
+      "required_facts": ["อุ่นน้ำมันถึง 170 °C"],
+      "pages": [8],
+      "evidence": [{"page": 8, "quote": "อุ่นน้ำมันถึง 170 °C"}]
+    },
+    {
+      "id": "F02",
+      "document_id": "coffee-machine-manual",
+      "filename": "coffee-machine-manual.pdf",
+      "category": "direct",
+      "question": "คู่มือ MVE-241 ระบุเวลาปิดอัตโนมัติหลังไม่มีการใช้งานในโหมดพร้อมชงไว้กี่นาที?",
+      "expected_behavior": "answer",
+      "expected_answer": "20 นาที",
+      "required_facts": ["เวลาปิดอัตโนมัติหลังไม่มีการใช้งานในโหมดพร้อมชง 20 นาที"],
+      "pages": [2],
+      "evidence": [{"page": 2, "quote": "เวลาปิดอัตโนมัติ หลังไม่มีการใช้งาน 20 นาทีในโหมดพร้อมชง"}]
+    },
+    {
+      "id": "F03",
+      "document_id": "annual-financial-report",
+      "filename": "annual-financial-report.pdf",
+      "category": "direct",
+      "question": "รายงานการเงินระบุอัตราภาษีที่แท้จริงของปี 2568 ไว้เท่าใด?",
+      "expected_behavior": "answer",
+      "expected_answer": "อัตราภาษีที่แท้จริงปี 2568 เท่ากับ 20.1%",
+      "required_facts": ["อัตราภาษีที่แท้จริงปี 2568 เท่ากับ 20.1%"],
+      "pages": [11],
+      "evidence": [{"page": 11, "quote": "อัตราภาษีที่แท้จริงเท่ากับ 20.1% ในปี 2568"}]
+    },
+    {
+      "id": "F04",
+      "document_id": "japanese-cookbook",
+      "filename": "japanese-cookbook.pdf",
+      "category": "threshold",
+      "question": "ในตำราอาหารเล่มนี้มีเมนูใดบ้างที่ใช้เวลาเตรียมมากกว่า 20 นาที และใช้เวลาเตรียมกี่นาที?",
+      "expected_behavior": "answer",
+      "expected_answer": "ข้าวหน้าหมูทอดกับไข่ ใช้เวลาเตรียม 22 นาที",
+      "required_facts": ["ข้าวหน้าหมูทอดกับไข่ใช้เวลาเตรียม 22 นาที"],
+      "pages": [2, 8],
+      "evidence": [
+        {"page": 2, "quote": "ข้าวหน้าหมูทอดกับไข่ 22 / 20 8"},
+        {"page": 8, "quote": "ข้าวหน้าหมูทอดกับไข่\nKatsudon"},
+        {"page": 8, "quote": "เวลาเตรียม\n22 นาที\nเวลาปรุง\n20 นาที"}
+      ]
+    },
+    {
+      "id": "F05",
+      "document_id": "japanese-cookbook",
+      "filename": "japanese-cookbook.pdf",
+      "category": "threshold",
+      "question": "ในตำราอาหารเล่มนี้มีสูตรใดบ้างที่ใส่น้ำตาลทรายมากกว่า 9 กรัม และแต่ละสูตรใส่น้ำตาลทรายกี่กรัม?",
+      "expected_behavior": "answer",
+      "expected_answer": "ไก่เทริยากิ 13 กรัม และพุดดิ้งมัทฉะ 47 กรัม",
+      "required_facts": [
+        "ไก่เทริยากิใส่น้ำตาลทราย 13 กรัม",
+        "พุดดิ้งมัทฉะใส่น้ำตาลทราย 47 กรัม"
+      ],
+      "pages": [7, 12],
+      "evidence": [
+        {"page": 7, "quote": "น้ำตาลทราย 13 กรัม"},
+        {"page": 12, "quote": "น้ำตาลทราย 47 กรัม"}
+      ]
+    },
+    {
+      "id": "F06",
+      "document_id": "coffee-machine-manual",
+      "filename": "coffee-machine-manual.pdf",
+      "category": "conditional",
+      "question": "ระหว่างขจัดตะกรัน หากไฟดับหรือถังน้ำถูกยกระหว่างใช้สารละลาย ต้องทำอย่างไรบ้าง?",
+      "expected_behavior": "answer",
+      "expected_answer": "เทสารทิ้ง ล้างถัง แล้วเริ่มโปรแกรมใหม่ด้วยน้ำดื่มแทนสารละลายเพื่อชะวงจรให้ครบ ก่อนเริ่มรอบขจัดตะกรันใหม่ด้วยสารละลาย",
+      "required_facts": [
+        "เทสารทิ้ง",
+        "ล้างถัง",
+        "เริ่มโปรแกรมใหม่ด้วยน้ำดื่มแทนสารละลายเพื่อชะวงจรให้ครบ",
+        "ก่อนเริ่มรอบขจัดตะกรันใหม่ด้วยสารละลาย"
+      ],
+      "pages": [7],
+      "evidence": [
+        {"page": 7, "quote": "หากไฟดับหรือถังถูกยกระหว่างใช้สารละลาย ให้เทสารทิ้ง ล้างถัง แล้วเริ่มโปรแกรมใหม่ด้วยน้ำดื่มแทนสารละลาย\nเพื่อชะวงจรให้ครบ ก่อนเริ่มรอบขจัดตะกรันใหม่ด้วยสารละลาย"}
+      ]
+    },
+    {
+      "id": "F07",
+      "document_id": "coffee-machine-manual",
+      "filename": "coffee-machine-manual.pdf",
+      "category": "conditional",
+      "question": "ถ้าไม่ได้ใช้เครื่อง MVE-241 เกิน 7 วัน ก่อนนำกลับมาใช้ต้องทำอะไรบ้าง?",
+      "expected_behavior": "answer",
+      "expected_answer": "เปลี่ยนน้ำและทำขั้นตอนไล่อากาศและล้างวงจรอีกครั้ง",
+      "required_facts": [
+        "เปลี่ยนน้ำ",
+        "ทำขั้นตอนไล่อากาศและล้างวงจรอีกครั้ง"
+      ],
+      "pages": [3],
+      "evidence": [
+        {"page": 3, "quote": "หากไม่ได้ใช้เกิน 7 วัน ให้เปลี่ยนน้ำและทำขั้นตอนไล่อากาศและล้างวงจรอีกครั้ง"}
+      ]
+    },
+    {
+      "id": "F08",
+      "document_id": "coffee-machine-manual",
+      "filename": "coffee-machine-manual.pdf",
+      "category": "enumeration",
+      "question": "คู่มือ MVE-241 ระบุส่วนประกอบใดบ้างที่ผู้ใช้ถอดล้างได้?",
+      "expected_behavior": "answer",
+      "expected_answer": "ถังน้ำและฝาถัง ด้ามชงและตะแกรงเดี่ยว/คู่ ถาดรองน้ำและตะแกรงวางแก้ว ปลอกหัวจ่ายไอน้ำ",
+      "required_facts": [
+        "ถังน้ำและฝาถัง",
+        "ด้ามชงและตะแกรงเดี่ยว/คู่",
+        "ถาดรองน้ำและตะแกรงวางแก้ว",
+        "ปลอกหัวจ่ายไอน้ำ"
+      ],
+      "pages": [2],
+      "evidence": [
+        {"page": 2, "quote": "ส่วนที่ผู้ใช้ถอดล้างได้\nส่วนประกอบ ตำแหน่งและหน้าที่\nถังน้ำและฝาถัง ด้านหลัง ยกขึ้นตรง ๆ เพื่อเติมน้ำ\nด้ามชงและตะแกรงเดี่ยว/คู่ ล็อกใต้หัวชง ใช้บรรจุกาแฟบด\nถาดรองน้ำและตะแกรงวางแก้ว ด้านหน้า ดึงออกเมื่อทุ่นสีส้มลอยเสมอขอบ\nปลอกหัวจ่ายไอน้ำ ด้านขวา ดึงออกได้เมื่อเย็นแล้ว"}
+      ]
+    },
+    {
+      "id": "F09",
+      "document_id": "annual-financial-report",
+      "filename": "annual-financial-report.pdf",
+      "category": "enumeration",
+      "question": "ในงบการเงินปี 2568 ค่าใช้จ่ายดำเนินงานประกอบด้วยรายการใดบ้าง และแต่ละรายการเป็นเท่าไร?",
+      "expected_behavior": "answer",
+      "expected_answer": "ค่าใช้จ่ายในการขาย 105 ล้านบาท ค่าใช้จ่ายในการบริหาร 126 ล้านบาท และค่าใช้จ่ายวิจัยและพัฒนา 24 ล้านบาท",
+      "required_facts": [
+        "ค่าใช้จ่ายในการขาย 105 ล้านบาท",
+        "ค่าใช้จ่ายในการบริหาร 126 ล้านบาท",
+        "ค่าใช้จ่ายวิจัยและพัฒนา 24 ล้านบาท"
+      ],
+      "pages": [5],
+      "evidence": [
+        {"page": 5, "quote": "ค่าใช้จ่ายในการขาย 105 96\nค่าใช้จ่ายในการบริหาร 126 112\nค่าใช้จ่ายวิจัยและพัฒนา 24 20\nรวมค่าใช้จ่ายดำเนินงาน 255 228"}
+      ]
+    },
+    {
+      "id": "F10",
+      "document_id": "annual-financial-report",
+      "filename": "annual-financial-report.pdf",
+      "category": "multi_page",
+      "question": "งบแสดงฐานะการเงิน ณ วันที่ 31 ธันวาคม 2568 แสดงรวมสินทรัพย์และรวมหนี้สินเป็นเท่าไร?",
+      "expected_behavior": "answer",
+      "expected_answer": "รวมสินทรัพย์ 1,080 ล้านบาท และรวมหนี้สิน 520 ล้านบาท",
+      "required_facts": [
+        "รวมสินทรัพย์ 1,080 ล้านบาท",
+        "รวมหนี้สิน 520 ล้านบาท"
+      ],
+      "pages": [7, 8],
+      "evidence": [
+        {"page": 7, "quote": "รวมสินทรัพย์ 1,080 960"},
+        {"page": 8, "quote": "รวมหนี้สิน 520 475"}
+      ]
+    },
+    {
+      "id": "U01",
+      "document_id": "coffee-machine-manual",
+      "filename": "coffee-machine-manual.pdf",
+      "category": "cross_document",
+      "question": "ราเม็งโชยุใช้มิรินกี่มิลลิลิตร?",
+      "expected_behavior": "abstain",
+      "expected_answer": "",
+      "required_facts": [],
+      "pages": [],
+      "evidence": [],
+      "absence_check": {
+        "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "terms": ["ราเม็ง", "มิริน", "โชยุ"],
+        "notes": "The selected coffee-machine manual contains no ramen recipe, mirin, or shoyu; those facts exist only in the unselected cookbook PDF."
+      }
+    },
+    {
+      "id": "U02",
+      "document_id": "annual-financial-report",
+      "filename": "annual-financial-report.pdf",
+      "category": "absence",
+      "question": "รายงานประจำปี 2568 ระบุเงินปันผลต่อหุ้นไว้เท่าไร?",
+      "expected_behavior": "abstain",
+      "expected_answer": "",
+      "required_facts": [],
+      "pages": [],
+      "evidence": [],
+      "absence_check": {
+        "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "terms": ["ต่อหุ้น", "กำไรต่อหุ้น", "เงินปันผลต่อหุ้น"],
+        "notes": "The report gives total dividends of 40 million baht but no per-share dividend or share count."
+      }
+    },
+    {
+      "id": "U03",
+      "document_id": "japanese-cookbook",
+      "filename": "japanese-cookbook.pdf",
+      "category": "absence",
+      "question": "ในตำราอาหารเล่มนี้มีสูตรใดบ้างที่ใช้ไมโครเวฟ?",
+      "expected_behavior": "abstain",
+      "expected_answer": "",
+      "required_facts": [],
+      "pages": [],
+      "evidence": [],
+      "absence_check": {
+        "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "terms": ["ไมโครเวฟ", "ไมโคร", "เวฟ"],
+        "notes": "All twelve pages describe stovetop, pan, steamer, or chilled preparation; no microwave appears."
+      }
+    }
+  ],
+  "anchor": {
+    "id": "CHICKEN-ANCHOR",
+    "document_id": "japanese-cookbook",
+    "filename": "japanese-cookbook.pdf",
+    "category": "enumeration",
+    "question": "เมนูไหนใช้ไก่บ้าง",
+    "expected_behavior": "answer",
+    "expected_answer": "ราเม็งโชยุ ข้าวแกงกะหรี่ญี่ปุ่น ข้าวหน้าไก่กับไข่ ไก่เทริยากิ และไข่ตุ๋นญี่ปุ่น",
+    "required_facts": [
+      "ราเม็งโชยุ",
+      "ข้าวแกงกะหรี่ญี่ปุ่น",
+      "ข้าวหน้าไก่กับไข่",
+      "ไก่เทริยากิ",
+      "ไข่ตุ๋นญี่ปุ่น"
+    ],
+    "pages": [3, 4, 6, 7, 11],
+    "evidence": [
+      {"page": 3, "quote": "สะโพกไก่ไร้หนังและกระดูก"},
+      {"page": 4, "quote": "สะโพกไก่ไร้กระดูกหั่นชิ้น"},
+      {"page": 6, "quote": "เนื้อสะโพกไก่หั่นชิ้น"},
+      {"page": 7, "quote": "สะโพกไก่ติดหนังเลาะกระดูก"},
+      {"page": 11, "quote": "อกไก่หั่นเต๋า"}
+    ]
+  },
+  "anchor_repetitions": 3,
+  "slots": [
+    "CHICKEN-ANCHOR", "F01", "F02", "F03", "F04",
+    "CHICKEN-ANCHOR", "F05", "F06", "F07", "F08",
+    "CHICKEN-ANCHOR", "F09", "F10", "U01", "U02", "U03"
+  ]
+}

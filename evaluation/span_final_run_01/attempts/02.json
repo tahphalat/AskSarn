@@ -1,0 +1,10 @@
+{
+  "number": 2,
+  "slot": 2,
+  "case_id": "F01",
+  "category": "direct",
+  "state": "finished",
+  "payload_sha256": "a0a4e70010c83c4b77c1fc50430d78334d43f992469731e02521c92e14836857",
+  "http_status": 200,
+  "response_bytes": 1160
+}

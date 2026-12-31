@@ -90,7 +90,7 @@ returns an answer/citation that fails validation, the route returns HTTP 503 wit
 provider details. The legacy rule path is unchanged when the switch is off.
 
 Requests accept up to 300 question characters and 4 KiB of JSON. The provider
-receives at most three selected-document pages, each capped at 4,000 characters,
+receives at most three selected-document pages by default, each capped at 4,000 characters,
 in a single generation request with a bounded socket timeout. Limits are
 in-memory per process: per-client RPM, global concurrency and a total call budget
 (`ASKSARN_PUBLIC_GEMINI_MAX_CALLS`). They reset on restart and are independent
@@ -99,6 +99,52 @@ depends on Uvicorn's trusted-proxy configuration for separate clients behind a
 proxy. Verify the proxy trust boundary before setting `FORWARDED_ALLOW_IPS` to
 specific ingress addresses. A shared proxy address means a shared client limit.
 Keep access logging off and omit questions, excerpts and keys from diagnostics.
+
+`ASKSARN_PUBLIC_GEMINI_FULL_DOCUMENT=1` enables the experimental context
+strategy for scoped public Gemini requests. A document qualifies when all
+physical pages are readable, each has at most 4,000 characters, and the source
+text totals at most 12,000 characters. The context starts with up to seven
+positive-ranked pages and appends the remaining pages in physical order. An
+eligible document with no positive overlap uses physical order throughout.
+Other documents use the normal top-three path. Citation verification still
+checks the exact text sent for each candidate ID.
+
+`ASKSARN_PUBLIC_GEMINI_SPAN_IDS=1` separately enables span-cited grounded
+answers for scoped public Gemini requests. The selected context is split into
+contiguous source spans with unique sequential IDs and the request carries a
+document-revision scope. Spans cover exact source slices; table pages with unit
+headers stay whole within the span limit, and no span crosses the public
+character limits. Contents pages remain eligible when the question asks what
+the document lists. The model returns a natural Thai answer, the document
+scope, and groups of span IDs supporting each factual claim. AskSarn rejects a
+mismatched scope, unknown IDs, duplicate IDs within a claim, or an empty
+answer/claim set when answered. It resolves accepted IDs against the current
+context and returns their exact excerpts and page citations without replacing
+the model's natural answer. A valid-scope no_evidence response with no claims
+is reduced to the standard empty abstention; explanatory answer text is
+discarded rather than returned. A compound claim may cite spans from more than
+one page and each span keeps its own page citation.
+
+`ASKSARN_PUBLIC_GEMINI_CLAIM_VERIFICATION=1` separately enables the opt-in
+verified-claims experiment (`grounded-claim-verification-v1`). It implies span
+context and works even when `ASKSARN_PUBLIC_GEMINI_SPAN_IDS=0`. The first model
+call returns an ordered list of at most 8 atomic claims, each with at most 1,000
+characters and only IDs from its own supporting spans. AskSarn resolves those IDs
+locally against the current document scope before any verification. Each claim
+is then checked by a separate provider request that receives only the question,
+that claim, and its cited spans, with no final answer and no sibling claims. Only an
+exact JSON verdict of `SUPPORTED` passes strict schema validation. A validated
+answer is assembled deterministically in claim order from the listed claims and
+their exact spans. An explicit `INSUFFICIENT` or `INCOMPLETE` verdict discards
+all claims and returns the standard empty abstention. A verifier timeout, HTTP
+error, malformed JSON, extra field, wrong-case or unknown verdict, or non-`STOP`
+finish never exposes a generated claim: the response falls back to exact source
+excerpts prefixed with `ข้อความจากเอกสาร:` and each cited page. Invalid
+generator scope, IDs, empty claims, or bounds return the existing HTTP 503 error
+path. Claim mode can make up to 9 provider requests for one public question (1
+generator + up to 8 verifiers); the public limiter still counts one user request,
+so review the cost cap before any live trial. All three experimental flags default
+to off; span and full-document flags remain independent of claim verification.
 
 For Render, keep `ASKSARN_PUBLIC_GEMINI=0`, `ASKSARN_ALLOW_CLOUD=0`,
 `ASKSARN_ANSWER_STRATEGY=rules` and `ASKSARN_PRIVATE=0` by default. For a controlled

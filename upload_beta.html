@@ -14,7 +14,7 @@ input,button { font:inherit; max-width:100%; padding:10px; border:1px solid #aab
 <a href="/">← เอกสารตัวอย่าง</a>
 <h1>PDF ชั่วคราว</h1>
 <p>สำหรับผู้ใช้งาน Upload Beta เก็บไฟล์ในหน่วยความจำ เซสชันหมดอายุเมื่อไม่มีการใช้งาน 15 นาที</p>
-<form id="login"><button>เริ่มอัปโหลด PDF</button></form>
+<form id="login"><label>รหัสเชิญ <input id="code" type="password" required></label><button>เริ่มอัปโหลด PDF</button></form>
 <section id="workspace" hidden>
 <form id="upload"><label>เลือก PDF ที่มีข้อความ (ไม่เกิน 5 MiB / 50 หน้า) <input id="file" type="file" accept="application/pdf,.pdf" required></label><button>อัปโหลดและอ่านไฟล์</button></form>
 <section id="document" hidden>
@@ -78,7 +78,8 @@ async function refresh() {
   state(doc ? 'อ่านเอกสารสำเร็จ' : 'เซสชันพร้อมอัปโหลด');
 }
 el('login').onsubmit = event => { event.preventDefault(); run(async () => {
-  await api('/session', {method:'POST'});
+  await api('/session', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:el('code').value})});
+  el('code').value = '';
   await refresh();
 }); };
 el('upload').onsubmit = event => { event.preventDefault(); run(async () => {
@@ -95,9 +96,10 @@ el('remove').onclick = () => run(async () => {
 });
 el('ask').onsubmit = event => { event.preventDefault(); run(async () => {
   if (!doc || !el('consent').checked) return;
+  el('consent').checked = false;
   state('กำลังถาม Gemini…');
   const result = await api('/ask/' + doc.id, {method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({question:el('question').value, cloud_consent:true})});
+    body:JSON.stringify({revision:doc.revision, question:el('question').value, cloud_consent:true})});
   const output = el('output'); output.replaceChildren();
   const answer = document.createElement('p');
   answer.textContent = result.status === 'answered' ? result.answer : 'ไม่พบหลักฐานเพียงพอ';
