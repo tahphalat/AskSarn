@@ -284,9 +284,11 @@ def answer_sample(payload: AskRequest, request: Request):
 def config(response: Response):
     response.headers["Cache-Control"] = "no-store"
     result = {"public_gemini": public_gemini.ready()}
-    if upload_beta.enabled():
+    invite = upload_beta.invite_required()
+    if upload_beta.enabled() and invite is not None:
         result["upload_beta"] = True
         result["browser_pdf"] = upload_beta.hosted()
+        result["upload_require_invite"] = invite
     return result
 
 

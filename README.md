@@ -231,9 +231,12 @@ using the expanded context. Public cloud flags remain off by default.
 The upload beta is disabled by default. The existing loopback-only private
 routes remain separate. Beta sessions are memory-only, limited to one PDF,
 5 MiB, 50 pages and 15 minutes of inactivity. Delete the document to replace
-it. A restart clears all sessions. A configured invite code is required.
-Questions and selected excerpts are sent to Google only after explicit
-per-question consent. Deleting a document cannot delete data already sent.
+it. A restart clears all sessions. An invite code is required by default.
+AskSarn asks for consent once per document and session before the first
+Gemini question or discovery request. Questions, selected document text and
+page numbers can then be sent to Google Gemini. Deletion, replacement,
+session expiry and a new session reset consent. Deleting a document cannot
+retract data already sent to Google.
 
 For a local synthetic test, set `ASKSARN_UPLOAD_BETA=1` and supply
 `ASKSARN_UPLOAD_CODE` from a secret store. Enable
@@ -249,12 +252,25 @@ from `/upload-beta`. The browser extracts Thai text in an opaque PDF.js
 frame and sends only JSON containing `name` and an ordered `pages` array
 of strings. Empty strings preserve physical page numbers. The server limits
 the stream to 5 MiB before decoding and accepts up to 500,000 characters.
-Citations verify quotes against that text snapshot. Only the original tab
-can display the matching local file. After reload delete the snapshot and
-select the file again for local viewing. Upload never invokes a provider.
-Discovery and Q&A require consent each time and use selected text only.
+Citations verify quotes against that text snapshot and open only the cited
+page. Use **Open local PDF** to browse or jump to any physical page, including
+blank pages. Only the original tab can display the matching local file.
+Reloading keeps the session snapshot and consent but releases the local
+viewer. To view the PDF again, delete the snapshot and select the file again.
+Upload never invokes a provider.
 Local beta outside hosted mode retains its raw PDF endpoint and downloads.
 See [browser checks](pdf-local/README.md) for offline verification.
+
+Set `ASKSARN_UPLOAD_REQUIRE_INVITE=0` to open anonymous sessions on the hosted
+HTTPS beta. The invite form is skipped. Only `0`, `1` and an unset value are
+accepted. `0` outside hosted mode and all other values disable beta access.
+Both modes share the existing caps on login attempts, sessions, upload size,
+snapshot memory, concurrency and the Gemini process budget. Anonymous mode
+also limits each server-observed client address to three active sessions and
+ten provider-eligible questions per rolling 15 minutes. All anonymous
+sessions share one Gemini RPM bucket. The app uses the ASGI client address
+and does not trust raw forwarded headers. Clients behind the same address
+share its limits, including when the edge proxy is the only visible address.
 
 ### Release candidate
 
@@ -264,10 +280,34 @@ dashboard. Recommended sample mode uses `ASKSARN_ALLOW_CLOUD=1`,
 `ASKSARN_PUBLIC_GEMINI_RPM=6`, `ASKSARN_PUBLIC_GEMINI_CONCURRENCY=2` and
 `ASKSARN_PUBLIC_GEMINI_MAX_CALLS=200`. Set `GEMINI_API_KEY` as a secret.
 Keep `ASKSARN_UPLOAD_BETA=0` until hosted isolation and HTTPS origin have
-been verified. For an authorized beta set the flag to 1, configure the
-secret `ASKSARN_UPLOAD_CODE` and `ASKSARN_UPLOAD_ORIGIN`, and verify browser
-isolation, resource limits and abuse controls. Keep `ASKSARN_PRIVATE=0`.
-Provider limits are per process and reset on restart.
+been verified. For an authorized Render beta use these settings on the
+existing service and keep one instance and one Uvicorn worker.
+
+| Render variable | Value |
+| --- | --- |
+| `ASKSARN_UPLOAD_BETA` | `1` |
+| `ASKSARN_UPLOAD_REQUIRE_INVITE` | `1` or unset for invite-only, `0` for anonymous |
+| `ASKSARN_UPLOAD_ORIGIN` | `https://asksarn-demo.onrender.com` or the exact HTTPS origin users visit, with no trailing slash |
+| `ASKSARN_UPLOAD_CODE` | Secret invite code in invite-only mode. Optional in anonymous mode |
+| `ASKSARN_PRIVATE` | `0` |
+| `WEB_CONCURRENCY` | `1` |
+| `ASKSARN_ALLOW_CLOUD`, `ASKSARN_PUBLIC_GEMINI` | `1` to enable Gemini answers and discovery |
+| `GEMINI_API_KEY` | Secret key for the existing Gemini setup |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` is the default. Retain the existing approved model |
+| `ASKSARN_PUBLIC_CONTEXT_PAGES` | `7` for the existing release profile |
+| `ASKSARN_PUBLIC_GEMINI_RPM`, `ASKSARN_PUBLIC_GEMINI_CONCURRENCY`, `ASKSARN_PUBLIC_GEMINI_MAX_CALLS` | `6`, `2`, `200` for the existing release profile |
+
+Render sets `RENDER` automatically, which enables hosted PDF handling.
+`ASKSARN_UPLOAD_HOSTED=1` is for an equivalent non-Render HTTPS setup.
+Provider limits and sessions are per process and reset on restart.
+
+To roll back anonymous access, set `ASKSARN_UPLOAD_REQUIRE_INVITE=1`, restore
+a valid `ASKSARN_UPLOAD_CODE` and apply the environment change. To close the
+beta entirely, set `ASKSARN_UPLOAD_BETA=0` and apply the change. In an approved
+code rollback, select the prior known-good Render revision after closing the
+beta or restoring invite mode. A restart clears in-memory sessions and
+consent. Verify `/config` and the invite flow, or `/upload-beta` returning
+404 when disabled.
 
 Review the feature branch and passing Actions checks before opening the
 release PR to main. Verify the current main/develop relationship and release
