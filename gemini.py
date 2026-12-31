@@ -452,7 +452,8 @@ def http_error(status, raw):
     return "unavailable" if status >= 500 else "request_rejected"
 
 
-def ask(question, doc, *, consent, audit=None, public=False, generation=None, fallback_pages=False):
+def ask(question, doc, *, consent, audit=None, public=False, generation=None, fallback_pages=False,
+        before_send=None):
     started = perf_counter()
     verify_claims = public and os.getenv(CLAIM_FLAG) == "1"
     use_span_ids = public and (
@@ -499,6 +500,8 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None, fa
 
     def invoke(body):
         nonlocal provider_elapsed
+        if before_send is not None:
+            before_send()
         diag["requests"] += 1
         sent = perf_counter()
         try:
