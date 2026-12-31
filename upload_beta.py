@@ -27,13 +27,18 @@ TTL = 900
 MAX_SESSIONS = 16
 MAX_BYTES = 20 * 1024 * 1024
 MAX_REQUESTS = 4
+MAX_SESSION_CALLS = 10
+MAX_ANONYMOUS_SESSIONS_PER_ADDRESS = 3
+ANONYMOUS_GENERATION_KEY = "upload-beta:anonymous"
 
 
 @dataclass
 class Session:
     last: float
+    anonymous_address: str | None = None
     document_id: str | None = None
     doc: object = None
+    cloud_consent: bool = False
     calls: int = 0
 
 
@@ -48,12 +53,30 @@ class BetaStore:
         self.requests = 0
         self.reserved = 0
         self.login_hits = []
+        self.anonymous_calls = {}
 
     def clean(self):
         now = monotonic()
         for token, session in list(self.sessions.items()):
             if now - session.last >= TTL:
                 del self.sessions[token]
+        for address, hits in list(self.anonymous_calls.items()):
+            recent = [t for t in hits if now - t < TTL]
+            if recent:
+                self.anonymous_calls[address] = recent
+            else:
+                del self.anonymous_calls[address]
+
+    def charge_question(self, session):
+        if self.requests >= MAX_REQUESTS or session.calls >= MAX_SESSION_CALLS:
+            raise HTTPException(429, "ถึงขีดจำกัดคำขอ")
+        if session.anonymous_address is not None:
+            hits = self.anonymous_calls.setdefault(session.anonymous_address, [])
+            if len(hits) >= MAX_SESSION_CALLS:
+                raise HTTPException(429, "ถึงขีดจำกัดคำขอ")
+            hits.append(monotonic())
+        self.requests += 1
+        session.calls += 1
 
     async def sweep(self):
         while True:
@@ -69,9 +92,21 @@ def hosted():
     return bool(os.getenv("RENDER")) or os.getenv("ASKSARN_UPLOAD_HOSTED") == "1"
 
 
+def invite_required():
+    mode = os.getenv("ASKSARN_UPLOAD_REQUIRE_INVITE", "1")
+    if mode == "1":
+        return True
+    if mode == "0" and hosted():
+        return False
+    return None
+
+
 def boundary(request):
     if not enabled():
         raise HTTPException(404)
+    invite = invite_required()
+    if invite is None:
+        raise HTTPException(503, "Invalid upload invite configuration")
     origin = request.headers.get("origin")
     expected = os.getenv("ASKSARN_UPLOAD_ORIGIN") or str(request.base_url).rstrip("/")
     if hosted() and not os.getenv("ASKSARN_UPLOAD_ORIGIN"):
@@ -81,15 +116,19 @@ def boundary(request):
     # The configured origin also appears in the frame CSP.
     if hosted() and not re.fullmatch(r"https://(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?", expected):
         raise HTTPException(503, "Hosted origin must use HTTPS")
+    # Render redirects HTTP at its edge, which then forwards over plain HTTP.
+    if hosted() and not os.getenv("RENDER") and request.url.scheme != "https":
+        raise HTTPException(403, "HTTPS is required")
+    return invite
 
 
 def current(request):
-    boundary(request)
+    invite = boundary(request)
     store = request.app.state.beta
     store.clean()
     token = request.cookies.get("asksarn_beta")
     session = store.sessions.get(token)
-    if not session:
+    if not session or invite != (session.anonymous_address is None):
         raise HTTPException(401, "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง")
     session.last = monotonic()
     return store, token, session
@@ -218,7 +257,7 @@ async def screen(request: Request):
 
 @router.post("/session")
 async def login(request: Request):
-    boundary(request)
+    invite = boundary(request)
     store = request.app.state.beta
     store.clean()
     now = monotonic()
@@ -226,19 +265,33 @@ async def login(request: Request):
     if len(store.login_hits) >= 20:
         raise HTTPException(429, "กรุณาลองใหม่ภายหลัง")
     store.login_hits.append(now)
-    secret = os.getenv("ASKSARN_UPLOAD_CODE", "")
-    if not secret.strip():
-        raise HTTPException(503, "ยังไม่เปิดรับรหัสเชิญ")
-    payload = strict_json(await read_body(request, 1024))
-    code = payload.get("code") if isinstance(payload, dict) and payload.keys() == {"code"} else None
-    if (not isinstance(code, str) or not code.isprintable()
-            or not secrets.compare_digest(code.encode(), secret.encode())):
-        raise HTTPException(403, "รหัสเชิญไม่ถูกต้อง")
+    address = None
+    if invite:
+        secret = os.getenv("ASKSARN_UPLOAD_CODE", "")
+        if not secret.strip():
+            raise HTTPException(503, "ยังไม่เปิดรับรหัสเชิญ")
+        payload = strict_json(await read_body(request, 1024))
+        code = payload.get("code") if isinstance(payload, dict) and payload.keys() == {"code"} else None
+        if (not isinstance(code, str) or not code.isprintable()
+                or not secrets.compare_digest(code.encode(), secret.encode())):
+            raise HTTPException(403, "รหัสเชิญไม่ถูกต้อง")
+    else:
+        if request.headers.get("content-type") != "application/json" or "content-encoding" in request.headers:
+            raise HTTPException(415, "ชนิดข้อมูลไม่ถูกต้อง")
+        if strict_json(await read_body(request, 1024)) != {}:
+            raise HTTPException(422, "ข้อมูลไม่ถูกต้อง")
+        address = public_gemini.client_key(request)
     store.clean()
-    if len(store.sessions) >= MAX_SESSIONS:
-        raise HTTPException(429, "เซสชันเต็ม กรุณาลองใหม่ภายหลัง")
-    token = secrets.token_urlsafe(32)
-    store.sessions[token] = Session(monotonic())
+    token = request.cookies.get("asksarn_beta")
+    session = store.sessions.get(token)
+    if not invite and session is not None and session.anonymous_address is not None:
+        session.last = monotonic()
+    else:
+        if (len(store.sessions) >= MAX_SESSIONS or (address is not None and
+                sum(s.anonymous_address == address for s in store.sessions.values()) >= MAX_ANONYMOUS_SESSIONS_PER_ADDRESS)):
+            raise HTTPException(429, "เซสชันเต็ม กรุณาลองใหม่ภายหลัง")
+        token = secrets.token_urlsafe(32)
+        store.sessions[token] = Session(monotonic(), anonymous_address=address)
     response = JSONResponse({"expires_in": TTL})
     response.set_cookie("asksarn_beta", token, httponly=True, secure=hosted(),
                         samesite="strict", path="/upload-beta")
@@ -254,6 +307,7 @@ async def metadata(request: Request):
     key = session.document_id
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
                          "pages": doc.page_count, "size": len(doc.data),
+                         "cloud_consent": session.cloud_consent,
                          **({} if hosted() else {"download": f"/upload-beta/files/{key}/{doc.revision}"}),
                          "suggestions": discovery_result(doc, key, doc.discovery)["suggestions"] if doc.discovery else []},
             "expires_in": TTL}
@@ -293,6 +347,7 @@ async def upload(request: Request):
             raise HTTPException(413, "ข้อมูลเอกสารเกินกำหนด")
         session.doc = doc
         session.document_id = secrets.token_urlsafe(24)
+        session.cloud_consent = False
         if browser:
             store.snapshots[session.document_id] = doc
         return {"id": session.document_id, "revision": doc.revision}
@@ -326,6 +381,7 @@ def parse_worker(data, filename):
 async def delete(key: str, request: Request):
     _, _, session, _ = owned(request, key)
     session.doc = session.document_id = None
+    session.cloud_consent = False
     return {"deleted": True}
 
 
@@ -353,8 +409,8 @@ async def ask(key: str, request: Request):
         raise HTTPException(422, "ข้อมูลคำถามไม่ถูกต้อง")
     if payload.get("revision", None if hosted() else doc.revision) != doc.revision:
         raise HTTPException(404, "Document revision changed")
-    if not readable(question) or not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
-        raise HTTPException(422, "กรุณาระบุคำถามและยินยอมส่งข้อมูลไป Google")
+    if not readable(question) or not 1 <= len(question) <= 300:
+        raise HTTPException(422, "กรุณาระบุคำถาม")
 
     def require_current():
         if (store.sessions.get(token) is not session or session.doc is not doc
@@ -362,23 +418,27 @@ async def ask(key: str, request: Request):
             raise HTTPException(404, "เอกสารถูกลบหรือเซสชันหมดอายุ")
 
     limiter = request.app.state.public_limiter
+    generation_key = token if session.anonymous_address is None else ANONYMOUS_GENERATION_KEY
 
     @contextmanager
     def discovery_generation():
-        with limiter.generation(token):
+        with limiter.generation(generation_key):
             require_current()
             yield
 
     require_current()
+    if "cloud_consent" in payload:
+        if payload["cloud_consent"] is not True:
+            raise HTTPException(422, "กรุณายินยอมส่งข้อมูลไป Google")
+        session.cloud_consent = True
+    if not session.cloud_consent:
+        raise HTTPException(422, "กรุณายินยอมส่งข้อมูลไป Google")
     is_discovery = discovery.matches(question)
     if is_discovery and doc.discovery is not None:
         return discovery_result(doc, key, doc.discovery)
     if not public_gemini.ready():
         raise HTTPException(503, "Gemini ยังไม่พร้อม")
-    if store.requests >= MAX_REQUESTS or session.calls >= 10:
-        raise HTTPException(429, "ถึงขีดจำกัดคำขอ")
-    store.requests += 1
-    session.calls += 1
+    store.charge_question(session)
     try:
         try:
             if is_discovery:
@@ -391,10 +451,10 @@ async def ask(key: str, request: Request):
                     result = await run_in_threadpool(
                         gemini.ask, "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร",
                         doc, consent=True, public=True, fallback_pages=True,
-                        generation=limiter.generation(token), before_send=require_current)
+                        generation=limiter.generation(generation_key), before_send=require_current)
             else:
                 result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True,
-                                                 fallback_pages=True, generation=limiter.generation(token),
+                                                 fallback_pages=True, generation=limiter.generation(generation_key),
                                                  before_send=require_current)
         except public_gemini.LimitError as error:
             raise HTTPException(429, "ถึงขีดจำกัด Gemini", headers={"Retry-After": str(error.retry_after)}) from None

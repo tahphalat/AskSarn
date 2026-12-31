@@ -24,8 +24,11 @@ The fixed probe verifies Thai text from pages 1 and 3, an empty physical page 2,
 Run `python -m scripts.check_browser_upload` from the repository root
 with test dependencies, OpenSSL, Node, Playwright Core and Chromium.
 The same browser environment variables as above apply. The script starts
-a temporary loopback HTTPS server, replaces Gemini transport with a mock,
-and exercises the main chat, text upload, discovery, consent and local
-citation rendering. The browser trusts the temporary certificate only in
-this test context. No API key is required. Safari/iOS and production
-hosting require separate verification.
+a temporary loopback HTTPS server, mocks Gemini transport, and exercises
+invite-only and anonymous upload, full-document navigation, page-only
+citations and document-scoped consent. The temporary certificate is trusted
+only in the test context. No API key is required. The test checks the CSS
+font stack offline. Set `ASKSARN_VERIFY_WEB_FONTS=1` for an additional
+Chromium check that allows requests to Google Fonts and verifies the faces
+used for Thai and English glyphs. Safari/iOS and production hosting require
+separate verification.

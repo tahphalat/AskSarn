@@ -18,6 +18,17 @@ jobs:
       - run: python -B -m pytest -p no:cacheprovider -q
       - run: python -B -m scripts.check_demo
       - run: python -B -m scripts.check_public_gemini
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check hosted PDF upload in Chromium with mocked Gemini
+        env:
+          ASKSARN_PLAYWRIGHT_CORE: ${{ runner.temp }}/asksarn-browser/node_modules/playwright-core
+        run: |
+          npm install --prefix "$RUNNER_TEMP/asksarn-browser" --no-package-lock --no-save playwright-core@1.66.1
+          node "$ASKSARN_PLAYWRIGHT_CORE/cli.js" install --with-deps chromium
+          node scripts/check_pdf_local.cjs fixtures/pdf-local-thai-three-page.pdf
+          python -B -m scripts.check_browser_upload
       - name: Check clean production image on a non-default port
         run: |
           docker build -t asksarn-check .
