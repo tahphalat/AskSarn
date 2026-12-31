@@ -1,5 +1,6 @@
 import json
 from time import monotonic
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +17,7 @@ def client(monkeypatch):
     monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.delenv("ASKSARN_UPLOAD_HOSTED", raising=False)
     monkeypatch.delenv("ASKSARN_UPLOAD_ORIGIN", raising=False)
+    monkeypatch.delenv("ASKSARN_UPLOAD_REQUIRE_INVITE", raising=False)
     monkeypatch.setenv("ASKSARN_UPLOAD_BETA", "1")
     monkeypatch.setenv("ASKSARN_UPLOAD_CODE", "test-code")
     monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "0")
@@ -133,7 +135,6 @@ def test_session_and_storage_caps(client, monkeypatch):
 
 def test_upload_discovery_cache_is_session_local_and_consent_gated(client, monkeypatch):
     from tests.discovery_fixture import synthetic_pdf
-    from unittest.mock import Mock
 
     assert login(client).status_code == 200
     data = synthetic_pdf()
@@ -272,6 +273,7 @@ def test_upload_discovery_can_answer_when_structured_attempt_fails(client, monke
 
 def test_invitation_required(client, monkeypatch):
     path = "/upload-beta/session"
+    assert client.get("/config").json()["upload_require_invite"] is True
     for payload in ({}, {"code":"wrong"}, {"code":123}, {"code":"test-code", "x":0}):
         assert client.post(path, headers=HEADERS, json=payload).status_code == 403
     assert client.post(path, headers=HEADERS).status_code == 422
@@ -355,6 +357,149 @@ def test_hosted_lifecycle(hosted):
     assert changed["revision"] != revision and changed["id"] != key
     session.last -= beta.TTL + 1
     assert hosted.get(path).status_code == 401
+
+
+def test_consent_is_bound_to_current_document_and_session(hosted, monkeypatch):
+    from scripts.check_browser_upload import provider
+
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    mocked = Mock(side_effect=provider)
+    monkeypatch.setattr(gemini, "post", mocked)
+    path = BASE + "/document"
+    accepted = hosted.post(path, json=SNAPSHOT).json()
+    ask = BASE + "/ask/" + accepted["id"]
+    discovery = dict(question="ถามอะไรได้บ้าง?", revision=accepted["revision"])
+    question = dict(discovery, question="ราเม็งโชยุ")
+
+    for payload in (discovery, question, dict(discovery, cloud_consent=1)):
+        assert hosted.post(ask, json=payload).status_code == 422
+    assert hosted.post(ask, json=dict(discovery, cloud_consent=True, revision="stale")).status_code == 404
+    assert not hosted.get(path).json()["document"]["cloud_consent"]
+    mocked.assert_not_called()
+
+    assert hosted.post(ask, json=dict(discovery, cloud_consent=True)).json()["mode"] == "discovery"
+    assert hosted.get(path).json()["document"]["cloud_consent"]
+    assert hosted.post(ask, json=discovery).json()["mode"] == "discovery"
+    assert hosted.post(ask, json=question).json()["status"] == "answered"
+    assert mocked.call_count == 2
+
+    assert hosted.delete(path + "/" + accepted["id"]).status_code == 200
+    replacement = hosted.post(path, json=SNAPSHOT).json()
+    assert replacement["id"] != accepted["id"] and replacement["revision"] == accepted["revision"]
+    assert hosted.post(ask, json=question).status_code == 404
+    assert hosted.post(BASE + "/ask/" + replacement["id"], json=discovery).status_code == 422
+
+    session = app.app.state.beta.sessions[hosted.cookies.get("asksarn_beta")]
+    session.last -= beta.TTL + 1
+    assert hosted.post(BASE + "/ask/" + replacement["id"], json=dict(discovery, cloud_consent=True)).status_code == 401
+    assert hosted.post(BASE + "/session", json={"code":"test-code"}).status_code == 200
+    next_doc = hosted.post(path, json=SNAPSHOT).json()
+    assert hosted.post(BASE + "/ask/" + next_doc["id"], json=question).status_code == 422
+    assert mocked.call_count == 2
+
+
+@pytest.fixture
+def anonymous(client, monkeypatch):
+    monkeypatch.setenv("ASKSARN_UPLOAD_HOSTED", "1")
+    monkeypatch.setenv("ASKSARN_UPLOAD_ORIGIN", ORIGIN)
+    monkeypatch.setenv("ASKSARN_UPLOAD_REQUIRE_INVITE", "0")
+    monkeypatch.delenv("ASKSARN_UPLOAD_CODE")
+    monkeypatch.setattr(beta, "parse_worker", lambda *_: pytest.fail("raw parser"))
+    with TestClient(app.app, base_url=ORIGIN, headers={"Origin": ORIGIN, "X-AskSarn":"beta"}) as c:
+        yield c
+
+
+def test_anonymous_session_boundary(anonymous, monkeypatch):
+    session_path = BASE + "/session"
+    assert anonymous.get("/config").json()["upload_require_invite"] is False
+    assert anonymous.get(BASE + "/document").status_code == 401
+    assert anonymous.post(session_path, headers={"Origin":"https://elsewhere"}, json={}).status_code == 403
+    assert anonymous.post(session_path, headers={"X-AskSarn":""}, json={}).status_code == 403
+    assert anonymous.post("http://testserver" + session_path, json={}).status_code == 403
+    assert anonymous.post(session_path, content=b"{}").status_code == 415
+    assert anonymous.post(session_path, headers={"Content-Encoding":"gzip"}, json={}).status_code == 415
+    assert anonymous.post(session_path, json={"code":"anything"}).status_code == 422
+    assert anonymous.post(session_path, json={"x":"a"*1024}).status_code == 413
+    assert not app.app.state.beta.sessions
+    response = anonymous.post(session_path, json={})
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert all(flag in cookie for flag in ("secure", "httponly", "samesite=strict", "path=/upload-beta"))
+    token = anonymous.cookies.get("asksarn_beta")
+    assert anonymous.post(session_path, json={}).status_code == 200
+    assert anonymous.cookies.get("asksarn_beta") == token
+    assert len(app.app.state.beta.sessions) == 1
+
+    monkeypatch.setenv("ASKSARN_UPLOAD_REQUIRE_INVITE", "no")
+    assert anonymous.post(session_path, json={}).status_code == 503
+    assert anonymous.get(BASE + "/document").status_code == 503
+    assert "upload_beta" not in anonymous.get("/config").json()
+    monkeypatch.setenv("ASKSARN_UPLOAD_REQUIRE_INVITE", "1")
+    assert anonymous.get(BASE + "/document").status_code == 401
+    assert anonymous.post(session_path, json={}).status_code == 503
+    monkeypatch.setenv("ASKSARN_UPLOAD_REQUIRE_INVITE", "0")
+    monkeypatch.delenv("ASKSARN_UPLOAD_HOSTED")
+    assert anonymous.post(session_path, json={}).status_code == 503
+
+
+def test_anonymous_session_creation_caps(anonymous, monkeypatch):
+    session_path = BASE + "/session"
+    for _ in range(beta.MAX_ANONYMOUS_SESSIONS_PER_ADDRESS):
+        assert anonymous.post(session_path, json={}).status_code == 200
+        anonymous.cookies.clear()
+    for i in range(beta.MAX_ANONYMOUS_SESSIONS_PER_ADDRESS, 20):
+        assert anonymous.post(session_path, headers={"X-Forwarded-For":f"192.0.2.{i}"}, json={}).status_code == 429
+    store = app.app.state.beta
+    assert len(store.sessions) == beta.MAX_ANONYMOUS_SESSIONS_PER_ADDRESS
+    for session in store.sessions.values():
+        session.last -= beta.TTL + 1
+    assert anonymous.post(session_path, json={}).status_code == 429
+    store.login_hits = [t - 61 for t in store.login_hits]
+
+    monkeypatch.setattr(beta, "MAX_SESSIONS", 1)
+    assert anonymous.post(session_path, json={}).status_code == 200
+    other = TestClient(app.app, base_url=ORIGIN, client=("192.0.2.1", 1234), headers=anonymous.headers)
+    try:
+        assert other.post(session_path, json={}).status_code == 429
+    finally:
+        other.close()
+
+
+def test_anonymous_questions_share_limits_across_cookies(anonymous, monkeypatch):
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI_RPM", "1")
+    monkeypatch.setattr(beta, "MAX_SESSION_CALLS", 2)
+    transport = Mock(return_value=(503, b"{}"))
+    monkeypatch.setattr(gemini, "post", transport)
+    path = BASE + "/document"
+
+    def create_session_document():
+        assert anonymous.post(BASE + "/session", json={}).status_code == 200
+        assert anonymous.post(path, content=b"%PDF-", headers={"Content-Type":"application/pdf"}).status_code == 415
+        response = anonymous.post(path, json=SNAPSHOT)
+        assert response.status_code == 200
+        return response.json()
+
+    first = create_session_document()
+    question = dict(question="ราเม็งโชยุ", revision=first["revision"], cloud_consent=True)
+    assert anonymous.post(BASE + "/ask/" + first["id"], json=question).status_code == 503
+    anonymous.cookies.clear()
+    second = create_session_document()
+    assert anonymous.delete(path + "/" + first["id"]).status_code == 404
+    assert anonymous.post(BASE + "/ask/" + first["id"], json=question).status_code == 404
+    result = anonymous.post(BASE + "/ask/" + second["id"], json=question)
+    assert result.status_code == 429 and "Retry-After" in result.headers
+    anonymous.cookies.clear()
+    third = create_session_document()
+    result = anonymous.post(BASE + "/ask/" + third["id"], json=question)
+    assert result.status_code == 429 and "Retry-After" not in result.headers
+    assert transport.call_count == app.app.state.public_limiter.total == 1
 
 
 def test_hosted_assets(hosted):

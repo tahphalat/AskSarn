@@ -1,27 +1,26 @@
 // Each file owns a fresh opaque frame and a single private message port.
-export function createViewer(file, onTimeout) {
-  const dialog = document.createElement("dialog");
-  const close = document.createElement("button");
-  close.textContent = "ปิด";
+export function createViewer(file, {onTimeout, checkExpiry}) {
+  const dialog = document.getElementById("local-pdf-viewer").content.firstElementChild.cloneNode(true);
+  const close = dialog.querySelector("[data-close]");
   close.onclick = () => dialog.close();
-  const status = document.createElement("p");
-  const frame = document.createElement("iframe");
-  frame.title = "ต้นฉบับ PDF ในเครื่อง";
-  frame.sandbox = "allow-scripts";
-  frame.width = "880";
-  frame.height = "1240";
-  frame.style.maxWidth = "85vw";
+  const status = dialog.querySelector("[role=status]");
+  const frame = dialog.querySelector("iframe");
+  const navigation = dialog.querySelector("form");
+  const previous = navigation.querySelector("[data-previous]");
+  const next = navigation.querySelector("[data-next]");
+  const jump = navigation.querySelector("input");
+  const go = navigation.querySelector("[type=submit]");
   const {port1: port, port2} = new MessageChannel();
   const controller = new AbortController();
   const {signal} = controller;
-  let pending, binding;
+  let pending, binding, view;
   function dispose() {
     controller.abort();
     clearTimeout(timer);
     port.close();
     dialog.close();
     dialog.remove();
-    file = binding = null;
+    file = binding = view = null;
   }
   const timer = setTimeout(dispose, 30000);
 
@@ -47,7 +46,6 @@ export function createViewer(file, onTimeout) {
         frame.contentWindow.postMessage("asksarn-pdf-connect", "*", [port2]);
       };
       frame.src = "/upload-beta/pdf-local/frame.html";
-      dialog.append(close, status, frame);
       document.body.append(dialog);
     });
     if (ready.ready !== true) throw Error("เริ่มอ่าน PDF ไม่สำเร็จ");
@@ -66,12 +64,23 @@ export function createViewer(file, onTimeout) {
     return !!file && !!binding && binding.id === doc?.key && binding.revision === doc.revision;
   }
 
-  async function open(doc, page) {
-    if (pending || !matches(doc) || !Number.isInteger(page) || page < 1 || page > doc.page_count) return;
+  function updateNavigation() {
+    previous.disabled = pending || view.page <= 1;
+    next.disabled = pending || view.page >= view.doc.page_count;
+    jump.disabled = go.disabled = pending;
+  }
+
+  async function showPage(page) {
+    checkExpiry();
+    if (!view || !dialog.open || pending) return;
+    const {doc, browse} = view;
+    if (!matches(doc) || !Number.isInteger(page) || page < 1 || page > doc.page_count) return;
+    view.page = page;
+    jump.value = page;
     pending = true;
+    updateNavigation();
+    frame.parentElement.removeAttribute("data-rendered");
     status.textContent = "กำลังเปิดหน้า " + page;
-    dialog.showModal();
-    dialog.scrollTop = 0;
     const timeout = setTimeout(() => {
       dispose();
       onTimeout();
@@ -79,13 +88,36 @@ export function createViewer(file, onTimeout) {
     try {
       const reply = await receive(() => port.postMessage({action:"render", page}));
       if (reply.page !== page || !matches(doc)) throw Error();
-      status.textContent = "หน้า " + page;
+      frame.parentElement.setAttribute("data-rendered", "");
+      status.textContent = browse ? `หน้า ${page} / ${doc.page_count}` : "หน้า " + page;
     } catch {
       status.textContent = "เปิดหน้านี้ไม่สำเร็จ";
     } finally {
       clearTimeout(timeout);
       pending = false;
+      if (view) updateNavigation();
     }
+  }
+
+  function browseTo(page) {
+    if (view?.browse) showPage(page);
+  }
+
+  previous.onclick = () => browseTo(view?.page - 1);
+  next.onclick = () => browseTo(view?.page + 1);
+  navigation.onsubmit = event => {
+    event.preventDefault();
+    browseTo(jump.valueAsNumber);
+  };
+
+  function open(doc, page, browse = false) {
+    if (pending || !matches(doc) || !Number.isInteger(page) || page < 1 || page > doc.page_count) return;
+    view = {doc, page, browse};
+    navigation.hidden = !browse;
+    jump.max = doc.page_count;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    showPage(page);
   }
   return {extract, dispose, matches, open, bind(accepted) { binding = accepted; }};
 }

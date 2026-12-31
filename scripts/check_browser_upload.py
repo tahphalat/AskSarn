@@ -55,8 +55,8 @@ def active_files(root):
         yield path
 
 
-def main():
-    with tempfile.TemporaryDirectory() as root, socket.socket() as sock:
+def run_mode(root, require_invite):
+    with socket.socket() as sock:
         cert, key = [str(Path(root)/name) for name in ("cert.pem", "key.pem")]
         subprocess.run(["openssl", "req", "-newkey", "rsa:2048", "-x509", "-nodes", "-days", "1",
                         "-subj", "/CN=localhost", "-keyout", key, "-out", cert],
@@ -65,7 +65,10 @@ def main():
         origin = "https://127.0.0.1:" + str(sock.getsockname()[1])
         with patch.dict(os.environ, ASKSARN_UPLOAD_BETA="1", ASKSARN_UPLOAD_HOSTED="1",
                         ASKSARN_UPLOAD_ORIGIN=origin, ASKSARN_UPLOAD_CODE="offline-code",
+                        ASKSARN_UPLOAD_REQUIRE_INVITE="1" if require_invite else "0",
                         ASKSARN_ALLOW_CLOUD="1", ASKSARN_PUBLIC_GEMINI="1",
+                        ASKSARN_PUBLIC_GEMINI_RPM="6", ASKSARN_PUBLIC_GEMINI_FULL_DOCUMENT="0",
+                        ASKSARN_PUBLIC_GEMINI_SPAN_IDS="0", ASKSARN_PUBLIC_GEMINI_CLAIM_VERIFICATION="0",
                         GEMINI_MODEL=gemini.DEFAULT, GEMINI_API_KEY="offline-placeholder"), \
                 patch.object(gemini, "HTTPSConnection", side_effect=AssertionError("network disabled")), \
                 patch.object(gemini, "post", side_effect=provider) as calls:
@@ -79,12 +82,20 @@ def main():
                         break
                     time.sleep(.05)
                 assert server.started
-                subprocess.run(["node", "scripts/check_browser_upload.cjs", origin, *active_files(root)], check=True, timeout=90)
+                mode = "invite" if require_invite else "anonymous"
+                files = list(active_files(root)) if require_invite else []
+                subprocess.run(["node", "scripts/check_browser_upload.cjs", origin, mode, *files], check=True, timeout=120)
                 assert calls.call_count == 2
-                print("PASS two provider calls, both mocked and text-only")
+                print(f"PASS {mode}: two provider calls, both mocked and text-only", flush=True)
             finally:
                 server.should_exit = True
                 thread.join(5)
+
+
+def main():
+    with tempfile.TemporaryDirectory() as root:
+        for require_invite in (True, False):
+            run_mode(root, require_invite)
 
 
 if __name__ == "__main__":

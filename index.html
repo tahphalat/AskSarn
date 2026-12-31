@@ -145,6 +145,13 @@
     .upload-dialog-body { padding: 20px; display: grid; gap: 14px; }
     .upload-dialog form { display: grid; gap: 12px; }
     .upload-dialog p { overflow-wrap: anywhere; margin: 0; }
+    .pdf-viewer { max-width: min(900px, calc(100vw - 24px)); }
+    .pdf-viewer .upload-dialog-body { padding: 12px; }
+    .pdf-viewer form, .pdf-viewer form label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pdf-viewer input { width: 5em; }
+    .pdf-viewer .pdf-page { position: relative; }
+    .pdf-viewer .pdf-page:not([data-rendered])::after { content: ""; position: absolute; inset: 0; background: var(--card); }
+    .pdf-viewer iframe { display: block; width: 100%; height: 68dvh; border: 0; }
     .upload-notice, .upload-limit { color: var(--muted); font-size: 12px; }
     .upload-dialog input, .upload-dialog button { font: inherit; max-width: 100%; }
     .upload-dialog input[type="password"] { width: 100%; margin-top: 6px; padding: 10px; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); }
@@ -840,7 +847,7 @@
         <section class="composer-region" aria-label="ช่องถามคำถาม">
           <div class="composer-inner">
             <p class="mode-notice" id="mode-notice" role="note" hidden>
-              เมื่อใช้ Gemini คำถามและข้อความที่เกี่ยวข้องจะถูกส่งไป Google เฉพาะคำถามนี้ รวมถึงกรณีขอคำถามแนะนำ
+              เมื่อใช้ Gemini คำถามและข้อความที่เกี่ยวข้องจะถูกส่งไป Google เพื่อสร้างคำตอบหรือคำถามแนะนำ
             </p>
             <div class="suggestions" id="suggestions">
               <button type="button" class="suggestions-toggle" id="suggestions-toggle" aria-expanded="true" aria-controls="suggestion-list">
@@ -879,7 +886,7 @@
       </button>
     </div>
     <div class="upload-dialog-body">
-      <form id="invite-form">
+      <form id="invite-form" hidden>
         <label>รหัสเชิญ<input type="password" required id="invite-code" maxlength="256" autocomplete="off"></label>
         <button class="upload-primary">เข้าสู่ระบบ</button>
       </form>
@@ -924,15 +931,35 @@
       </button>
     </div>
     <div class="upload-dialog-body" id="gemini-consent-description">
-      <p>AskSarn ใช้ Google Gemini เพื่ออ่านเอกสารและตอบคำถามของคุณ</p>
-      <p>คำถามและข้อความที่เกี่ยวข้องจะถูกส่งไป Google เฉพาะคำถามนี้ รวมถึงกรณีขอคำถามแนะนำ</p>
-      <p class="upload-notice">การลบไฟล์ใน AskSarn ไม่ลบข้อมูลที่ส่งไปแล้ว โปรดตรวจสอบคำตอบกับต้นฉบับ</p>
+      <p>หากยินยอม AskSarn จะส่งคำถาม ข้อความที่เลือกจากเอกสาร และเลขหน้าที่เกี่ยวข้องไปยัง Google Gemini เพื่อสร้างคำตอบหรือคำถามแนะนำ โดยไม่ส่งไฟล์ PDF ต้นฉบับ</p>
+      <p>การยินยอมนี้ใช้กับเอกสารฉบับนี้ตลอดเซสชันปัจจุบัน รวมถึงคำถามถัดไป</p>
+      <p class="upload-notice">การลบเอกสารใน AskSarn ไม่สามารถเรียกคืนหรือลบข้อมูลที่ส่งไปยัง Google แล้ว</p>
     </div>
     <div class="upload-footer">
       <button class="upload-secondary" type="button" id="gemini-consent-cancel" autofocus>ยกเลิก</button>
       <button class="upload-primary" type="button" id="gemini-consent-confirm">ยินยอมและดำเนินการต่อ</button>
     </div>
   </dialog>
+  <template id="local-pdf-viewer">
+    <dialog class="upload-dialog pdf-viewer" aria-labelledby="local-pdf-title">
+      <div class="upload-dialog-header">
+        <h2 id="local-pdf-title">PDF ต้นฉบับ</h2>
+        <button class="upload-secondary" type="button" data-close>ปิด</button>
+      </div>
+      <div class="upload-dialog-body">
+        <form aria-label="ไปยังหน้า PDF" hidden>
+          <button class="upload-secondary" type="button" data-previous>ก่อนหน้า</button>
+          <button class="upload-secondary" type="button" data-next>ถัดไป</button>
+          <label>ไปที่หน้า <input type="number" min="1" step="1" required></label>
+          <button class="upload-secondary" type="submit">ไป</button>
+        </form>
+        <p role="status"></p>
+        <div class="pdf-page">
+          <iframe title="ต้นฉบับ PDF ในเครื่อง" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+    </dialog>
+  </template>
   <script>
     const DOC_INFO = {};
 
@@ -972,7 +999,7 @@
       });
       return accepted && uploadDoc === doc;
     }
-    let browserPDF, viewer, extracting;
+    let browserPDF, inviteRequired = true, viewer, extracting;
     const invite = document.getElementById("invite-form");
     const inviteCode = document.getElementById("invite-code");
     let uploadDoc = null, uploadSession = false, uploadBusy = false, uploadEpoch = 0;
@@ -1040,7 +1067,7 @@
     }
 
     function updateUploadUI() {
-      invite.hidden = uploadSession;
+      invite.hidden = !inviteRequired || uploadSession;
       document.querySelectorAll("[data-own-label], [data-sample-label]").forEach(el => el.hidden = !uploadDoc);
       document.getElementById("upload-form").hidden = !uploadSession || !!uploadDoc;
       updateUploadSubmit();
@@ -1123,7 +1150,8 @@
       clearUpload();
       viewer = local;
       uploadDoc = {id, uploaded: true, key: doc.id, revision: doc.revision, name: doc.name,
-        page_count: doc.pages, url: doc.download, suggestions: [], discovery: doc.suggestions || []};
+        page_count: doc.pages, url: doc.download, consent: doc.cloud_consent === true,
+        consentRecorded: doc.cloud_consent === true, suggestions: [], discovery: doc.suggestions || []};
       DOC_INFO[id] = uploadDoc;
       documentRoutes[id] = doc.download;
       document.querySelectorAll("[data-upload-list]").forEach(el => {
@@ -1163,12 +1191,24 @@
       if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
       else if (uploadSession || !uploadStatus.textContent) setUploadStatus("");
       uploadDialog.showModal();
-      if (uploadSession) {
+      if (uploadSession || !inviteRequired) {
         uploadTask(async () => {
-          const data = await uploadAPI("/document");
+          let data;
+          if (uploadSession) {
+            try { data = await uploadAPI("/document"); }
+            catch (error) { if (inviteRequired || error.status !== 401) throw error; }
+          }
+          if (!data) {
+            setUploadStatus("กำลังเริ่มเซสชัน…");
+            await uploadAPI("/session", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+            data = await uploadAPI("/document");
+          }
           installUpload(data.document);
           if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
-          else requestAnimationFrame(() => { if (uploadDialog.open) uploadFileInput.focus(); });
+          else {
+            setUploadStatus("");
+            requestAnimationFrame(() => { if (uploadDialog.open) uploadFileInput.focus(); });
+          }
         });
       }
     });
@@ -1198,8 +1238,9 @@
         const epoch = uploadEpoch;
         const {createViewer} = await import("/upload-beta/pdf-local/viewer.mjs");
         if (epoch !== uploadEpoch || !uploadDialog.open) return;
-        const job = extracting = createViewer(file, () => {
-          if (viewer === job) updatePdfLinks();
+        const job = extracting = createViewer(file, {
+          checkExpiry: checkUploadExpiry,
+          onTimeout: () => { if (viewer === job) updatePdfLinks(); }
         });
         updateUploadSubmit();
         setUploadStatus("กำลังอ่านข้อความในเครื่อง…");
@@ -1296,7 +1337,7 @@
       return "";
     }
 
-    function localLink(link, doc, page) {
+    function localLink(link, doc, page, browse = false) {
       link.onclick = null;
       if (!browserPDF || !doc?.uploaded) return;
       link.removeAttribute("target");
@@ -1310,8 +1351,8 @@
       link.onclick = event => {
         event.preventDefault();
         checkUploadExpiry();
-        if (doc === uploadDoc && viewer?.matches(doc)) viewer.open(doc, page);
-        else localLink(link, doc, page);
+        if (doc === uploadDoc && viewer?.matches(doc)) viewer.open(doc, page, browse);
+        else localLink(link, doc, page, browse);
       };
     }
 
@@ -1332,7 +1373,7 @@
         chatPdfLink.setAttribute("aria-disabled", "true");
         chatPdfLink.setAttribute("tabindex", "-1");
       }
-      localLink(chatPdfLink, DOC_INFO[currentDoc], 1);
+      localLink(chatPdfLink, DOC_INFO[currentDoc], 1, true);
     }
 
     function conversationFor(docId) {
@@ -1797,28 +1838,29 @@
       if (activeRequests > 0 || !DOC_INFO[conversation.scope]) return;
       const scope = conversation.scope;
       const uploaded = DOC_INFO[scope]?.uploaded ? DOC_INFO[scope] : null;
-      if (uploaded) {
-        checkUploadExpiry();
-        if (uploadDoc !== uploaded || !await confirmUploadGemini(uploaded)) {
-          renderError(responseEl, () => runQuery(question, conversation, responseEl), "ยังไม่ได้ยินยอมส่งข้อมูล");
-          return "error";
-        }
-        checkUploadExpiry();
-        if (uploadDoc !== uploaded) return "error";
-      }
       beginRequest(conversation);
-      renderLoading(
-        responseEl,
-        publicGemini ? "กำลังให้ AI อ่านเอกสารที่เลือก…" : "กำลังค้นหาในเอกสารที่เลือก…"
-      );
-      scrollThreadToBottom(conversation);
       try {
+        if (uploaded) {
+          checkUploadExpiry();
+          if (uploadDoc !== uploaded) return "error";
+          if (!uploaded.consent && !await confirmUploadGemini(uploaded)) {
+            renderError(responseEl, () => runQuery(question, conversation, responseEl), "ยังไม่ได้ยินยอมส่งข้อมูล");
+            return "error";
+          }
+          checkUploadExpiry();
+          if (uploadDoc !== uploaded) return "error";
+          uploaded.consent = true;
+        }
+        renderLoading(responseEl, publicGemini ? "กำลังให้ AI อ่านเอกสารที่เลือก…" : "กำลังค้นหาในเอกสารที่เลือก…");
+        scrollThreadToBottom(conversation);
         if (uploaded) {
           const result = await uploadAPI("/ask/" + uploaded.key, {
             method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({question, revision: uploaded.revision, cloud_consent: true})
+            body: JSON.stringify({question, revision: uploaded.revision,
+              ...(!uploaded.consentRecorded && {cloud_consent: true})})
           });
           if (uploadDoc !== uploaded) return "error";
+          uploaded.consentRecorded = true;
           result.evidence = (result.evidence || []).map(item => ({
             document_id: uploaded.id, filename: uploaded.name, page: item.page,
             excerpt: item.quote, pdf: item.download
@@ -1927,14 +1969,16 @@
         publicGemini = config.public_gemini === true;
         if (config.upload_beta) {
           browserPDF = config.browser_pdf;
+          inviteRequired = config.upload_require_invite !== false;
+          updateUploadUI();
           if (browserPDF) {
             document.getElementById("upload-notice").textContent =
               "เมื่อกดส่ง จะส่งชื่อไฟล์และข้อความทุกหน้า (ไม่เกิน 500,000 ตัวอักษร) ไปยัง AskSarn เก็บชั่วคราวจนไม่มีการใช้งาน 15 นาที PDF อยู่ในแท็บนี้เท่านั้น การอ้างอิงตรวจจากข้อความที่เบราว์เซอร์อ่านได้ ไม่ได้ตรวจต้นฉบับบนเซิร์ฟเวอร์";
             uploadSubmit.textContent = "ส่งข้อความ";
           }
-          document.querySelectorAll("[data-upload-open]").forEach(button => button.hidden = false);
           try { const data = await uploadAPI("/document"); installUpload(data.document); }
           catch { updateUploadUI(); }
+          document.querySelectorAll("[data-upload-open]").forEach(button => button.hidden = false);
           if (location.hash === "#upload") {
             history.replaceState(null, "", location.pathname + location.search);
             document.querySelector("[data-upload-open]").click();

@@ -80,7 +80,8 @@ async function render(page) {
   delete canvas.dataset.page;
   const source = await doc.getPage(page);
   const natural = source.getViewport({scale: 1});
-  const viewport = source.getViewport({scale: Math.min(1.5, 850 / natural.width, 1200 / natural.height)});
+  const width = Math.min(850, Math.max(1, innerWidth - 32));
+  const viewport = source.getViewport({scale: Math.min(1.5, width / natural.width, 1200 / natural.height)});
   canvas.width = Math.ceil(viewport.width);
   canvas.height = Math.ceil(viewport.height);
   await source.render({canvas, viewport}).promise;
