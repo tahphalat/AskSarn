@@ -379,3 +379,81 @@ def test_reservation_released_on_expiry(hosted, monkeypatch):
     monkeypatch.setattr(beta, "text_document", expire)
     assert hosted.post(BASE+"/document", json=SNAPSHOT).status_code == 401
     assert not store.sessions and store.reserved == store.uploads == 0
+
+
+def test_hosted_json_structure_checked_before_allocation(monkeypatch):
+    # Quoted JSON punctuation and escapes are ordinary page data.
+    pages = ['ก"[,{}\\' * 100] * 50
+    doc = beta.text_document(json.dumps(dict(SNAPSHOT, pages=pages)).encode())
+    assert [r.page.text for r in doc.records] == pages
+    monkeypatch.setattr(beta, "strict_json", lambda _: pytest.fail("unexpected JSON allocation"))
+    for value in (b'[]', b'{}', b'0', b'""'):
+        raw = b'{"name":"a.pdf","pages":[' + (value+b',')*10000 + b'0]}'
+        with pytest.raises(beta.HTTPException) as exc:
+            beta.text_document(raw)
+        assert exc.value.status_code == 422
+
+
+def test_hosted_snapshot_capacity_includes_decoded_text(hosted, monkeypatch):
+    path = BASE + "/document"
+    wide = dict(SNAPSHOT, pages=["ก"*499_999 + "😀"])
+    accepted = hosted.post(path, json=wide).json()
+    store = app.app.state.beta
+    snapshot = store.snapshots[accepted["id"]]
+    assert beta.snapshot_bytes(snapshot) >= len(snapshot.data) + 2_000_000
+    monkeypatch.setattr(beta, "MAX_BYTES", beta.private.LIMIT + len(snapshot.data) + 1)
+    with_session = TestClient(app.app, base_url=ORIGIN, headers={"Origin": ORIGIN, "X-AskSarn": "beta"})
+    try:
+        assert with_session.post(BASE+"/session", json={"code": "test-code"}).status_code == 200
+        assert with_session.post(path, json=SNAPSHOT).status_code == 429
+        assert hosted.delete(path+"/"+accepted["id"]).status_code == 200
+        # A concurrent reader still owns this snapshot until it returns.
+        assert with_session.post(path, json=SNAPSHOT).status_code == 429
+        del snapshot
+        assert with_session.post(path, json=SNAPSHOT).status_code == 200
+    finally:
+        with_session.close()
+
+
+@pytest.mark.parametrize("discovery", [True, False])
+def test_delete_during_question_blocks_later_transmission(hosted, monkeypatch, discovery):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    accepted = hosted.post(BASE+"/document", json=SNAPSHOT).json()
+    key = accepted["id"]
+    started, resume = Event(), Event()
+    calls = []
+    rank = gemini.public_candidates
+
+    def pause():
+        started.set()
+        assert resume.wait(5)
+
+    def provider(body, **kwargs):
+        calls.append(body)
+        pause()
+        return 503, b'{}'
+
+    def candidates(*args):
+        pause()
+        return rank(*args)
+
+    monkeypatch.setattr(gemini, "post", provider)
+    monkeypatch.setattr(gemini, "public_candidates", candidates)
+    payload = dict(question="ถามอะไรได้บ้าง?" if discovery else "ราเม็งโชยุ",
+                   revision=accepted["revision"], cloud_consent=True)
+    with ThreadPoolExecutor(1) as pool:
+        result = pool.submit(hosted.post, BASE+"/ask/"+key, json=payload)
+        try:
+            assert started.wait(5)
+            assert hosted.delete(BASE+"/document/"+key).status_code == 200
+        finally:
+            resume.set()
+        assert result.result().status_code == 404
+    assert len(calls) == (1 if discovery else 0)
+    assert app.app.state.beta.requests == app.app.state.public_limiter.active == 0

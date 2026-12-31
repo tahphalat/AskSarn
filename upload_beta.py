@@ -7,9 +7,11 @@ import secrets
 import subprocess
 import sys
 import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass
 from time import monotonic
 from urllib.parse import unquote
+from weakref import WeakValueDictionary
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
@@ -38,6 +40,9 @@ class Session:
 class BetaStore:
     def __init__(self):
         self.sessions = {}
+        # Count a deleted snapshot while an in-flight question still holds it.
+        # The accounting itself must never keep a document alive.
+        self.snapshots = WeakValueDictionary()
         self.inflight = 0
         self.uploads = 0
         self.requests = 0
@@ -127,10 +132,38 @@ def readable(text):
     return all(c in "\t\n\r" or (c.isprintable() and c != "�") for c in text)
 
 
+def snapshot_bytes(doc):
+    # Count both representations, including wide Python strings. Allow space
+    # for discovery's 11 claims of <=300 chars and <=4000-char source slices.
+    return (sys.getsizeof(doc.data) + sys.getsizeof(doc.filename)
+            + sum(sys.getsizeof(record.page.text) for record in doc.records)
+            + sum(map(sys.getsizeof, doc.warnings)) + 192 * 1024)
+
+
+def check_json_shape(data):
+    # Reject excessive containers and members BEFORE json.loads builds them.
+    # The only valid shape has one object, one array and at most 50 commas.
+    # Skip escapes and quoted punctuation. The JSON decoder validates syntax.
+    quoted = False
+    containers = commas = 0
+    for token in re.finditer(rb'\\.|["{\[,]', data):
+        char = token[0]
+        if char == b'"':
+            quoted = not quoted
+        elif not quoted:
+            if char == b',':
+                commas += 1
+            else:
+                containers += 1
+            if containers > 2 or commas > 50:
+                raise HTTPException(422, "ข้อมูลเอกสารไม่ถูกต้อง")
+
+
 def text_document(data):
     from catalog import index
     from ingest import Page
 
+    check_json_shape(data)
     payload = strict_json(data)
     if not isinstance(payload, dict) or payload.keys() != {"name", "pages"}:
         raise HTTPException(422, "ข้อมูลเอกสารไม่ถูกต้อง")
@@ -235,7 +268,8 @@ async def upload(request: Request):
     expected = "application/json" if browser else "application/pdf"
     if request.headers.get("content-type") != expected or "content-encoding" in request.headers:
         raise HTTPException(415, "ชนิดข้อมูลไม่ถูกต้อง")
-    used = sum(len(s.doc.data) for s in store.sessions.values() if s.doc)
+    used = (sum(snapshot_bytes(doc) for doc in store.snapshots.values()) if browser else
+            sum(len(s.doc.data) for s in store.sessions.values() if s.doc))
     if store.uploads >= 1 or store.reserved + used + private.LIMIT > MAX_BYTES:
         raise HTTPException(429, "พื้นที่อัปโหลดเต็ม")
     store.uploads += 1
@@ -255,8 +289,12 @@ async def upload(request: Request):
         store.clean()
         if store.sessions.get(token) is not session or session.doc is not None:
             raise HTTPException(401, "เซสชันหมดอายุ")
+        if browser and snapshot_bytes(doc) > store.reserved:
+            raise HTTPException(413, "ข้อมูลเอกสารเกินกำหนด")
         session.doc = doc
         session.document_id = secrets.token_urlsafe(24)
+        if browser:
+            store.snapshots[session.document_id] = doc
         return {"id": session.document_id, "revision": doc.revision}
     finally:
         store.uploads -= 1
@@ -317,9 +355,21 @@ async def ask(key: str, request: Request):
         raise HTTPException(404, "Document revision changed")
     if not readable(question) or not 1 <= len(question) <= 300 or payload.get("cloud_consent") is not True:
         raise HTTPException(422, "กรุณาระบุคำถามและยินยอมส่งข้อมูลไป Google")
-    store.clean()
-    if store.sessions.get(token) is not session or session.doc is not doc:
-        raise HTTPException(404, "Document or session expired")
+
+    def require_current():
+        if (store.sessions.get(token) is not session or session.doc is not doc
+                or monotonic() - session.last >= TTL):
+            raise HTTPException(404, "เอกสารถูกลบหรือเซสชันหมดอายุ")
+
+    limiter = request.app.state.public_limiter
+
+    @contextmanager
+    def discovery_generation():
+        with limiter.generation(token):
+            require_current()
+            yield
+
+    require_current()
     is_discovery = discovery.matches(question)
     if is_discovery and doc.discovery is not None:
         return discovery_result(doc, key, doc.discovery)
@@ -331,25 +381,25 @@ async def ask(key: str, request: Request):
     session.calls += 1
     try:
         try:
-            limiter = request.app.state.public_limiter
             if is_discovery:
                 proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
-                                                   generation=limiter.generation(token))
+                                                   generation=discovery_generation())
                 if proposal is None:
+                    require_current()
                     # Some PDFs cannot yield the stricter discovery schema. Use
                     # the normal grounded answer path with an explicit request.
                     result = await run_in_threadpool(
                         gemini.ask, "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร",
                         doc, consent=True, public=True, fallback_pages=True,
-                        generation=limiter.generation(token))
+                        generation=limiter.generation(token), before_send=require_current)
             else:
                 result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True,
-                                                 fallback_pages=True, generation=limiter.generation(token))
+                                                 fallback_pages=True, generation=limiter.generation(token),
+                                                 before_send=require_current)
         except public_gemini.LimitError as error:
             raise HTTPException(429, "ถึงขีดจำกัด Gemini", headers={"Retry-After": str(error.retry_after)}) from None
         store.clean()
-        if store.sessions.get(token) is not session or session.doc is not doc:
-            raise HTTPException(404, "เอกสารถูกลบหรือเซสชันหมดอายุ")
+        require_current()
         if is_discovery and proposal is not None:
             return discovery_result(doc, key, proposal)
         if result["status"] == "error":
