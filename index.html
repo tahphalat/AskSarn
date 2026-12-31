@@ -1875,6 +1875,22 @@
             return "no_evidence";
           }
           renderAnswer(responseEl, result.answer, result.evidence, [], "gemini");
+          if (result.discovery_status === "partial") {
+            const notice = document.createElement("div");
+            notice.className = "status-card";
+            notice.setAttribute("role", "status");
+            notice.textContent = "มีคำตอบพร้อมหลักฐาน แต่ยังสร้างปุ่มคำถามแนะนำที่ตรวจสอบได้ไม่สำเร็จ";
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "retry-btn";
+            retry.textContent = "ลองสร้างอีกครั้ง";
+            retry.onclick = () => {
+              if (uploadDoc === uploaded && currentConversation === conversation)
+                runQuery(question, conversation, responseEl);
+            };
+            notice.append(retry);
+            responseEl.prepend(notice);
+          }
           scrollToResponse(responseEl);
           return "answered";
         }

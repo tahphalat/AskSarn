@@ -83,10 +83,19 @@ def run_mode(root, require_invite):
                     time.sleep(.05)
                 assert server.started
                 mode = "invite" if require_invite else "anonymous"
+                if not require_invite:
+                    # Reject one structured response, then allow grounded fallback and retry.
+                    def fail_first(body, **kwargs):
+                        if calls.call_count == 1:
+                            part, = body["contents"][0]["parts"]
+                            assert list(part) == ["text"] and isinstance(json.loads(part["text"]), list)
+                            return 200, b"{}"
+                        return provider(body, **kwargs)
+                    calls.side_effect = fail_first
                 files = list(active_files(root)) if require_invite else []
                 subprocess.run(["node", "scripts/check_browser_upload.cjs", origin, mode, *files], check=True, timeout=120)
-                assert calls.call_count == 2
-                print(f"PASS {mode}: two provider calls, both mocked and text-only", flush=True)
+                assert calls.call_count == (2 if require_invite else 4)
+                print(f"PASS {mode}: {calls.call_count} provider calls, all mocked and text-only", flush=True)
             finally:
                 server.should_exit = True
                 thread.join(5)
