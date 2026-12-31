@@ -97,8 +97,9 @@ el('ask').onsubmit=e=>{
   run(async()=>{
     const cloud=document.querySelector('main').dataset.cloud==='true';
     const consent=cloud && confirm('ยินยอมส่งคำถามนี้และข้อความเต็มสูงสุด 3 หน้าจากไฟล์ที่เลือกไปยัง Google Gemini หรือไม่? ใช้เฉพาะข้อมูลสังเคราะห์ ข้อมูลอาจถูกเก็บหรือใช้พัฒนาบริการ กดยกเลิกเพื่อค้นเฉพาะในเครื่อง');
+    const question=el('question').value;
     const r=await api('/'+el('docs').value,{method:'POST',body:JSON.stringify({
-      question:el('question').value,cloud_consent:consent
+      question,cloud_consent:consent
     })});
     const a=r.answer;
     if(r.cloud?.status==='error'){
@@ -116,7 +117,8 @@ el('ask').onsubmit=e=>{
       add('h2','ข้อความที่ระบบเลือก');
       add('blockquote',a.quote);
       add('a',a.source_filename+' หน้า '+a.page_number,r.citation);
-    }else add('p','ไม่พบหลักฐานเพียงพอในส่วนที่ตรวจ');
+    }else add('p',/[A-Za-z]/.test(question) && !/[ก-ฮ]/.test(question) ?
+      'I couldn’t find enough evidence in the reviewed passages.' : 'ไม่พบหลักฐานเพียงพอในส่วนที่ตรวจ');
     add('h2','ผลค้นที่เกี่ยวข้อง');
     if(!r.related.results.length) add('p','ไม่พบผลในหน้าที่อ่านได้');
     for(const hit of r.related.results){

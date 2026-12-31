@@ -308,6 +308,7 @@ async def metadata(request: Request):
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
                          "pages": doc.page_count, "size": len(doc.data),
                          "cloud_consent": session.cloud_consent,
+                         "english_help": discovery.english_document(doc),
                          **({} if hosted() else {"download": f"/upload-beta/files/{key}/{doc.revision}"}),
                          "suggestions": discovery_result(doc, key, doc.discovery)["suggestions"] if doc.discovery else []},
             "expires_in": TTL}
@@ -434,8 +435,9 @@ async def ask(key: str, request: Request):
     if not session.cloud_consent:
         raise HTTPException(422, "กรุณายินยอมส่งข้อมูลไป Google")
     is_discovery = discovery.matches(question)
-    if is_discovery and doc.discovery is not None:
-        return discovery_result(doc, key, doc.discovery)
+    english = discovery.english_help(question)
+    if is_discovery and (proposal := discovery.cached(doc, english)) is not None:
+        return discovery_result(doc, key, proposal)
     if not public_gemini.ready():
         raise HTTPException(503, "Gemini ยังไม่พร้อม")
     store.charge_question(session)
@@ -443,13 +445,15 @@ async def ask(key: str, request: Request):
         try:
             if is_discovery:
                 proposal = await run_in_threadpool(discovery.get, doc, public=True, consent=True,
-                                                   generation=discovery_generation())
+                                                   generation=discovery_generation(), english=english)
                 if proposal is None:
                     require_current()
                     # Some PDFs cannot yield the stricter discovery schema. Use
                     # the normal grounded answer path with an explicit request.
+                    fallback = ("Summarize the key topics and suggest questions this document can answer."
+                                if english else "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร")
                     result = await run_in_threadpool(
-                        gemini.ask, "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร",
+                        gemini.ask, fallback,
                         doc, consent=True, public=True, fallback_pages=True,
                         generation=limiter.generation(generation_key), before_send=require_current)
             else:
@@ -463,7 +467,8 @@ async def ask(key: str, request: Request):
         if is_discovery and proposal is not None:
             return discovery_result(doc, key, proposal)
         if is_discovery and result["status"] != "answered":
-            raise HTTPException(503, "ยังสร้างคำถามแนะนำที่ตรวจสอบหลักฐานได้ไม่สำเร็จ กรุณาลองอีกครั้ง")
+            raise HTTPException(503, "Verified suggestions are unavailable. Please try again." if english else
+                                "ยังสร้างคำถามแนะนำที่ตรวจสอบหลักฐานได้ไม่สำเร็จ กรุณาลองอีกครั้ง")
         if result["status"] == "error":
             raise HTTPException(503, "Gemini ไม่พร้อมใช้งานชั่วคราว")
         url = f"/upload-beta/files/{key}/{doc.revision}"

@@ -196,23 +196,45 @@ The Gemini smoke check uses a mock by default. Browser checks use the existing
 For Phase 2.1 public RAG evidence coverage, citation normalization, opt-in context expansion and offline evaluation commands, see [RAG reliability handoff](evaluation/RAG_RELIABILITY.md).
 
 
+### English questions on text PDFs
+
+The default grounded Gemini prompt asks for English answers to English
+questions and Thai answers to Thai questions. Quotes remain in the original
+language. A `no_evidence` response keeps the answer and evidence empty.
+The chat displays an abstention in the question language. For the English
+UI wording, AskSarn looks for Latin letters without Thai consonants. Mixed
+scripts and cross-language retrieval are best effort. Scans are outside this
+scope. Existing retrieval thresholds and experimental settings are unchanged.
+
+Run `python -B -m pytest tests/test_english_qa.py` and
+`python -B -m scripts.check_browser_upload` for offline checks. The two-page
+native PDF has similar access requests with different times and owners.
+The Gemini candidate ranking finds the relevant page first for both supported
+questions. The separate thresholded `/search` misses the lab cutoff paraphrase.
+Retrieval also returns candidates for an unsupported fee question. The mocked
+provider exercises the abstention path. These checks do not measure live
+model accuracy.
+
 ### Document discovery
 
-Generic Thai requests such as “ทำไรได้บ้าง”, “ถามอะไรได้บ้าง”, and
-“เอกสารนี้เกี่ยวกับอะไร” work for any indexed, selected PDF. Normal
+Generic requests include “ถามอะไรได้บ้าง”, “เอกสารนี้เกี่ยวกับอะไร”,
+“What can I ask about this document?” and “Suggest questions”. Uploads
+with Latin letters and no Thai consonants in the sampled pages default
+to an English suggestions button. Normal
 content-specific questions retain their usual search or answer path.
 
 The checked-in `discovery_cache.json` supplies revision-bound questions where
 available. Startup checks the original quotations and page numbers. On a miss,
 or when an overview is requested from a questions-only cache, enabled Gemini
 analyzes at most three evenly spaced readable pages (4,000 characters per page).
-It returns a Thai overview, topics and example questions. Every citation must
+It requests an overview, topics and example questions in the language of the help request. Every citation must
 match its submitted page using the same grounding check as Gemini answers.
 Failed or unverified responses are not cached. The overview describes sampled
 content; it may omit topics from other pages.
 
-Validated generated results are cached in memory with the indexed document
-revision. Upload caches belong to the owning document/session and expire with
+One verified generated result is retained per indexed revision. It is reused
+only for the matching help language. A successful language switch replaces
+the previous generated result. The shipped Thai cache stays separate. Upload caches belong to the owning document/session and expire with
 it. Public settings and limits apply, and uploads require explicit cloud
 consent. Opening the document list does not call Gemini. When cloud generation
 is unavailable, existing verified questions remain usable.

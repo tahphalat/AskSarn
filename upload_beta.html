@@ -106,14 +106,16 @@ el('remove').onclick = () => run(async () => {
 el('ask').onsubmit = event => { event.preventDefault(); run(async () => {
   if (!doc || (!doc.cloud_consent && !el('consent').checked)) return;
   state('กำลังถาม Gemini…');
+  const question = el('question').value;
   const result = await api('/ask/' + doc.id, {method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({revision:doc.revision, question:el('question').value,
+    body:JSON.stringify({revision:doc.revision, question,
       ...(!doc.cloud_consent && {cloud_consent:true})})});
   doc.cloud_consent = true;
   showConsent();
   const output = el('output'); output.replaceChildren();
   const answer = document.createElement('p');
-  answer.textContent = result.status === 'answered' ? result.answer : 'ไม่พบหลักฐานเพียงพอ';
+  answer.textContent = result.status === 'answered' ? result.answer :
+    /[A-Za-z]/.test(question) && !/[ก-ฮ]/.test(question) ? 'I couldn’t find enough evidence to answer that.' : 'ไม่พบหลักฐานเพียงพอ';
   output.append(answer);
   for (const evidence of result.evidence) {
     const p = document.createElement('p');
