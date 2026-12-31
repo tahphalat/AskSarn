@@ -149,6 +149,18 @@
     .pdf-viewer .upload-dialog-body { padding: 12px; }
     .pdf-viewer form, .pdf-viewer form label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pdf-viewer input { width: 5em; }
+    .pdf-viewer.reviewing { max-width: min(1250px, 96vw); }
+    .ocr-panel { display:grid; gap:12px; min-width:0; }
+    .ocr-panel label { display:block; margin:8px 0; }
+    .ocr-panel input { width:auto; }
+    .ocr-panel textarea { width:100%; resize:vertical; font:inherit; padding:8px; }
+    .ocr-panel [data-pages] { display:flex; gap:12px; flex-wrap:wrap; }
+    .ocr-panel button { margin-top:10px; }
+    #source-note { font-size:12px; color:var(--muted); white-space:normal; overflow-wrap:anywhere; max-height:4em; overflow:auto; }
+    @media (min-width:850px) {
+      .reviewing .upload-dialog-body:has([data-edit]:not([hidden])) { grid-template-columns:minmax(300px, 2fr) 3fr; }
+      .reviewing .upload-dialog-body [role=status] { grid-column:1/-1; }
+    }
     .pdf-viewer .pdf-page { position: relative; }
     .pdf-viewer .pdf-page:not([data-rendered])::after { content: ""; position: absolute; inset: 0; background: var(--card); }
     .pdf-viewer iframe { display: block; width: 100%; height: 68dvh; border: 0; }
@@ -821,6 +833,7 @@
         <div class="chat-header">
           <div class="chat-header-copy">
             <strong id="chat-document">กำลังโหลดเอกสาร</strong>
+            <span id="source-note" hidden></span>
             <span class="chat-pending" id="chat-pending" role="status"></span>
           </div>
           <a class="pdf-link" id="chat-pdf-link" href="#" target="_blank" rel="noopener noreferrer">
@@ -940,6 +953,30 @@
       <button class="upload-primary" type="button" id="gemini-consent-confirm">ยินยอมและดำเนินการต่อ</button>
     </div>
   </dialog>
+  <template id="ocr-review">
+    <section class="ocr-panel">
+      <p class="upload-notice" data-summary></p>
+      <div data-select>
+        <p>เลือกหน้าสแกนภาษาไทยที่ต้องการอ่านในเครื่อง สูงสุด 5 หน้า (ดาวน์โหลดตัวอ่านประมาณ 4 MiB) หน้าที่ไม่เลือกจะถูกข้าม</p>
+        <a href="/upload-beta/ocr-local/licenses.txt" target="_blank" rel="noopener noreferrer">สัญญาอนุญาต Tesseract และโมเดลภาษาไทย</a>
+        <div data-pages></div>
+        <button type="button" class="upload-primary" data-start disabled>อ่านหน้าที่เลือก</button>
+        <button type="button" class="upload-secondary" data-skip-all>ใช้เฉพาะข้อความเดิม</button>
+      </div>
+      <div data-edit hidden>
+        <label>เทียบกับภาพต้นฉบับและแก้ไขข้อความ โดยเฉพาะตัวเลข วันที่ และหน่วย
+          <textarea data-text maxlength="100000" rows="10" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <label><input data-confirm type="checkbox"> ตรวจข้อความกับภาพหน้านี้แล้ว</label>
+        <button class="upload-primary" type="button" data-accept disabled>ใช้ข้อความที่ตรวจแล้ว</button>
+        <button class="upload-secondary" type="button" data-skip>ข้ามหน้านี้</button>
+      </div>
+      <div data-finish hidden>
+        <p>หน้าที่ข้ามหรืออ่านไม่ได้จะไม่ถูกใช้ตอบคำถาม ระบบตรวจคำอ้างอิงกับข้อความที่ส่ง ไม่ได้ตรวจความถูกต้องกับภาพต้นฉบับ</p>
+        <button class="upload-primary" type="button" data-submit>ส่งชื่อไฟล์และข้อความที่เลือก</button>
+      </div>
+    </section>
+  </template>
   <template id="local-pdf-viewer">
     <dialog class="upload-dialog pdf-viewer" aria-labelledby="local-pdf-title">
       <div class="upload-dialog-header">
@@ -999,7 +1036,7 @@
       });
       return accepted && uploadDoc === doc;
     }
-    let browserPDF, inviteRequired = true, viewer, extracting;
+    let browserPDF, browserOCR = false, inviteRequired = true, viewer, extracting;
     const invite = document.getElementById("invite-form");
     const inviteCode = document.getElementById("invite-code");
     let uploadDoc = null, uploadSession = false, uploadBusy = false, uploadEpoch = 0;
@@ -1150,7 +1187,7 @@
       clearUpload();
       viewer = local;
       uploadDoc = {id, uploaded: true, key: doc.id, revision: doc.revision, name: doc.name,
-        page_count: doc.pages, url: doc.download, consent: doc.cloud_consent === true,
+        page_count: doc.pages, sources: doc.sources || "", url: doc.download, consent: doc.cloud_consent === true,
         consentRecorded: doc.cloud_consent === true, suggestions: [], discovery: doc.suggestions || []};
       DOC_INFO[id] = uploadDoc;
       documentRoutes[id] = doc.download;
@@ -1245,14 +1282,14 @@
         updateUploadSubmit();
         setUploadStatus("กำลังอ่านข้อความในเครื่อง…");
         try {
-          const pages = await job.extract();
+          const snapshot = await job.extract(browserOCR);
           checkUploadExpiry();
           if (job !== extracting || epoch !== uploadEpoch || !uploadDialog.open) return;
           extracting = null;
           updateUploadSubmit();
           setUploadStatus("กำลังส่งข้อความ…");
           const accepted = await uploadAPI("/document", {method:"POST",
-            headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:file.name, pages})});
+            headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:file.name, ...snapshot})});
           job.bind(accepted);
           const {document: doc} = await uploadAPI("/document");
           if (doc?.id !== accepted.id || doc.revision !== accepted.revision) throw Error("เอกสารเปลี่ยนแล้ว");
@@ -1356,7 +1393,24 @@
       };
     }
 
+    function citationLabel(doc, page) {
+      return "หน้า " + page + (doc?.sources?.[page-1] === "O" ? " · OCR" : "");
+    }
+
     function updatePdfLinks() {
+      const sources = DOC_INFO[currentDoc]?.sources;
+      const note = document.getElementById("source-note");
+      note.hidden = !sources;
+      note.textContent = "";
+      if (sources) {
+        const parts = [];
+        if (sources.includes("O")) parts.push("อ้างอิงจากข้อความ OCR ที่ตรวจแล้ว โปรดเทียบกับภาพต้นฉบับ");
+        for (const [code,label] of [["S","ข้าม"],["F","อ่านไม่ได้"],["B","ว่าง"]]) {
+          const nums = [...sources].flatMap((s,i) => s === code ? [i+1] : []);
+          if (nums.length) parts.push(label + " หน้า " + nums.join(", "));
+        }
+        note.textContent = parts.join(" · ");
+      }
       const url = pdfUrl(currentDoc);
       const href = url ? url + "#page=1" : "#";
       chatPdfLink.href = href;
@@ -1459,7 +1513,7 @@
         if (item.url) link.href = item.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "หน้า " + item.page;
+        link.textContent = citationLabel(doc, item.page);
         link.title = item.quote;
         localLink(link, doc, item.page);
         row.append(button, link);
@@ -1716,7 +1770,7 @@
       docName.textContent = DOC_INFO[result.document_id]?.name || result.filename;
       const badge = document.createElement("span");
       badge.className = "page-badge";
-      badge.append(document.createTextNode("หน้า " + result.page));
+      badge.append(document.createTextNode(citationLabel(DOC_INFO[result.document_id], result.page)));
       badge.append(makeIcon(["M7 17 17 7", "M7 7h10v10"]));
       localLink(link, DOC_INFO[result.document_id], result.page);
       link.append(icon, docName, badge);
@@ -1750,7 +1804,7 @@
         const item = document.createElement("figure");
         item.className = "source-excerpt";
         const caption = document.createElement("figcaption");
-        caption.textContent = (DOC_INFO[result.document_id]?.name || result.filename) + " · หน้า " + result.page;
+        caption.textContent = (DOC_INFO[result.document_id]?.name || result.filename) + " · " + citationLabel(DOC_INFO[result.document_id], result.page);
         const quote = document.createElement("blockquote");
         quote.textContent = result.excerpt;
         item.append(caption, quote);
@@ -1969,12 +2023,15 @@
         publicGemini = config.public_gemini === true;
         if (config.upload_beta) {
           browserPDF = config.browser_pdf;
+          browserOCR = browserPDF && config.browser_ocr === true;
           inviteRequired = config.upload_require_invite !== false;
           updateUploadUI();
           if (browserPDF) {
             document.getElementById("upload-notice").textContent =
-              "เมื่อกดส่ง จะส่งชื่อไฟล์และข้อความทุกหน้า (ไม่เกิน 500,000 ตัวอักษร) ไปยัง AskSarn เก็บชั่วคราวจนไม่มีการใช้งาน 15 นาที PDF อยู่ในแท็บนี้เท่านั้น การอ้างอิงตรวจจากข้อความที่เบราว์เซอร์อ่านได้ ไม่ได้ตรวจต้นฉบับบนเซิร์ฟเวอร์";
+              "เมื่อกดส่ง จะส่งชื่อไฟล์และข้อความที่อ่านได้ (ไม่เกิน 500,000 ตัวอักษร) ไปยัง AskSarn เก็บชั่วคราวจนไม่มีการใช้งาน 15 นาที PDF อยู่ในแท็บนี้เท่านั้น การอ้างอิงตรวจจากข้อความที่เบราว์เซอร์อ่านได้ ไม่ได้ตรวจต้นฉบับบนเซิร์ฟเวอร์";
             uploadSubmit.textContent = "ส่งข้อความ";
+            if (browserOCR) document.getElementById("upload-notice").textContent +=
+              " หน้าที่มีข้อความจะใช้เฉพาะชั้นข้อความ ภาพในหน้านั้นอาจมีข้อมูลเพิ่มเติม สำหรับหน้าสแกนที่ไม่มีข้อความ คุณเลือกอ่าน OCR และตรวจแก้ก่อนส่งได้";
           }
           try { const data = await uploadAPI("/document"); installUpload(data.document); }
           catch { updateUploadUI(); }

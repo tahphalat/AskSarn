@@ -1,0 +1,2 @@
+fixtures/ocr-dev/*.pdf binary
+ocr-local/vendor/* -text

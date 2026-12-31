@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 import gemini
 import discovery
+import ocr_assets
 import private_upload as private
 import public_gemini
 
@@ -90,6 +91,10 @@ def enabled():
 
 def hosted():
     return bool(os.getenv("RENDER")) or os.getenv("ASKSARN_UPLOAD_HOSTED") == "1"
+
+
+def ocr_enabled():
+    return enabled() and hosted() and os.getenv("ASKSARN_BROWSER_OCR") == "1"
 
 
 def invite_required():
@@ -174,15 +179,16 @@ def readable(text):
 def snapshot_bytes(doc):
     # Count both representations, including wide Python strings. Allow space
     # for discovery's 11 claims of <=300 chars and <=4000-char source slices.
-    return (sys.getsizeof(doc.data) + sys.getsizeof(doc.filename)
+    return (sys.getsizeof(doc.page_sources) + sys.getsizeof(doc.data) + sys.getsizeof(doc.filename)
             + sum(sys.getsizeof(record.page.text) for record in doc.records)
             + sum(map(sys.getsizeof, doc.warnings)) + 192 * 1024)
 
 
 def check_json_shape(data):
     # Reject excessive containers and members BEFORE json.loads builds them.
-    # The only valid shape has one object, one array and at most 50 commas.
+    # One object, one array, and one optional scalar provenance field.
     # Skip escapes and quoted punctuation. The JSON decoder validates syntax.
+    comma_limit = 51 if ocr_enabled() else 50
     quoted = False
     containers = commas = 0
     for token in re.finditer(rb'\\.|["{\[,]', data):
@@ -194,7 +200,7 @@ def check_json_shape(data):
                 commas += 1
             else:
                 containers += 1
-            if containers > 2 or commas > 50:
+            if containers > 2 or commas > comma_limit:
                 raise HTTPException(422, "ข้อมูลเอกสารไม่ถูกต้อง")
 
 
@@ -204,7 +210,10 @@ def text_document(data):
 
     check_json_shape(data)
     payload = strict_json(data)
-    if not isinstance(payload, dict) or payload.keys() != {"name", "pages"}:
+    keys = {"name", "pages"}
+    if ocr_enabled() and isinstance(payload, dict) and "sources" in payload:
+        keys.add("sources")
+    if not isinstance(payload, dict) or payload.keys() != keys:
         raise HTTPException(422, "ข้อมูลเอกสารไม่ถูกต้อง")
     name, pages = payload["name"], payload["pages"]
     if (not isinstance(name, str) or not 5 <= len(name) <= 160 or name != name.strip()
@@ -217,6 +226,16 @@ def text_document(data):
             or sum(map(len, pages)) > 500_000 or not all(map(readable, pages))
             or not any(c.isalnum() for text in pages for c in text)):
         raise HTTPException(422, "ไม่พบข้อความที่อ่านได้หรือเกินขีดจำกัด")
+    # Page provenance is a browser declaration, never proof of transcription.
+    if "sources" in payload:
+        sources = payload["sources"]
+        if (not isinstance(sources, str) or len(sources) != len(pages)
+                or set(sources) - set("NOBSF") or sources.count("O") + sources.count("F") > 5
+                or any((not text.strip() if kind in "NO" else text != "")
+                       for kind, text in zip(sources, pages))
+                or any(kind == "O" and (len(text) > 100000 or not any(c.isalnum() for c in text))
+                       for kind, text in zip(sources, pages))):
+            raise HTTPException(422, "ข้อมูลแหล่งที่มาของหน้าไม่ถูกต้อง")
     # Bound pathological combining sequences before downstream normalization.
     for text in pages:
         marks = 0
@@ -225,7 +244,17 @@ def text_document(data):
             if marks > 64:
                 raise HTTPException(422, "ข้อความไม่ถูกต้อง")
     snapshot = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    return index(name, snapshot, [Page(i, t) for i, t in enumerate(pages, 1)])
+    doc = index(name, snapshot, [Page(i, t) for i, t in enumerate(pages, 1)])
+    doc.page_sources = payload.get("sources", "")
+    return doc
+
+
+@router.get("/ocr-local/{asset}")
+async def ocr_asset(asset: str, request: Request):
+    boundary(request)
+    if not ocr_enabled():
+        raise HTTPException(404)
+    return ocr_assets.asset(asset)
 
 
 @router.get("/pdf-local/{asset}")
@@ -308,6 +337,7 @@ async def metadata(request: Request):
     return {"document": {"id": key, "name": doc.filename, "revision": doc.revision,
                          "pages": doc.page_count, "size": len(doc.data),
                          "cloud_consent": session.cloud_consent,
+                         **({"sources": doc.page_sources} if doc.page_sources else {}),
                          **({} if hosted() else {"download": f"/upload-beta/files/{key}/{doc.revision}"}),
                          "suggestions": discovery_result(doc, key, doc.discovery)["suggestions"] if doc.discovery else []},
             "expires_in": TTL}
@@ -469,9 +499,14 @@ async def ask(key: str, request: Request):
         url = f"/upload-beta/files/{key}/{doc.revision}"
         return {"status": result["status"], "answer": result["answer"],
                 "evidence": [{"page": e["page_number"], "quote": e["quote"],
+                              **source_info(doc, e["page_number"]),
                               **({} if hosted() else {"download": url})} for e in result["evidence"]]}
     finally:
         store.requests -= 1
+
+
+def source_info(doc, page):
+    return {"source": doc.page_sources[page-1]} if doc.page_sources else {}
 
 
 def discovery_result(doc, key, proposal):
@@ -481,6 +516,8 @@ def discovery_result(doc, key, proposal):
     if hosted():
         for item in result["suggestions"]:
             item.pop("url", None)
+            item.update(source_info(doc, item["page"]))
         for item in result["evidence"]:
             item.pop("download")
+            item.update(source_info(doc, item["page"]))
     return result
