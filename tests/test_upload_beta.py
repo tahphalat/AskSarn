@@ -359,6 +359,56 @@ def test_hosted_lifecycle(hosted):
     assert hosted.get(path).status_code == 401
 
 
+def test_hosted_discovery_unavailable(hosted, monkeypatch):
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    transport = Mock(return_value=(503, b"{}"))
+    monkeypatch.setattr(gemini, "post", transport)
+    doc = hosted.post(BASE + "/document", json=SNAPSHOT).json()
+    query = dict(question="ถามอะไรได้บ้าง?", revision=doc["revision"], cloud_consent=True)
+    failure = hosted.post(BASE + "/ask/" + doc["id"], json=query)
+    assert failure.status_code == 503 and "คำถามแนะนำ" in failure.json()["detail"]
+    assert hosted.get(BASE + "/document").json()["document"]["suggestions"] == []
+
+
+def test_hosted_discovery_partial_retry_and_limits(hosted, monkeypatch):
+    from scripts.check_browser_upload import provider
+
+    monkeypatch.setenv("ASKSARN_ALLOW_CLOUD", "1")
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-placeholder")
+    monkeypatch.setenv("GEMINI_MODEL", gemini.DEFAULT)
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI_RPM", "2")
+
+    def reject_first(body, **kwargs):
+        if mocked.call_count == 1:
+            return 200, b"{}"
+        return provider(body, **kwargs)
+
+    mocked = Mock(side_effect=reject_first)
+    monkeypatch.setattr(gemini, "post", mocked)
+    path = BASE + "/document"
+    accepted = hosted.post(path, json=SNAPSHOT).json()
+    ask = BASE + "/ask/" + accepted["id"]
+    query = dict(question="ถามอะไรได้บ้าง?", revision=accepted["revision"])
+    partial = hosted.post(ask, json=dict(query, cloud_consent=True)).json()
+    assert partial["status"] == "answered" and partial["answer"]
+    assert partial["evidence"][0]["page"] == 3
+    assert partial["discovery_status"] == "partial" and partial["suggestions"] == []
+    assert hosted.get(path).json()["document"]["suggestions"] == []
+    assert hosted.post(ask, json=query).status_code == 429
+    assert mocked.call_count == 2
+
+    monkeypatch.setenv("ASKSARN_PUBLIC_GEMINI_RPM", "3")
+    retry = hosted.post(ask, json=query).json()
+    assert retry["mode"] == "discovery" and retry["suggestions"][0]["page"] == 3
+    assert hosted.get(path).json()["document"]["suggestions"] == retry["suggestions"]
+    assert hosted.post(ask, json=query).json() == retry
+    assert mocked.call_count == 3
+
+
 def test_consent_is_bound_to_current_document_and_session(hosted, monkeypatch):
     from scripts.check_browser_upload import provider
 

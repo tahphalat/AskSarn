@@ -462,12 +462,14 @@ async def ask(key: str, request: Request):
         require_current()
         if is_discovery and proposal is not None:
             return discovery_result(doc, key, proposal)
+        if is_discovery and result["status"] != "answered":
+            raise HTTPException(503, "ยังสร้างคำถามแนะนำที่ตรวจสอบหลักฐานได้ไม่สำเร็จ กรุณาลองอีกครั้ง")
         if result["status"] == "error":
             raise HTTPException(503, "Gemini ไม่พร้อมใช้งานชั่วคราว")
-        if is_discovery and result["status"] != "answered":
-            raise HTTPException(503, "Gemini ยังสร้างคำถามแนะนำที่ตรวจสอบหลักฐานได้ไม่สำเร็จ กรุณาลองอีกครั้ง")
         url = f"/upload-beta/files/{key}/{doc.revision}"
         return {"status": result["status"], "answer": result["answer"],
+                # Fallback prose has evidence, but no individually verified questions.
+                **({"discovery_status": "partial", "suggestions": []} if is_discovery else {}),
                 "evidence": [{"page": e["page_number"], "quote": e["quote"],
                               **({} if hosted() else {"download": url})} for e in result["evidence"]]}
     finally:

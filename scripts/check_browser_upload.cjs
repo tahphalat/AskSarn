@@ -146,6 +146,22 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     assert.equal(asks().length, 1);
     await click("[data-discover-upload]");
     await click("#gemini-consent-confirm");
+    const retryCount = requireInvite ? 0 : 1;
+    if (!requireInvite) {
+      const notice = page.locator(".status-card[role=status]:has(.retry-btn)");
+      await notice.waitFor();
+      assert.match(await notice.innerText(), /คำถามแนะนำ/);
+      assert.match(await page.innerText(".answer-text"), /ราเม็งโชยุ/);
+      assert.match(await page.innerText(".source-link:visible"), /หน้า 3/);
+      assert.equal(await page.locator(".discovery-item").count(), 0);
+      assert.equal(asks().length, 2);
+      await page.fill("#question", "ร่างคำถาม");
+      await notice.locator("button").click();
+      await notice.waitFor({state:"detached"});
+      assert.equal(await page.inputValue("#question"), "ร่างคำถาม");
+    }
+    await page.locator(".discovery-item").waitFor();
+    assert.match(await page.innerText(".discovery-item"), /ทำราเม็งโชยุอย่างไร/);
     await click(".source-link:visible");
     await rendered(3);
     assert(!(await navigation.isVisible()));
@@ -156,7 +172,7 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     await page.locator(".source-link").nth(1).waitFor();
     assert.match(await page.locator(".source-link").nth(1).innerText(), /หน้า 3/);
     assert(!(await page.locator("#gemini-consent-dialog").isVisible()));
-    assert.equal(asks().length, 3);
+    assert.equal(asks().length, 3 + retryCount);
     assert.equal(asks()[1].postDataJSON().cloud_consent, true);
     assert(!("cloud_consent" in asks()[2].postDataJSON()));
     const responses = await page.locator(".source-excerpts").allTextContents();
@@ -169,8 +185,8 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     await page.fill("#question", "ถามอะไรได้บ้าง?");
     await click("#send-btn");
     await page.locator(".source-excerpts").first().waitFor({state:"attached"});
-    assert.equal(asks().length, 4);
-    assert(!("cloud_consent" in asks()[3].postDataJSON()));
+    assert.equal(asks().length, 4 + retryCount);
+    assert(asks().slice(2).every(r => !("cloud_consent" in r.postDataJSON())));
     await click("[data-upload-delete]:visible");
     await checkTypography("#delete-upload-title");
     await click("#delete-upload-confirm");
@@ -185,7 +201,7 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     await click("[data-discover-upload]");
     await page.locator("#gemini-consent-dialog").waitFor();
     await click("#gemini-consent-cancel");
-    assert.equal(asks().length, 4);
+    assert.equal(asks().length, 4 + retryCount);
     if (requireInvite) await page.setViewportSize({width:1280, height:720});
     await click("[data-upload-delete]:visible");
     await click("#delete-upload-confirm");
@@ -204,7 +220,31 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     await click("[data-discover-upload]");
     await page.locator("#gemini-consent-dialog").waitFor();
     await click("#gemini-consent-cancel");
-    assert.equal(asks().length, 4);
+    assert.equal(asks().length, 4 + retryCount);
+    // Hold a partial response until a replacement with identical bytes is active.
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route("**/upload-beta/ask/*", async route => {
+      await held;
+      await route.fulfill({json:{status:"answered", discovery_status:"partial",
+        suggestions:[], answer:"stale partial answer", evidence:[]}});
+    }, {times:1});
+    const pending = page.waitForRequest(r => r.url().includes("/ask/"));
+    await click("[data-discover-upload]");
+    await click("#gemini-consent-confirm");
+    await pending;
+    await click("[data-upload-delete]:visible");
+    await click("#delete-upload-confirm");
+    await page.locator("iframe").waitFor({state:"detached"});
+    await click("[data-upload-open]:visible");
+    await submit();
+    await page.locator("#upload-dialog").waitFor({state:"hidden"});
+    release();
+    await page.locator("[data-discover-upload]:enabled").waitFor();
+    assert.equal(await page.locator(".turn, .discovery-item").count(), 0);
+    await click("[data-discover-upload]");
+    await click("#gemini-consent-cancel");
+    assert.equal(asks().length, 5 + retryCount);
     for (const r of requests) {
       if (fontRequest(r)) continue;
       assert(r.url().startsWith(origin + "/") || r.url().startsWith("blob:null/"), r.url());
