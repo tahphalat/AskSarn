@@ -96,6 +96,16 @@ def run_mode(root, require_invite):
                 subprocess.run(["node", "scripts/check_browser_upload.cjs", origin, mode, *files], check=True, timeout=120)
                 assert calls.call_count == (2 if require_invite else 4)
                 print(f"PASS {mode}: {calls.call_count} provider calls, all mocked and text-only", flush=True)
+                if require_invite:
+                    from tests.english_fixture import english_pdf, english_provider
+
+                    lab = Path(root) / "lab.pdf"
+                    lab.write_bytes(english_pdf())
+                    calls.reset_mock()
+                    calls.side_effect = english_provider
+                    subprocess.run(["node", "scripts/check_browser_english.cjs", origin, str(lab)],
+                                   check=True, timeout=90)
+                    assert calls.call_count == 4
             finally:
                 server.should_exit = True
                 thread.join(5)

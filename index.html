@@ -1150,7 +1150,7 @@
       clearUpload();
       viewer = local;
       uploadDoc = {id, uploaded: true, key: doc.id, revision: doc.revision, name: doc.name,
-        page_count: doc.pages, url: doc.download, consent: doc.cloud_consent === true,
+        page_count: doc.pages, englishHelp: doc.english_help === true, url: doc.download, consent: doc.cloud_consent === true,
         consentRecorded: doc.cloud_consent === true, suggestions: [], discovery: doc.suggestions || []};
       DOC_INFO[id] = uploadDoc;
       documentRoutes[id] = doc.download;
@@ -1432,11 +1432,11 @@
         discover.type = "button";
         discover.className = "suggestion-chip";
         discover.dataset.discoverUpload = "";
-        discover.textContent = "ค้นหาคำถามแนะนำจาก PDF";
+        discover.textContent = doc.englishHelp ? "Suggest questions about this PDF" : "ค้นหาคำถามแนะนำจาก PDF";
         discover.disabled = activeRequests > 0;
         discover.onclick = () => {
           if (activeRequests > 0 || DOC_INFO[currentDoc] !== doc) return;
-          submitQuestion("ถามอะไรได้บ้าง?", { preserveDraft: true });
+          submitQuestion(doc.englishHelp ? "What can I ask about this PDF?" : "ถามอะไรได้บ้าง?", { preserveDraft: true });
         };
         suggestionList.replaceChildren(discover);
         return;
@@ -1596,7 +1596,7 @@
       responseEl.replaceChildren(card);
     }
 
-    function renderInsufficient(responseEl, warnings) {
+    function renderInsufficient(responseEl, warnings, english) {
       const card = document.createElement("div");
       card.className = "status-card insufficient";
       card.setAttribute("role", "status");
@@ -1611,7 +1611,8 @@
       const copy = document.createElement("div");
       copy.className = "status-copy";
       const heading = document.createElement("strong");
-      heading.textContent = "ไม่พบคำตอบในเอกสารที่เลือก";
+      heading.textContent = english ? "I couldn’t find enough evidence in the selected document to answer that."
+                                    : "ไม่พบคำตอบในเอกสารที่เลือก";
       copy.append(heading);
       card.append(icon, copy);
       responseEl.replaceChildren(card);
@@ -1824,10 +1825,14 @@
       return response.json();
     }
 
-    function renderDiscovery(responseEl, result) {
+    function renderDiscovery(responseEl, result, scope, english) {
       if (result.status !== "answered") {
-        renderInsufficient(responseEl, []);
+        renderInsufficient(responseEl, [], english);
         return "no_evidence";
+      }
+      if (result.suggestions?.length) {
+        DOC_INFO[scope].discovery = result.suggestions;
+        if (currentDoc === scope) renderSuggestions();
       }
       renderAnswer(responseEl, result.answer, result.evidence, [], "discovery");
       scrollToResponse(responseEl);
@@ -1837,6 +1842,7 @@
     async function runQuery(question, conversation, responseEl) {
       if (activeRequests > 0 || !DOC_INFO[conversation.scope]) return;
       const scope = conversation.scope;
+      const english = /[A-Za-z]/.test(question) && !/[ก-ฮ]/.test(question);
       const uploaded = DOC_INFO[scope]?.uploaded ? DOC_INFO[scope] : null;
       beginRequest(conversation);
       try {
@@ -1866,12 +1872,10 @@
             excerpt: item.quote, pdf: item.download
           }));
           if (result.mode === "discovery") {
-            uploaded.discovery = result.suggestions || [];
-            if (currentDoc === scope) renderSuggestions();
-            return renderDiscovery(responseEl, result);
+            return renderDiscovery(responseEl, result, scope, english);
           }
           if (result.status !== "answered") {
-            renderInsufficient(responseEl, []);
+            renderInsufficient(responseEl, [], english);
             return "no_evidence";
           }
           renderAnswer(responseEl, result.answer, result.evidence, [], "gemini");
@@ -1879,11 +1883,12 @@
             const notice = document.createElement("div");
             notice.className = "status-card";
             notice.setAttribute("role", "status");
-            notice.textContent = "มีคำตอบพร้อมหลักฐาน แต่ยังสร้างปุ่มคำถามแนะนำที่ตรวจสอบได้ไม่สำเร็จ";
+            notice.textContent = english ? "The answer has citations, but verified question suggestions are unavailable."
+                                         : "มีคำตอบพร้อมหลักฐาน แต่ยังสร้างปุ่มคำถามแนะนำที่ตรวจสอบได้ไม่สำเร็จ";
             const retry = document.createElement("button");
             retry.type = "button";
             retry.className = "retry-btn";
-            retry.textContent = "ลองสร้างอีกครั้ง";
+            retry.textContent = english ? "Try again" : "ลองสร้างอีกครั้ง";
             retry.onclick = () => {
               if (uploadDoc === uploaded && currentConversation === conversation)
                 runQuery(question, conversation, responseEl);
@@ -1896,13 +1901,13 @@
         }
         if (publicGemini) {
           const answer = await postJSON("/ask", { question, scope });
-          if (answer.mode === "discovery") return renderDiscovery(responseEl, answer);
+          if (answer.mode === "discovery") return renderDiscovery(responseEl, answer, scope, english);
           if (answer.mode !== "gemini") {
             renderError(responseEl, () => window.location.reload(), "โหมด AI เปลี่ยนสถานะ กรุณาโหลดหน้าใหม่");
             return "error";
           }
           if (answer.status !== "answered" || !(answer.answer || answer.quote)) {
-            renderInsufficient(responseEl, answer.warnings || []);
+            renderInsufficient(responseEl, answer.warnings || [], english);
             return "no_evidence";
           }
           renderAnswer(responseEl, answer.answer || answer.quote, answer.evidence || [], [], "gemini");
@@ -1911,16 +1916,16 @@
         }
 
         const search = await postJSON("/search", { question, scope });
-        if (search.mode === "discovery") return renderDiscovery(responseEl, search);
+        if (search.mode === "discovery") return renderDiscovery(responseEl, search, scope, english);
         if (!search.results || search.results.length === 0) {
-          renderInsufficient(responseEl, search.warnings);
+          renderInsufficient(responseEl, search.warnings, english);
           return "no_evidence";
         }
 
         if (scope === "travel") {
           const answer = await postJSON("/ask", { question });
           if (answer.status !== "answered" || !answer.quote) {
-            renderInsufficient(responseEl, search.warnings);
+            renderInsufficient(responseEl, search.warnings, english);
             return "no_evidence";
           }
           renderAnswer(responseEl, answer.quote, search.results, search.warnings, "rules");

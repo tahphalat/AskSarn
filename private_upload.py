@@ -178,7 +178,8 @@ async def ask(key: str, request: Request):
     doc = owned(request, key)
     if discovery.matches(question):
         consent = payload.get("cloud_consent")
-        proposal = await run_in_threadpool(discovery.get, doc, public=False, consent=consent)
+        proposal = await run_in_threadpool(discovery.get, doc, public=False, consent=consent,
+                                           english=discovery.english_help(question))
         if owned(request, key) is not doc:
             raise HTTPException(404)
         result = discovery.response(doc, key, proposal, prefix="/private/files")
