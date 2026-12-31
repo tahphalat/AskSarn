@@ -112,11 +112,12 @@ def discovery_answer(question, scope, request):
     if scope not in request.app.state.docs or not discovery.matches(question):
         return None
     doc = request.app.state.docs[scope]
-    legacy = request.app.state.discovery[scope]
-    proposal = doc.discovery
+    english = discovery.english_help(question)
+    legacy = [] if english else request.app.state.discovery[scope]
+    proposal = discovery.cached(doc, english)
     if (not legacy or discovery.wants_overview(question)) and public_gemini.ready():
         try:
-            proposal = discovery.get(doc, public=True, consent=True,
+            proposal = discovery.get(doc, public=True, consent=True, english=english,
                                      generation=request.app.state.public_limiter.generation(
                                          public_gemini.client_key(request)))
         except public_gemini.LimitError as error:
@@ -320,7 +321,7 @@ def documents(request: Request, response: Response):
          "url": f"/documents/{key}/{doc.revision}",
          "page_count": doc.page_count,
          "pages": doc.page_count,
-         "discovery": discovery.response(doc, key, doc.discovery,
+         "discovery": discovery.response(doc, key, discovery.cached(doc),
                                          legacy=request.app.state.discovery[key])["suggestions"]}
         for key, doc in request.app.state.docs.items()
     ]
