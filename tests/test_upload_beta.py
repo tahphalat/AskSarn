@@ -602,3 +602,60 @@ def test_delete_during_question_blocks_later_transmission(hosted, monkeypatch, d
         assert result.result().status_code == 404
     assert len(calls) == (1 if discovery else 0)
     assert app.app.state.beta.requests == app.app.state.public_limiter.active == 0
+
+
+def test_ocr_disabled_and_isolated_assets(hosted, monkeypatch):
+    import base64
+    import hashlib
+    import ocr_assets
+    base = BASE + "/ocr-local/"
+    monkeypatch.delenv("ASKSARN_BROWSER_OCR", raising=False)
+    assert "browser_ocr" not in hosted.get("/config").json()
+    assert hosted.get(base+"frame.html").status_code == 404
+    assert hosted.post(BASE+"/document", json=dict(SNAPSHOT, sources="NBO")).status_code == 422
+    monkeypatch.setenv("ASKSARN_BROWSER_OCR", "1")
+    assert hosted.get("/config").json()["browser_ocr"] is True
+    pdf = hosted.get(BASE+"/pdf-local/frame.html")
+    assert "wasm-unsafe-eval" not in pdf.headers["content-security-policy"]
+    assert "Apache License" in hosted.get(base+"licenses.txt").text
+    frame = hosted.get(base+"frame.html")
+    csp = frame.headers["content-security-policy"]
+    script = frame.content.split(b"<script>")[1].split(b"</script>")[0]
+    digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
+    assert f"script-src 'sha256-{digest}' 'wasm-unsafe-eval';" in csp
+    assert "sandbox allow-scripts" in csp and "allow-same-origin" not in csp
+    assert "connect-src 'none'" in csp and "worker-src blob:" in csp
+    assert "access-control-allow-origin" not in frame.headers
+    for name, pin in ocr_assets.PINS.items():
+        data = ocr_assets.verified(name)
+        assert hashlib.sha256(data).hexdigest() == pin
+        if name.endswith(".js"):
+            assert hosted.get(base+name).status_code == 404
+        else:
+            assert hosted.get(base+name).content == data
+    for name in ("worker.js", "boot.js", "LICENSE", "vendor"):
+        assert hosted.get(base+name).status_code == 404
+
+
+def test_ocr_schema_and_revision(hosted, monkeypatch):
+    monkeypatch.setenv("ASKSARN_BROWSER_OCR", "1")
+    path = BASE + "/document"
+    for sources in (None, ["N", "B", "O"], "N", "NBX", "NOO", "NBS", "NNN", "NBOO"):
+        assert hosted.post(path, json=dict(SNAPSHOT, sources=sources)).status_code == 422
+    for payload in (dict(SNAPSHOT, pages=["ก"]*6, sources="O"*6),
+                    dict(SNAPSHOT, pages=["ก"]+[""]*5, sources="OFFFFF"),
+                    dict(SNAPSHOT, pages=[" "], sources="O"),
+                    dict(SNAPSHOT, pages=["ก"*100001], sources="O"),
+                    dict(SNAPSHOT, sources="NBO", image="no")):
+        assert hosted.post(path, json=payload).status_code == 422
+    assert hosted.post(path, content=b"x"*(beta.private.LIMIT+1),
+                       headers={"Content-Type":"application/json"}).status_code == 413
+    raw = beta.text_document(json.dumps(SNAPSHOT).encode())
+    doc = hosted.post(path, json=dict(SNAPSHOT, sources="NBO")).json()
+    assert raw.revision != doc["revision"]
+    assert hosted.get(path).json()["document"]["sources"] == "NBO"
+    assert hosted.post(BASE+"/ask/"+doc["id"], json=dict(question="ทำอะไร", revision=raw.revision,
+                                                          cloud_consent=True)).status_code == 404
+    assert hosted.delete(path+"/"+doc["id"]).status_code == 200
+    assert hosted.post(path, json=dict(SNAPSHOT, pages=[""]*49+["ก"], sources="B"*48+"FO")).status_code == 200
+    assert hosted.get(path).json()["document"]["cloud_consent"] is False

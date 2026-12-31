@@ -39,7 +39,7 @@ export function createViewer(file, {onTimeout, checkExpiry}) {
     });
   }
 
-  async function extract() {
+  async function extract(allowOCR = false) {
     const ready = await receive(() => {
       frame.onload = () => {
         frame.onload = null;
@@ -52,12 +52,28 @@ export function createViewer(file, {onTimeout, checkExpiry}) {
     const response = await fetch("/upload-beta/pdf-local/pdf.worker.classic.js", {signal, redirect:"error"});
     if (!response.ok) throw Error("โหลดตัวอ่าน PDF ไม่สำเร็จ");
     const [worker, bytes] = await Promise.all([response.text(), file.arrayBuffer()]);
-    const {pages} = await receive(() => port.postMessage({action:"extract", bytes, worker}, [bytes]));
+    const {pages, candidates} = await receive(() => port.postMessage({action:"extract", bytes, worker, allowOCR}, [bytes]));
     clearTimeout(timer);
     if (!Array.isArray(pages) || !pages.length || pages.length > 50 ||
         pages.some(t => typeof t !== "string") || pages.reduce((n, t) => n + [...t].length, 0) > 500_000)
       throw Error("ข้อมูลหน้า PDF ไม่ถูกต้อง");
-    return pages;
+    if (!allowOCR || !candidates?.length) return {pages};
+    if (!Array.isArray(candidates) || candidates.length > pages.length ||
+        new Set(candidates).size !== candidates.length ||
+        candidates.some(n => !Number.isInteger(n) || pages[n-1] !== ""))
+      throw Error("ข้อมูลหน้า PDF ไม่ถูกต้อง");
+    const loadTimer = setTimeout(dispose, 10000);
+    let review;
+    try {
+      ({review} = await Promise.race([
+        import("/upload-beta/ocr-local/review.mjs"),
+        new Promise((_, reject) => signal.addEventListener("abort",
+          () => reject(Error("หยุดอ่าน PDF แล้ว")), {once:true}))
+      ]));
+    } finally { clearTimeout(loadTimer); }
+    signal.throwIfAborted();
+    const rpc = (message, ports = []) => receive(() => port.postMessage(message, ports));
+    return review({dialog, pages, candidates, rpc, signal, dispose, checkExpiry});
   }
 
   function matches(doc) {

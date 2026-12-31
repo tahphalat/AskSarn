@@ -261,6 +261,12 @@ Upload never invokes a provider.
 Local beta outside hosted mode retains its raw PDF endpoint and downloads.
 See [browser checks](pdf-local/README.md) for offline verification.
 
+The [Thai OCR prototype](ocr-local/README.md) is **off by default** and
+has failed the raw accuracy gates. For a controlled desktop test only,
+`ASKSARN_BROWSER_OCR=1` adds local scan review in hosted beta. A mixed
+snapshot can additionally declare one page-source code per physical page
+in `sources`. PDFs and raster images stay in the tab.
+
 Set `ASKSARN_UPLOAD_REQUIRE_INVITE=0` to open anonymous sessions on the hosted
 HTTPS beta. The invite form is skipped. Only `0`, `1` and an unset value are
 accepted. `0` outside hosted mode and all other values disable beta access.

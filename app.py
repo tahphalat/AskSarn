@@ -288,6 +288,8 @@ def config(response: Response):
     if upload_beta.enabled() and invite is not None:
         result["upload_beta"] = True
         result["browser_pdf"] = upload_beta.hosted()
+        if upload_beta.ocr_enabled():
+            result["browser_ocr"] = True
         result["upload_require_invite"] = invite
     return result
 

@@ -19,6 +19,7 @@ class Document:
     page_count: int
     discovery: object = field(default=None, repr=False, compare=False)
     discovery_lock: object = field(default_factory=Lock, repr=False, compare=False)
+    page_sources: str = ""
 
 
 def load(path: Path) -> Document:
