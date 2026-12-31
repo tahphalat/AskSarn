@@ -1193,11 +1193,16 @@
       uploadDialog.showModal();
       if (uploadSession || !inviteRequired) {
         uploadTask(async () => {
-          if (!uploadSession) {
+          let data;
+          if (uploadSession) {
+            try { data = await uploadAPI("/document"); }
+            catch (error) { if (inviteRequired || error.status !== 401) throw error; }
+          }
+          if (!data) {
             setUploadStatus("กำลังเริ่มเซสชัน…");
             await uploadAPI("/session", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+            data = await uploadAPI("/document");
           }
-          const data = await uploadAPI("/document");
           installUpload(data.document);
           if (uploadDoc) setUploadStatus("มีเอกสารอยู่แล้ว กรุณาลบไฟล์เดิมก่อน");
           else {
@@ -1971,9 +1976,9 @@
               "เมื่อกดส่ง จะส่งชื่อไฟล์และข้อความทุกหน้า (ไม่เกิน 500,000 ตัวอักษร) ไปยัง AskSarn เก็บชั่วคราวจนไม่มีการใช้งาน 15 นาที PDF อยู่ในแท็บนี้เท่านั้น การอ้างอิงตรวจจากข้อความที่เบราว์เซอร์อ่านได้ ไม่ได้ตรวจต้นฉบับบนเซิร์ฟเวอร์";
             uploadSubmit.textContent = "ส่งข้อความ";
           }
-          document.querySelectorAll("[data-upload-open]").forEach(button => button.hidden = false);
           try { const data = await uploadAPI("/document"); installUpload(data.document); }
           catch { updateUploadUI(); }
+          document.querySelectorAll("[data-upload-open]").forEach(button => button.hidden = false);
           if (location.hash === "#upload") {
             history.replaceState(null, "", location.pathname + location.search);
             document.querySelector("[data-upload-open]").click();

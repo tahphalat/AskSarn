@@ -129,7 +129,7 @@ def current(request):
     token = request.cookies.get("asksarn_beta")
     session = store.sessions.get(token)
     if not session or invite != (session.anonymous_address is None):
-        raise HTTPException(401, "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง")
+        raise HTTPException(401, "เซสชันหมดอายุ กรุณาเริ่มเซสชันใหม่")
     session.last = monotonic()
     return store, token, session
 

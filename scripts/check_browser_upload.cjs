@@ -60,7 +60,8 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     }
   }
   async function submit(path = "fixtures/pdf-local-thai-three-page.pdf") {
-    await page.setInputFiles("#upload-file", path);
+    const input = page.locator("#upload-file:enabled");
+    await input.setInputFiles(path);
     await click("#upload-submit");
   }
   try {
@@ -189,6 +190,21 @@ const {chromium} = require(process.env.ASKSARN_PLAYWRIGHT_CORE || "playwright-co
     await click("[data-upload-delete]:visible");
     await click("#delete-upload-confirm");
     await page.locator("iframe").waitFor({state:"detached"});
+    await page.context().clearCookies({name:"asksarn_beta"});
+    await click("[data-upload-open]:visible");
+    if (requireInvite) {
+      await page.fill("#invite-code", "offline-code");
+      await click("#invite-form button");
+    } else {
+      await page.locator("#upload-form").waitFor();
+      assert(!(await page.locator("#invite-form").isVisible()));
+    }
+    await submit();
+    await page.locator("#upload-dialog").waitFor({state:"hidden"});
+    await click("[data-discover-upload]");
+    await page.locator("#gemini-consent-dialog").waitFor();
+    await click("#gemini-consent-cancel");
+    assert.equal(asks().length, 4);
     for (const r of requests) {
       if (fontRequest(r)) continue;
       assert(r.url().startsWith(origin + "/") || r.url().startsWith("blob:null/"), r.url());
