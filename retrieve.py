@@ -1,5 +1,6 @@
 """Rank PDF pages by character-trigram overlap."""
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from math import sqrt
@@ -32,6 +33,66 @@ def read_pdf_records(path: str | Path) -> list[PageRecord]:
 def _trigrams(text: str) -> set[str]:
     compact = "".join(normalize("NFC", text).casefold().split())
     return {compact[index : index + 3] for index in range(len(compact) - 2)}
+
+
+def evidence_ranges(question: str, text: str, limit: int) -> list[tuple[int, int]]:
+    """Return disjoint, half-open slices on one ranked page. Never cut a row."""
+    if len(text) <= limit:
+        return [(0, len(text))]
+    # Group small rows before scoring to bound the work on newline-heavy pages.
+    block_size = min(320, max(64, limit))
+    blocks = []
+    for line in re.finditer(r"[^\r\n]+", text):
+        start, end = line.span()
+        if blocks and end - blocks[-1][0] <= block_size:
+            blocks[-1] = (blocks[-1][0], end)
+        else:
+            blocks.append((start, end))
+
+    query = _trigrams(question)
+    scores = {}
+    for i, (start, end) in enumerate(blocks):
+        if end - start <= limit:
+            common = query & _trigrams(text[start:end])
+            if common:
+                scores[i] = common
+
+    ranges = []
+
+    def include(i):
+        if not 0 <= i < len(blocks):
+            return False
+        merged = []
+        for a, b in sorted([*ranges, blocks[i]]):
+            # Only bridge adjacent rows, retaining their actual separator.
+            if merged and a <= merged[-1][1] + 2 and not text[merged[-1][1]:a].strip():
+                merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+            else:
+                merged.append((a, b))
+        if sum(b - a for a, b in merged) > limit or len(merged) > 4:
+            return False
+        ranges[:] = merged
+        return True
+
+    # Prefer new query terms for multipart questions, then stronger/earlier
+    # matches. Include surrounding rows for labels, conditions and exceptions.
+    covered = set()
+    for _ in range(3):
+        if not scores:
+            break
+        best = max(scores, key=lambda i: (len(scores[i] - covered), len(scores[i])))
+        if not include(best):
+            break
+        covered.update(scores.pop(best))
+        for i in (best - 1, best + 1):
+            if include(i) and i in scores:
+                covered.update(scores.pop(i))
+
+    # Keep as much opening context as fits, without concatenating across gaps.
+    for i in range(len(blocks)):
+        if not include(i):
+            break
+    return ranges
 
 
 def retrieve(

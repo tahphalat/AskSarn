@@ -454,7 +454,7 @@ async def ask(key: str, request: Request):
                                 if english else "จากเอกสารนี้ ช่วยสรุปหัวข้อสำคัญและยกตัวอย่างคำถามที่ตอบได้จากเอกสาร")
                     result = await run_in_threadpool(
                         gemini.ask, fallback,
-                        doc, consent=True, public=True, fallback_pages=True,
+                        doc, consent=True, public=True, fallback_pages=True, allow_windows=False,
                         generation=limiter.generation(generation_key), before_send=require_current)
             else:
                 result = await run_in_threadpool(gemini.ask, question, doc, consent=True, public=True,

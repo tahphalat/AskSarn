@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from retrieve import Evidence, retrieve
+from retrieve import Evidence, evidence_ranges, retrieve
 
 DEFAULT = "gemini-3.5-flash-lite"
 VERSION = "grounded-v2"
@@ -309,14 +309,19 @@ def _page_chunks(text):
     return chunks
 
 
+def _span_text(hit):
+    text = _candidate_text(hit, True)
+    if len(hit.text) > len(text) and hit.text[len(text)] not in "\r\n":
+        # A cut line could omit the end of a condition or split a number.
+        text = text[:max(text.rfind("\r"), text.rfind("\n")) + 1]
+    return text
+
+
 def _span_context(doc, pages):
     scope = sha256(f"{doc.filename}\0{doc.revision}".encode()).hexdigest()[:12]
     candidates, sources, order = [], {}, 0
     for candidate_id, hit in pages.items():
-        text = _candidate_text(hit, True)
-        if len(hit.text) > len(text) and hit.text[len(text)] not in "\r\n":
-            # A cut line could omit the end of a condition or split a number.
-            text = text[:max(text.rfind("\r"), text.rfind("\n")) + 1]
+        text = _span_text(hit)
         if not text.strip():
             continue
         spans = []
@@ -341,9 +346,42 @@ def _request_payload(question, candidates, prompt, *, span_ids=False, scope=None
                 generationConfig=settings(span_ids=span_ids, schema=schema))
 
 
-def payload(question, pages, *, public=False):
+WINDOW_FLAG = "ASKSARN_PUBLIC_GEMINI_EVIDENCE_WINDOWS"
+WINDOW_NOTE = """
+Only partial page excerpts are supplied. Separate candidates can be disjoint
+parts of one page. Never join across gaps or assume a condition, label or unit
+continues across them. If an omitted qualifier is needed, treat that part as
+unsupported. For lists, identify supported items only and explicitly state
+that the excerpts cannot establish completeness. Never infer absence from gaps."""
+
+
+def _window_candidates(question, doc, selected):
+    # Expanded ranks may already have shortened the final page. Recover only
+    # that same physical page, spending exactly its original allowance or less.
+    originals = {r.page.page_number: r.page.text for r in doc.records}
+    if len(originals) != len(doc.records):
+        raise ValueError("duplicate physical page")
+    pieces, offsets = [], []
+    partial = False
+    for hit in selected:
+        source = originals.get(hit.page_number)
+        if source is None or not source.startswith(hit.text):
+            raise ValueError("unexpected page source")
+        limit = min(PUBLIC_PAGE_CHARS, len(hit.text))
+        partial |= len(source) > limit
+        for start, end in evidence_ranges(question, source, limit):
+            pieces.append(replace(hit, text=source[start:end]))
+            offsets.append(dict(page=hit.page_number, start=start, end=end))
+    return pieces, (offsets if partial else None)
+
+
+def payload(question, pages, *, public=False, partial=False):
     candidates = [dict(candidate_id=i, text=_candidate_text(h, public)) for i, h in pages.items()]
-    return _request_payload(question, candidates, PUBLIC_PROMPT if public else PROMPT)
+    if partial:
+        for candidate in candidates:
+            candidate["page"] = pages[candidate["candidate_id"]].page_number
+    prompt = PUBLIC_PROMPT if public else PROMPT
+    return _request_payload(question, candidates, prompt + WINDOW_NOTE if partial else prompt)
 
 
 def _resolve_span_claims(proposal, scope, sources, finish):
@@ -456,7 +494,7 @@ def http_error(status, raw):
 
 
 def ask(question, doc, *, consent, audit=None, public=False, generation=None, fallback_pages=False,
-        before_send=None):
+        before_send=None, allow_windows=True):
     started = perf_counter()
     verify_claims = public and os.getenv(CLAIM_FLAG) == "1"
     use_span_ids = public and (
@@ -482,7 +520,8 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None, fa
         hits = [Evidence(doc.filename, doc.records[i].page.page_number,
                          doc.records[i].page.text[:4000], 0.0) for i in indices]
     full_document = public and os.getenv("ASKSARN_PUBLIC_GEMINI_FULL_DOCUMENT") == "1"
-    if (full_document or use_span_ids) and any(
+    windows = public and allow_windows and not verify_claims and os.getenv(WINDOW_FLAG) == "1"
+    if (full_document or use_span_ids or windows) and any(
             record.source_filename != doc.filename for record in doc.records):
         return finish("error","invalid_scope")
     full = _full_document_candidates(question, doc) if full_document else []
@@ -491,13 +530,26 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None, fa
         return finish("no_evidence")
     if any(hit.source_filename != doc.filename for hit in selected):
         return finish("error","invalid_scope")
-    pages = {str(i): hit for i, hit in enumerate(selected, 1)}
-    if use_span_ids and len({hit.page_number for hit in pages.values()}) != len(pages):
+    if (use_span_ids or windows) and len({h.page_number for h in selected}) != len(selected):
         return finish("error", "invalid_scope")
+    offsets = None
+    pieces = selected
+    # Leave the baseline span path intact if it would abstain before sending.
+    if (windows and not full and all(hit.score > 0 for hit in selected)
+            and (not use_span_ids or any(_span_text(hit).strip() for hit in selected))):
+        try:
+            pieces, offsets = _window_candidates(question, doc, selected)
+        except ValueError:
+            return finish("error", "invalid_scope")
+    pages = {str(i): hit for i, hit in enumerate(pieces, 1)}
     if audit is not None and public:
         audit["context"] = dict(strategy="full_document" if full else "ranked",
                                 pages=[hit.page_number for hit in pages.values()],
                                 chars=sum(len(_candidate_text(hit, public)) for hit in pages.values()))
+        if offsets is not None:
+            audit["context"].update(windows=offsets, selected_pages=[h.page_number for h in selected])
+    if not pages:
+        return finish("no_evidence")
     wait = public_timeout() if public else TIMEOUT
     provider_elapsed = 0.0
 
@@ -579,10 +631,11 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None, fa
                                             span_ids=True, scope=scope,
                                             schema=AtomicClaimProposal)
                 else:
-                    body = _request_payload(question, spans, SPAN_PROMPT,
+                    prompt = SPAN_PROMPT + WINDOW_NOTE if offsets is not None else SPAN_PROMPT
+                    body = _request_payload(question, spans, prompt,
                                             span_ids=True, scope=scope)
             else:
-                body = payload(question, pages, public=public)
+                body = payload(question, pages, public=public, partial=offsets is not None)
                 sent_texts = {item["candidate_id"]: item["text"] for item in
                               json.loads(body["contents"][0]["parts"][0]["text"])["candidates"]}
             status, raw = invoke(body)[:2]
