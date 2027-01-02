@@ -191,3 +191,18 @@ def test_hostile_inputs_and_no_new_span_request(mock, monkeypatch):
     assert first == evidence_ranges("filter", text, 4000)
     assert 0 < len(first) <= 4 and sum(b-a for a, b in first) <= 4000
     assert all(text[a:b].endswith("44.50 kg") for a, b in first)
+
+
+def test_indivisible_page_keeps_existing_quote_prefix_and_early_lookup(mock, monkeypatch):
+    text = LATE + " " + "x" * 4500
+    doc = snapshot([text])
+    mock.return_value = envelope(dict(status="answered", answer="ZT-6049", evidence=[
+        dict(candidate_id="1", quote=LATE)]))
+    for enabled in ("0", "1"):
+        monkeypatch.setenv(gemini.WINDOW_FLAG, enabled)
+        audit = {}
+        result = gemini.ask("What is the replacement filter code?", doc, consent=True, public=True, audit=audit)
+        assert result["status"] == "answered" and result["evidence"][0]["quote"] == LATE
+        assert body_data(mock.call_args.args[0])["candidates"][0]["text"] == text[:4000]
+    assert audit["context"]["windows"] == [dict(page=1, start=0, end=4000, prefix_fallback=True)]
+    assert mock.call_count == 2

@@ -350,8 +350,8 @@ WINDOW_FLAG = "ASKSARN_PUBLIC_GEMINI_EVIDENCE_WINDOWS"
 WINDOW_NOTE = """
 Only partial page excerpts are supplied. Separate candidates can be disjoint
 parts of one page. Never join across gaps or assume a condition, label or unit
-continues across them. If an omitted qualifier is needed, treat that part as
-unsupported. For lists, identify supported items only and explicitly state
+continues across them. Disregard incomplete numbers or units at excerpt edges.
+If an omitted qualifier is needed, treat that part as unsupported. For lists, identify supported items only and explicitly state
 that the excerpts cannot establish completeness. Never infer absence from gaps."""
 
 
@@ -369,7 +369,14 @@ def _window_candidates(question, doc, selected):
             raise ValueError("unexpected page source")
         limit = min(PUBLIC_PAGE_CHARS, len(hit.text))
         partial |= len(source) > limit
-        for start, end in evidence_ranges(question, source, limit):
+        ranges = evidence_ranges(question, source, limit)
+        if not ranges:
+            # No whole row fits. Keep the baseline hit intact so the quote
+            # path retains early facts and span validation can see any cut.
+            pieces.append(hit)
+            offsets.append(dict(page=hit.page_number, start=0, end=limit, prefix_fallback=True))
+            continue
+        for start, end in ranges:
             pieces.append(replace(hit, text=source[start:end]))
             offsets.append(dict(page=hit.page_number, start=start, end=end))
     return pieces, (offsets if partial else None)
@@ -548,8 +555,6 @@ def ask(question, doc, *, consent, audit=None, public=False, generation=None, fa
                                 chars=sum(len(_candidate_text(hit, public)) for hit in pages.values()))
         if offsets is not None:
             audit["context"].update(windows=offsets, selected_pages=[h.page_number for h in selected])
-    if not pages:
-        return finish("no_evidence")
     wait = public_timeout() if public else TIMEOUT
     provider_elapsed = 0.0
 
